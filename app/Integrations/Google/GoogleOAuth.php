@@ -22,7 +22,9 @@ class GoogleOAuth
             'response_type' => 'code',
             'scope' => implode(' ', config('services.google.scopes')),
             'access_type' => 'offline',   // để nhận refresh_token
-            'prompt' => 'consent',        // luôn trả refresh_token, kể cả khi đã cấp quyền trước đó
+            // select_account: luôn cho chọn tài khoản Google (mỗi công ty có thể là một tài khoản khác)
+            // consent: luôn trả refresh_token, kể cả khi đã cấp quyền trước đó
+            'prompt' => 'select_account consent',
             'include_granted_scopes' => 'true',
             'state' => $state,
         ]);

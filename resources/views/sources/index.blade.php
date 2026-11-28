@@ -6,7 +6,7 @@
         'google' => ['label' => 'Google', 'icon' => 'ti-brand-google', 'providers' => [Provider::Ga4, Provider::Gsc],
             'hint' => 'Một lần đăng nhập Google dùng cho cả GA4 và Search Console. Tài khoản cần quyền Viewer trên property GA4 và quyền đọc trên site Search Console.'],
         'facebook' => ['label' => 'Meta', 'icon' => 'ti-brand-meta', 'providers' => [Provider::Facebook, Provider::Instagram],
-            'hint' => 'Đăng nhập bằng tài khoản quản trị Page. Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business hoặc Creator.'],
+            'hint' => 'Đăng nhập bằng tài khoản quản trị Page. Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business hoặc Creator. Facebook dùng tài khoản đang đăng nhập trên trình duyệt: muốn kết nối tài khoản Facebook khác, hãy đăng xuất facebook.com trước (hoặc dùng cửa sổ ẩn danh).'],
     ];
 @endphp
 <div class="max-w-4xl">
