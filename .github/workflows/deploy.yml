@@ -61,9 +61,6 @@ jobs:
       - name: Build assets
         run: npm ci && npm run build
 
-      - name: Code style (Pint)
-        run: vendor/bin/pint --test
-
       - name: Tests (MySQL)
         env:
           DB_CONNECTION: mysql
@@ -76,6 +73,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate
           php artisan test
+
+      - name: Code style (Pint)
+        if: ${{ !cancelled() }}
+        run: vendor/bin/pint --test -v
 
   deploy:
     needs: test
