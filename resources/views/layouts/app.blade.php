@@ -10,7 +10,7 @@
         @isset($currentCompany)
             <span class="hidden sm:block h-5 w-px bg-line"></span>
             <div class="relative min-w-0" @click.outside="company = false">
-                <button type="button" @click="company = !company" class="btn btn-ghost max-w-[260px] text-ink" aria-haspopup="true" :aria-expanded="company">
+                <button type="button" @click="company = !company" class="btn btn-ghost max-w-[150px] sm:max-w-[260px] text-ink" aria-haspopup="true" :aria-expanded="company">
                     <span class="truncate">{{ $currentCompany->name }}</span>
                     <i class="ti ti-selector text-ink-3"></i>
                 </button>
