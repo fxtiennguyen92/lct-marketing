@@ -75,7 +75,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_every_widget_renders_with_demo_data(): void
     {
         $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'admin@example.com')->first();
+        $admin = User::where('email', 'licortech@gmail.com')->first();
         $demo = Company::where('slug', 'cong-ty-demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $this->actingAs($admin);
@@ -97,7 +97,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_report_page_renders(): void
     {
         $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'admin@example.com')->first();
+        $admin = User::where('email', 'licortech@gmail.com')->first();
         $admin->update(['current_company_id' => Company::where('slug', 'cong-ty-demo')->value('id')]);
 
         $this->actingAs($admin)->get(route('report', ['print' => 1]))->assertOk()->assertSee('Báo cáo marketing');

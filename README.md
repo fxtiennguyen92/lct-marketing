@@ -51,8 +51,9 @@ npm install
 cp .env.example .env            # sửa DB_*, có thể dùng DB_CONNECTION=sqlite
 php artisan key:generate
 php artisan migrate
-php artisan db:seed --class=DemoSeeder   # dữ liệu mẫu: admin@example.com / password
-npm run dev & php artisan serve
+php artisan db:seed --class=DemoSeeder   # dữ liệu mẫu: licortech@gmail.com / password
+npm run dev                     # terminal 1
+php artisan serve --no-reload   # terminal 2 (Windows: --no-reload tránh lỗi "Failed to listen")
 php artisan queue:work          # cửa sổ khác, để đồng bộ chạy nền
 ```
 

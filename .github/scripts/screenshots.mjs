@@ -52,7 +52,7 @@ async function shoot(page, file, full = true) {
 }
 
 for (const theme of ['light', 'dark']) {
-    const { ctx, page } = await session({ email: 'admin@example.com', theme, viewport: { width: 1440, height: 900 }, name: theme });
+    const { ctx, page } = await session({ email: 'licortech@gmail.com', theme, viewport: { width: 1440, height: 900 }, name: theme });
     // admin xem mọi công ty → trang chọn công ty
     await shoot(page, `${theme}-select-company`, false);
     await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
@@ -79,13 +79,13 @@ for (const theme of ['light', 'dark']) {
 
 // Mobile
 {
-    const { ctx, page } = await session({ email: 'admin@example.com', theme: 'light', viewport: { width: 390, height: 844 }, name: 'mobile' });
+    const { ctx, page } = await session({ email: 'licortech@gmail.com', theme: 'light', viewport: { width: 390, height: 844 }, name: 'mobile' });
     await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
     await shoot(page, 'mobile-dashboard');
     await ctx.close();
 }
 {
-    const { ctx, page } = await session({ email: 'admin@example.com', theme: 'dark', viewport: { width: 390, height: 844 }, name: 'mobile-dark' });
+    const { ctx, page } = await session({ email: 'licortech@gmail.com', theme: 'dark', viewport: { width: 390, height: 844 }, name: 'mobile-dark' });
     await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
     await shoot(page, 'mobile-dark-dashboard', false);
     await ctx.close();

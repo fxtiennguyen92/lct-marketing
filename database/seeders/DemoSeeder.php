@@ -37,7 +37,7 @@ class DemoSeeder extends Seeder
             'name' => 'Người dùng demo', 'password' => 'password', 'role' => Role::User, 'is_active' => true,
         ]);
         $user->companies()->syncWithoutDetaching(Company::pluck('id'));
-        User::updateOrCreate(['email' => 'admin@example.com'], [
+        User::updateOrCreate(['email' => 'licortech@gmail.com'], [
             'name' => 'Admin', 'password' => 'password', 'role' => Role::Admin, 'is_active' => true,
         ]);
 
