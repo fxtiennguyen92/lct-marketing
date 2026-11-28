@@ -42,9 +42,20 @@ export function fmtDelta(delta, unit = '%') {
     return sign + nf1.format(Math.abs(delta)) + (unit === 'pt' ? ' điểm' : '%');
 }
 
-export function shortDate(iso) {
-    const [, m, d] = iso.split('-');
-    return `${d}/${m}`;
+export function shortDate(iso, granularity = 'day') {
+    const [y, m, d] = iso.split('-');
+    return granularity === 'month' ? `${m}/${y}` : `${d}/${m}`;
+}
+
+/** Nhãn của một điểm trên biểu đồ theo cách nhóm: ngày, tuần (từ thứ Hai) hoặc tháng. */
+export function periodLabel(iso, granularity = 'day') {
+    const [y, m, d] = iso.split('-');
+    if (granularity === 'month') return `Tháng ${+m}/${y}`;
+    if (granularity === 'week') {
+        const end = new Date(+y, +m - 1, +d + 6);
+        return `Tuần ${d}/${m} – ${String(end.getDate()).padStart(2, '0')}/${String(end.getMonth() + 1).padStart(2, '0')}/${end.getFullYear()}`;
+    }
+    return longDate(iso);
 }
 
 export function longDate(iso) {

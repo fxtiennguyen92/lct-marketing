@@ -24,7 +24,7 @@ class GscSyncer implements Syncer
         $rows = 0;
 
         // Tổng theo ngày. dataState=all để lấy cả dữ liệu mới chưa chốt (sẽ ghi đè sau).
-        $totals = $this->google->gscQuery($source->connection, $site, [
+        $totals = $this->google->gscQuery($site, [
             'startDate' => $from->format('Y-m-d'),
             'endDate' => $to->format('Y-m-d'),
             'dimensions' => ['date'],
@@ -74,7 +74,7 @@ class GscSyncer implements Syncer
         $out = [];
         $start = 0;
         do {
-            $batch = $this->google->gscQuery($source->connection, $site, [
+            $batch = $this->google->gscQuery($site, [
                 'startDate' => $date,
                 'endDate' => $date,
                 'dimensions' => $dimensions,

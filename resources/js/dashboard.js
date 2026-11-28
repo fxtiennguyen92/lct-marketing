@@ -31,6 +31,11 @@ export function dashboard(config) {
         range: config.range,
         editing: false,
         addOpen: false,
+        customOpen: false,
+        customError: '',
+        draft: { from: '', to: '' },
+        popoverStyle: '',
+        justLongPressed: false,
         exportOpen: false,
         exportSelection: [],
         toast: null,
@@ -87,8 +92,11 @@ export function dashboard(config) {
                     <h2 class="widget-title" title="${esc(w.description)}">${esc(w.title)}</h2>
                     ${w.provider ? `<span class="source-tag">${({ ga4: 'GA4', gsc: 'GSC', facebook: 'FB', instagram: 'IG' })[w.provider]}</span>` : ''}
                     <span class="ml-auto hidden sm:inline text-[11px] text-ink-3 truncate" data-meta></span>
-                    <button type="button" class="btn btn-ghost btn-icon btn-sm ml-auto sm:ml-0" data-png title="Tải ảnh PNG" aria-label="Tải ảnh PNG"><i class="ti ti-photo-down"></i></button>
-                    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-remove title="Gỡ widget" aria-label="Gỡ widget" style="display:none"><i class="ti ti-x"></i></button>
+                    <div class="widget-actions ml-auto sm:ml-0 flex items-center">
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-edit title="Chỉnh sửa bố cục" aria-label="Chỉnh sửa bố cục"><i class="ti ti-layout-grid"></i></button>
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-pdf title="Xuất PDF widget này" aria-label="Xuất PDF widget này"><i class="ti ti-file-type-pdf"></i></button>
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-remove title="Gỡ widget" aria-label="Gỡ widget"><i class="ti ti-trash"></i></button>
+                    </div>
                 </header>
                 <div class="widget-body" data-body>${skeleton()}</div>
             </section></div>`;
@@ -98,13 +106,16 @@ export function dashboard(config) {
             this.$refs.grid.appendChild(el);
             if (this.mobile) {
                 el.style.height = mobileHeight(w);
-                this.syncEditingUi(el);
-                this.load(w);
-                return;
+            } else {
+                this.grid.makeWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
             }
-            this.grid.makeWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
-            el.querySelector('[data-png]').addEventListener('click', () => this.exportPng(w.id));
-            el.querySelector('[data-remove]').addEventListener('click', () => this.remove(w.id));
+            el.querySelector('[data-edit]').addEventListener('click', () => this.enterEdit());
+            el.querySelector('[data-pdf]').addEventListener('click', () => this.exportWidgetPdf(w.id));
+            el.querySelector('[data-remove]').addEventListener('click', () => {
+                // Ngoài chế độ chỉnh sửa thì hỏi lại để tránh bấm nhầm
+                if (this.editing || confirm(`Gỡ widget "${w.title}" khỏi dashboard?`)) this.remove(w.id);
+            });
+            this.bindLongPress(el, w);
             this.syncEditingUi(el);
             this.load(w);
         },
@@ -169,19 +180,63 @@ export function dashboard(config) {
 
         /* ---------- Chỉnh sửa bố cục ---------- */
         toggleEdit() {
-            if (this.mobile) {
-                this.notify('Sắp xếp widget trên máy tính. Trên điện thoại widget hiển thị theo thứ tự đó.');
-                return;
-            }
-            this.editing = !this.editing;
-            this.grid.setStatic(!this.editing);
+            this.editing ? this.exitEdit() : this.enterEdit();
+        },
+
+        enterEdit() {
+            if (this.editing) return;
+            this.editing = true;
+            this.grid?.setStatic(false);
             this.$refs.grid.querySelectorAll('.grid-stack-item').forEach((el) => this.syncEditingUi(el));
-            if (!this.editing) this.saveLayout();
+        },
+
+        exitEdit() {
+            if (!this.editing) return;
+            this.editing = false;
+            this.grid?.setStatic(true);
+            this.$refs.grid.querySelectorAll('.grid-stack-item').forEach((el) => this.syncEditingUi(el));
+            this.saveLayout();
         },
 
         syncEditingUi(el) {
-            el.querySelector('.widget-drag').style.display = this.editing ? '' : 'none';
-            el.querySelector('[data-remove]').style.display = this.editing ? '' : 'none';
+            // Trên điện thoại không kéo thả được nên không hiện tay nắm
+            el.querySelector('.widget-drag').style.display = this.editing && !this.mobile ? '' : 'none';
+            el.querySelector('[data-edit]').style.display = this.editing ? 'none' : '';
+            el.querySelector('[data-pdf]').style.display = this.editing ? 'none' : '';
+        },
+
+        /**
+         * Nhấn giữ ~0,5 giây trên widget để vào chế độ chỉnh sửa (giống màn hình chính iOS).
+         * Huỷ nếu ngón tay/chuột di chuyển (đang cuộn) hoặc nhả sớm.
+         */
+        bindLongPress(el, w) {
+            const section = el.querySelector('section');
+            let timer = null;
+            let start = null;
+            const cancel = () => {
+                clearTimeout(timer);
+                timer = null;
+            };
+            section.addEventListener('pointerdown', (e) => {
+                if (this.editing || e.button > 0 || e.target.closest('button, a, input, select, th')) return;
+                start = { x: e.clientX, y: e.clientY };
+                timer = setTimeout(() => {
+                    timer = null;
+                    navigator.vibrate?.(12);
+                    this.enterEdit();
+                    this.justLongPressed = true;
+                    setTimeout(() => (this.justLongPressed = false), 600);
+                }, 520);
+            });
+            section.addEventListener('pointermove', (e) => {
+                if (timer && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel();
+            });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => section.addEventListener(ev, cancel));
+            window.addEventListener('scroll', cancel, { passive: true });
+            // Chặn menu ngữ cảnh của trình duyệt mobile sau khi nhấn giữ
+            section.addEventListener('contextmenu', (e) => {
+                if (this.justLongPressed || timer) e.preventDefault();
+            });
         },
 
         scheduleSave() {
@@ -240,7 +295,7 @@ export function dashboard(config) {
 
         /* ---------- Khoảng thời gian ---------- */
         query() {
-            const p = new URLSearchParams({ range: this.range.preset, compare: this.range.compare });
+            const p = new URLSearchParams({ range: this.range.preset, compare: this.range.compare, group: this.range.group });
             if (this.range.preset === 'custom') {
                 p.set('from', this.range.from);
                 p.set('to', this.range.to);
@@ -250,33 +305,76 @@ export function dashboard(config) {
 
         setPreset(preset) {
             this.range.preset = preset;
-            if (preset !== 'custom') this.applyRange();
+            // Mỗi khoảng có cách nhóm hợp lý mặc định; người dùng vẫn đổi được sau đó
+            this.range.group = { '7d': 'day', '1m': 'day', '3m': 'week', '6m': 'week', '1y': 'month' }[preset] || this.range.group;
+            this.applyRange();
+        },
+
+        setGroup(group) {
+            this.range.group = group;
+            this.applyRange();
+        },
+
+        rangeLabel() {
+            const labels = { '7d': '7 ngày qua', '1m': '1 tháng qua', '3m': '3 tháng qua', '6m': '6 tháng qua', '1y': '1 năm qua' };
+            const group = { day: 'theo ngày', week: 'theo tuần', month: 'theo tháng' }[this.range.group];
+            return `${this.range.preset === 'custom' ? this.customLabel() : labels[this.range.preset] || ''} · ${group}`;
+        },
+
+        customLabel() {
+            const f = (d) => d.split('-').reverse().join('/');
+            return `${f(this.range.from)} – ${f(this.range.to)}`;
+        },
+
+        toggleCustom() {
+            if (this.customOpen) {
+                this.customOpen = false;
+                return;
+            }
+            this.draft = { from: this.range.from, to: this.range.to };
+            this.customError = '';
+            // Popover đặt cố định theo vị trí nút để không bị thanh lọc (cuộn ngang) cắt mất
+            const r = this.$refs.customBtn.getBoundingClientRect();
+            const left = Math.max(8, Math.min(r.left, window.innerWidth - 298));
+            this.popoverStyle = `position:fixed; top:${r.bottom + 6}px; left:${left}px`;
+            this.customOpen = true;
+        },
+
+        applyCustom() {
+            const { from, to } = this.draft;
+            if (!from || !to) {
+                this.customError = 'Chọn đủ ngày bắt đầu và ngày kết thúc.';
+                return;
+            }
+            if (from > to) {
+                this.customError = 'Ngày bắt đầu phải trước ngày kết thúc.';
+                return;
+            }
+            const days = (new Date(to) - new Date(from)) / 86400000 + 1;
+            if (days > 731) {
+                this.customError = 'Chọn tối đa 2 năm.';
+                return;
+            }
+            this.range.preset = 'custom';
+            this.range.from = from;
+            this.range.to = to;
+            this.range.group = days <= 62 ? 'day' : days <= 200 ? 'week' : 'month';
+            this.customOpen = false;
+            this.applyRange();
         },
 
         applyRange() {
-            if (this.range.preset === 'custom' && (!this.range.from || !this.range.to || this.range.from > this.range.to)) {
-                this.notify('Ngày bắt đầu phải trước ngày kết thúc.');
-                return;
-            }
             history.replaceState(null, '', `?${this.query()}`);
             this.reloadAll();
         },
 
         /* ---------- Xuất ---------- */
-        exportPng(id) {
-            const inst = this.instances.get(id);
-            const w = this.widgets.find((x) => x.id === id);
-            const main = inst?.charts.find((c) => c.getDom().offsetHeight > 60) || inst?.charts[0];
-            if (!main) {
-                this.notify('Widget này không có biểu đồ để xuất ảnh.');
-                return;
-            }
-            const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
-            const url = main.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: bg });
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${slug(w.title)}-${this.range.preset}.png`;
-            a.click();
+        /** Xuất PDF chỉ một widget. */
+        exportWidgetPdf(id) {
+            const p = new URLSearchParams(this.query());
+            p.set('widgets', String(id));
+            p.set('print', '1');
+            window.open(`${config.urls.report}?${p.toString()}`, '_blank');
         },
 
         openExport() {
@@ -291,7 +389,6 @@ export function dashboard(config) {
             }
             const p = new URLSearchParams(this.query());
             p.set('widgets', this.exportSelection.join(','));
-            p.set('theme', 'light');
             p.set('print', '1');
             window.open(`${config.urls.report}?${p.toString()}`, '_blank');
             this.exportOpen = false;
@@ -337,16 +434,6 @@ function notConnected(res) {
         ${res.message ? `<p class="text-xs text-ink-2 max-w-[300px]">${esc(res.message)}</p>` : ''}
         ${res.connectUrl ? `<a href="${esc(res.connectUrl)}" class="btn btn-sm mt-1"><i class="ti ti-plug"></i>Kết nối ${esc(res.providerLabel)}</a>` : '<p class="text-xs text-ink-3">Liên hệ quản lý để kết nối nguồn này.</p>'}
     </div>`;
-}
-
-function slug(s) {
-    return s
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .replace(/đ/g, 'd')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
 }
 
 /**

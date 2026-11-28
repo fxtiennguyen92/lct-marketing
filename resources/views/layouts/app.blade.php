@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-palette="{{ auth()->user()?->paletteChoice() ?? 'c' }}">
 <head>@include('partials.head')</head>
 <body class="min-h-screen">
 @php($user = auth()->user())
@@ -28,7 +28,7 @@
             </div>
         @endisset
 
-        <nav class="hidden md:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
+        <nav class="hidden lg:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
             <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
             @if ($user->isStaff())
                 <a href="{{ route('sources.index') }}" class="nav-link" @if(request()->routeIs('sources.*')) aria-current="page" @endif><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
@@ -37,10 +37,12 @@
                 @if ($user->isAdmin())
                     <a href="{{ route('admin.settings') }}" class="nav-link" @if(request()->routeIs('admin.settings*')) aria-current="page" @endif><i class="ti ti-settings"></i>Cài đặt</a>
                 @endif
+                <a href="{{ route('guide') }}" class="nav-link" @if(request()->routeIs('guide')) aria-current="page" @endif><i class="ti ti-book"></i>Hướng dẫn</a>
             @endif
         </nav>
 
         <div class="ml-auto flex items-center gap-1">
+            <x-palette-switcher />
             <x-theme-toggle />
             <div class="relative" @click.outside="account = false">
                 <button type="button" @click="account = !account" class="btn btn-ghost btn-icon" aria-label="Tài khoản" :aria-expanded="account">
@@ -57,12 +59,12 @@
                     </form>
                 </div>
             </div>
-            <button type="button" class="btn btn-ghost btn-icon md:hidden" @click="nav = !nav" aria-label="Mở menu" :aria-expanded="nav">
+            <button type="button" class="btn btn-ghost btn-icon lg:hidden" @click="nav = !nav" aria-label="Mở menu" :aria-expanded="nav">
                 <i class="ti" :class="nav ? 'ti-x' : 'ti-menu-2'"></i>
             </button>
         </div>
     </div>
-    <nav x-show="nav" x-cloak x-transition.opacity class="md:hidden border-t border-line px-4 py-2 flex flex-col gap-1" aria-label="Điều hướng (mobile)">
+    <nav x-show="nav" x-cloak x-transition.opacity class="lg:hidden border-t border-line px-4 py-2 flex flex-col gap-1" aria-label="Điều hướng (mobile)">
         <a href="{{ route('dashboard') }}" class="nav-link"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
         @if ($user->isStaff())
             <a href="{{ route('sources.index') }}" class="nav-link"><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
@@ -71,6 +73,7 @@
             @if ($user->isAdmin())
                 <a href="{{ route('admin.settings') }}" class="nav-link"><i class="ti ti-settings"></i>Cài đặt</a>
             @endif
+            <a href="{{ route('guide') }}" class="nav-link"><i class="ti ti-book"></i>Hướng dẫn</a>
         @endif
     </nav>
 </header>

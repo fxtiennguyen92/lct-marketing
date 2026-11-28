@@ -14,7 +14,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'is_active', 'current_company_id', 'last_login_at',
+        'name', 'email', 'password', 'role', 'palette', 'is_active', 'current_company_id', 'last_login_at',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -38,6 +38,14 @@ class User extends Authenticatable
     public function currentCompany(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'current_company_id');
+    }
+
+    public const PALETTES = ['a', 'b', 'c'];
+
+    /** Bảng màu hiển thị: chỉ người dùng thường mới có lựa chọn được lưu. */
+    public function paletteChoice(): string
+    {
+        return ! $this->isStaff() && in_array($this->palette, self::PALETTES, true) ? $this->palette : 'c';
     }
 
     public function isStaff(): bool

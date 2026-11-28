@@ -2,7 +2,7 @@ import * as echarts from 'echarts/core';
 import { BarChart, HeatmapChart, LineChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { countUp, esc, fmt, fmtAxis, fmtDelta, longDate, shortDate } from './format';
+import { countUp, esc, fmt, fmtAxis, fmtDelta, periodLabel, shortDate } from './format';
 import { palette } from './theme';
 
 echarts.use([LineChart, BarChart, HeatmapChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, VisualMapComponent, CanvasRenderer]);
@@ -257,6 +257,7 @@ function renderLine(el, data) {
             ...baseTooltip(p),
             formatter: (items) => {
                 const date = data.x[items[0].dataIndex];
+                const gran = data.granularity || 'day';
                 const rows = items
                     .map((it) => {
                         const s = data.series[it.seriesIndex];
@@ -267,7 +268,7 @@ function renderLine(el, data) {
                             <b style="font-weight:600">${v}</b></div>`;
                     })
                     .join('');
-                return `<div style="font-weight:600;margin-bottom:6px">${longDate(date)}</div>${rows}`;
+                return `<div style="font-weight:600;margin-bottom:6px">${periodLabel(date, gran)}</div>${rows}`;
             },
         },
         xAxis: {
@@ -276,7 +277,7 @@ function renderLine(el, data) {
             boundaryGap: series.some((s) => s.type === 'bar'),
             ...axisStyle(p),
             splitLine: { show: false },
-            axisLabel: { ...axisStyle(p).axisLabel, formatter: shortDate, hideOverlap: true },
+            axisLabel: { ...axisStyle(p).axisLabel, formatter: (d) => shortDate(d, data.granularity), hideOverlap: true },
         },
         yAxis: axes.map((a, i) => ({
             type: 'value',

@@ -35,31 +35,9 @@ return [
         ],
     ],
 
-    'google' => [
-        'client_id' => env('GOOGLE_CLIENT_ID'),
-        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('APP_URL').'/connections/google/callback',
-        'scopes' => [
-            'openid',
-            'email',
-            'https://www.googleapis.com/auth/analytics.readonly',
-            'https://www.googleapis.com/auth/webmasters.readonly',
-        ],
-    ],
-
+    // Graph API dùng cho Facebook Page và Instagram (token cấu hình trong Quản trị → Cài đặt)
     'facebook' => [
-        'app_id' => env('FACEBOOK_APP_ID'),
-        'app_secret' => env('FACEBOOK_APP_SECRET'),
         'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v25.0'),
-        'redirect' => env('APP_URL').'/connections/facebook/callback',
-        'scopes' => [
-            'pages_show_list',
-            'pages_read_engagement',
-            'read_insights',
-            'business_management',
-            'instagram_basic',
-            'instagram_manage_insights',
-        ],
     ],
 
 ];

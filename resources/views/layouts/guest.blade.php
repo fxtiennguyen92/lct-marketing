@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-palette="{{ auth()->user()?->paletteChoice() ?? 'c' }}">
 <head>@include('partials.head')</head>
 <body class="min-h-screen">
     <div class="min-h-screen grid lg:grid-cols-[1fr_minmax(0,560px)]">

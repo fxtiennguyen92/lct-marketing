@@ -13,7 +13,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /*
- * Bảng màu C — Midnight và Cyan.
+ * Bảng màu C — Midnight và Cyan (mặc định). A và B khai báo ngay bên dưới.
  * Mọi màu đều đọc từ biến CSS để Tailwind, ECharts và bản in dùng chung một nguồn.
  */
 :root {
@@ -77,6 +77,126 @@
     --series-6: #6fd3a6;
     --focus: 0 0 0 3px rgb(34 211 238 / 0.3);
     color-scheme: dark;
+}
+
+/* Bảng màu A — Graphite và Cobalt */
+[data-palette='a'] {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-2: #f7f7f8;
+    --surface-3: #f0f0f2;
+    --border: #e4e4e7;
+    --border-strong: #d0d0d6;
+    --text: #09090b;
+    --text-2: #6b6b74;
+    --text-3: #8b8b94;
+    --accent: #2b59c3;
+    --accent-strong: #22489e;
+    --accent-soft: rgb(43 89 195 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgb(220 38 38 / 0.1);
+    --warning: #b45309;
+    --warning-soft: rgb(217 119 6 / 0.12);
+    --compare: #c4c4cc;
+    --series-1: #2b59c3;
+    --series-2: #0e9aa7;
+    --series-3: #d4930d;
+    --series-4: #c2456b;
+    --series-5: #64748b;
+    --series-6: #5b9a3a;
+    --focus: 0 0 0 3px rgb(43 89 195 / 0.25);
+}
+[data-palette='a'][data-theme='dark'] {
+    --bg: #09090b;
+    --surface: #141417;
+    --surface-2: #18181c;
+    --surface-3: #1f1f24;
+    --border: #27272a;
+    --border-strong: #3a3a40;
+    --text: #fafafa;
+    --text-2: #a1a1aa;
+    --text-3: #6b6b74;
+    --accent: #6b93f0;
+    --accent-strong: #93b0f5;
+    --accent-soft: rgb(107 147 240 / 0.14);
+    --on-accent: #0b1020;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #facc15;
+    --warning-soft: rgb(250 204 21 / 0.12);
+    --compare: #3a3a42;
+    --series-1: #6b93f0;
+    --series-2: #3cc4cf;
+    --series-3: #f0b43c;
+    --series-4: #e77a9a;
+    --series-5: #94a3b8;
+    --series-6: #8bc46a;
+    --focus: 0 0 0 3px rgb(107 147 240 / 0.3);
+}
+
+/* Bảng màu B — Ink và Vermilion: dữ liệu chính màu mực, vermilion chỉ để nhấn */
+[data-palette='b'] {
+    --bg: #f7f7f8;
+    --surface: #ffffff;
+    --surface-2: #f9f9fa;
+    --surface-3: #efeff2;
+    --border: #e3e4e8;
+    --border-strong: #cfd1d8;
+    --text: #0b0d12;
+    --text-2: #6b6f7a;
+    --text-3: #8c909b;
+    --accent: #e5532d;
+    --accent-strong: #c8421f;
+    --accent-soft: rgb(229 83 45 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #b91c1c;
+    --danger-soft: rgb(185 28 28 / 0.1);
+    --warning: #a16207;
+    --warning-soft: rgb(202 138 4 / 0.12);
+    --compare: #c9ccd4;
+    --series-1: #1f2a44;
+    --series-2: #e5532d;
+    --series-3: #3a7ca5;
+    --series-4: #d4a20d;
+    --series-5: #8c8f99;
+    --series-6: #4e8f6a;
+    --focus: 0 0 0 3px rgb(229 83 45 / 0.25);
+}
+[data-palette='b'][data-theme='dark'] {
+    --bg: #0b0d12;
+    --surface: #151821;
+    --surface-2: #191d27;
+    --surface-3: #1f2430;
+    --border: #252833;
+    --border-strong: #363a48;
+    --text: #f2f3f5;
+    --text-2: #9a9ea9;
+    --text-3: #6a6e7a;
+    --accent: #ff7a52;
+    --accent-strong: #ff9b7a;
+    --accent-soft: rgb(255 122 82 / 0.14);
+    --on-accent: #1a0a04;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #363a48;
+    --series-1: #c9d2e6;
+    --series-2: #ff7a52;
+    --series-3: #6fb3db;
+    --series-4: #ebc140;
+    --series-5: #6e7280;
+    --series-6: #7cc59a;
+    --focus: 0 0 0 3px rgb(255 122 82 / 0.3);
 }
 
 @theme inline {
@@ -479,6 +599,49 @@
 }
 .editing .grid-stack > .grid-stack-item:hover > .ui-resizable-se {
     opacity: 0.6;
+}
+
+/* Nút trên tiêu đề widget: hiện khi rê chuột (máy tính), luôn hiện trên màn hình cảm ứng */
+.widget-actions {
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.widget:hover .widget-actions,
+.widget:focus-within .widget-actions,
+.editing .widget-actions {
+    opacity: 1;
+}
+@media (hover: none) {
+    .widget-actions {
+        opacity: 1;
+    }
+}
+.widget {
+    -webkit-touch-callout: none;
+}
+
+/* Chế độ chỉnh sửa: rung nhẹ như màn hình chính iOS */
+.editing .widget {
+    animation: jiggle 0.32s ease-in-out infinite alternate;
+    transform-origin: 50% 50%;
+}
+.editing .grid-stack-item:nth-child(2n) .widget {
+    animation-delay: -0.16s;
+}
+.editing .grid-stack-item:nth-child(3n) .widget {
+    animation-duration: 0.36s;
+}
+.editing .grid-stack-item.ui-draggable-dragging .widget,
+.editing .grid-stack-item.ui-resizable-resizing .widget {
+    animation: none;
+}
+@keyframes jiggle {
+    from {
+        transform: rotate(-0.18deg);
+    }
+    to {
+        transform: rotate(0.18deg);
+    }
 }
 
 /* Mobile: không dùng lưới kéo thả, widget xếp theo thứ tự đọc trên desktop */

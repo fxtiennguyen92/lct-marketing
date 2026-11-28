@@ -24,8 +24,8 @@ class ConnectionTester
         $source->loadMissing('connection');
 
         $isGoogle = $source->provider->connectionProvider() === 'google';
-        if ($isGoogle && ! $source->connection && ! $this->serviceAccount->configured()) {
-            return $this->save($source, SourceStatus::NeedsAuth, 'Chưa cấu hình Service Account Google (Quản trị → Cài đặt) và công ty chưa đăng nhập Google riêng.');
+        if ($isGoogle && ! $this->serviceAccount->configured()) {
+            return $this->save($source, SourceStatus::NeedsAuth, 'Chưa cấu hình Service Account Google (Quản trị → Cài đặt).');
         }
         if (! $isGoogle && $source->external_id && ! $source->page_token) {
             return $this->save($source, SourceStatus::NeedsAuth, 'Thiếu token Page. Chọn lại Page sau khi cấu hình token Meta.');
@@ -55,7 +55,7 @@ class ConnectionTester
 
     private function testGa4(DataSource $s): string
     {
-        $r = $this->google->ga4RunReport($s->connection, $s->external_id, [
+        $r = $this->google->ga4RunReport($s->external_id, [
             'dateRanges' => [['startDate' => '7daysAgo', 'endDate' => 'yesterday']],
             'metrics' => [['name' => 'sessions']],
         ]);
@@ -65,7 +65,7 @@ class ConnectionTester
 
     private function testGsc(DataSource $s): string
     {
-        $rows = $this->google->gscQuery($s->connection, $s->external_id, [
+        $rows = $this->google->gscQuery($s->external_id, [
             'startDate' => now()->subDays(9)->format('Y-m-d'),
             'endDate' => now()->subDays(3)->format('Y-m-d'),
             'rowLimit' => 1,

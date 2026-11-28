@@ -8,10 +8,10 @@ use App\Integrations\ConnectionTester;
 use App\Integrations\Sync\MetricWriter;
 use App\Integrations\Sync\SyncService;
 use App\Models\Company;
-use App\Models\Connection;
 use App\Models\DataSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -20,17 +20,17 @@ class SyncTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const TOKEN = ['oauth2.googleapis.com/token' => ['access_token' => 'sa-token', 'expires_in' => 3600]];
+
     private function googleSource(Provider $provider = Provider::Ga4): DataSource
     {
-        $company = Company::factory()->create();
-        $conn = Connection::create([
-            'company_id' => $company->id, 'provider' => 'google', 'access_token' => 'tok',
-            'refresh_token' => 'ref', 'expires_at' => now()->addHour(),
-        ]);
+        $this->configureServiceAccount();
 
         return DataSource::create([
-            'company_id' => $company->id, 'connection_id' => $conn->id, 'provider' => $provider,
-            'external_id' => $provider === Provider::Ga4 ? '123' : 'sc-domain:example.vn', 'status' => SourceStatus::Connected,
+            'company_id' => Company::factory()->create()->id,
+            'provider' => $provider,
+            'external_id' => $provider === Provider::Ga4 ? '123' : 'sc-domain:example.vn',
+            'status' => SourceStatus::Connected,
         ]);
     }
 
@@ -77,12 +77,10 @@ class SyncTest extends TestCase
     {
         $source = $this->googleSource();
         $day = CarbonImmutable::yesterday()->format('Ymd');
-        Http::fake([
-            'analyticsdata.googleapis.com/*' => function ($request) use ($day) {
-                $dims = count($request['dimensions']);
-                $metrics = count($request['metrics']);
-                $row = ['dimensionValues' => [['value' => $day]], 'metricValues' => array_fill(0, $metrics, ['value' => '10'])];
-                if ($dims === 2) {
+        Http::fake(self::TOKEN + [
+            'analyticsdata.googleapis.com/*' => function (Request $request) use ($day) {
+                $row = ['dimensionValues' => [['value' => $day]], 'metricValues' => array_fill(0, count($request['metrics']), ['value' => '10'])];
+                if (count($request['dimensions']) === 2) {
                     $row['dimensionValues'][] = ['value' => 'Organic Search'];
                 }
 
@@ -98,10 +96,10 @@ class SyncTest extends TestCase
         $this->assertNotNull($source->fresh()->last_synced_at);
     }
 
-    public function test_revoked_google_token_marks_source_needs_auth(): void
+    public function test_rejected_service_account_marks_source_needs_auth(): void
     {
         $source = $this->googleSource();
-        Http::fake(['*' => Http::response(['error' => ['message' => 'Invalid Credentials']], 401)]);
+        Http::fake(['oauth2.googleapis.com/token' => Http::response(['error' => 'invalid_grant', 'error_description' => 'Invalid JWT Signature.'], 400)]);
 
         $run = app(SyncService::class)->run($source);
 
@@ -109,26 +107,32 @@ class SyncTest extends TestCase
         $this->assertSame(SourceStatus::NeedsAuth, $source->fresh()->status);
     }
 
-    public function test_expired_token_is_refreshed(): void
+    public function test_service_account_token_is_reused(): void
     {
         $source = $this->googleSource();
-        $source->connection->update(['expires_at' => now()->subMinute()]);
-        Http::fake([
-            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'new-token', 'expires_in' => 3600]),
-            'analyticsdata.googleapis.com/*' => Http::response(['rows' => [['metricValues' => [['value' => '42']]]]]),
-        ]);
+        Http::fake(self::TOKEN + ['analyticsdata.googleapis.com/*' => Http::response(['rows' => [['metricValues' => [['value' => '42']]]]])]);
+
+        $this->assertTrue(app(ConnectionTester::class)->test($source)['ok']);
+        $this->assertTrue(app(ConnectionTester::class)->test($source)['ok']);
+
+        Http::assertSentCount(3); // 1 lần xin token + 2 lần gọi GA4
+    }
+
+    public function test_missing_service_account_needs_setup(): void
+    {
+        $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Ga4, 'external_id' => '1', 'status' => SourceStatus::Connected]);
 
         $result = app(ConnectionTester::class)->test($source);
 
-        $this->assertTrue($result['ok'], $result['message']);
-        $this->assertSame('new-token', $source->connection->fresh()->access_token);
+        $this->assertFalse($result['ok']);
+        $this->assertSame(SourceStatus::NeedsAuth, $source->fresh()->status);
     }
 
     public function test_gsc_sync_writes_queries(): void
     {
         $source = $this->googleSource(Provider::Gsc);
-        Http::fake([
-            'www.googleapis.com/webmasters/*' => function ($request) {
+        Http::fake(self::TOKEN + [
+            'www.googleapis.com/webmasters/*' => function (Request $request) {
                 $dims = $request['dimensions'] ?? [];
                 if ($dims === ['date']) {
                     return Http::response(['rows' => [['keys' => [$request['startDate']], 'clicks' => 5, 'impressions' => 100, 'ctr' => 0.05, 'position' => 7.2]]]);
@@ -153,9 +157,7 @@ class SyncTest extends TestCase
 
     public function test_instagram_is_unavailable_without_linked_account(): void
     {
-        $company = Company::factory()->create();
-        $source = DataSource::create(['company_id' => $company->id, 'provider' => Provider::Instagram, 'status' => SourceStatus::Pending,
-            'connection_id' => Connection::create(['company_id' => $company->id, 'provider' => 'facebook', 'access_token' => 't'])->id]);
+        $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Instagram, 'status' => SourceStatus::Pending]);
 
         $result = app(ConnectionTester::class)->test($source);
 

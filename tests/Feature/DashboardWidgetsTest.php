@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\User;
 use App\Widgets\WidgetRegistry;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -83,7 +84,7 @@ class DashboardWidgetsTest extends TestCase
         foreach (array_keys(WidgetRegistry::all()) as $type) {
             $id = $this->postJson(route('widgets.store'), ['type' => $type])->assertCreated()->json('widget.id');
 
-            foreach (['range=28d&compare=previous', 'range=90d&compare=year', 'range=7d&compare=none', 'range=custom&from=2026-01-01&to=2026-01-31'] as $q) {
+            foreach (['range=1m&compare=previous', 'range=3m&compare=year&group=week', 'range=7d&compare=none', 'range=1y&group=month', 'range=custom&from=2026-01-01&to=2026-01-31&group=day'] as $q) {
                 $res = $this->getJson(route('widgets.data', $id).'?'.$q)->assertOk();
                 $this->assertSame('ok', $res->json('state'), "{$type} ({$q})");
                 $this->assertNotNull($res->json('data.kind'), "{$type} ({$q}) thiếu kind");
@@ -112,5 +113,53 @@ class DashboardWidgetsTest extends TestCase
         $id = $this->postJson(route('annotations.store'), ['date' => '2026-11-01', 'label' => 'Ra mắt'])->assertCreated()->json('id');
         $this->getJson(route('annotations.index'))->assertJsonFragment(['label' => 'Ra mắt']);
         $this->deleteJson(route('annotations.destroy', $id))->assertNoContent();
+    }
+
+    public function test_week_and_month_grouping_buckets_line_charts(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $demo = Company::where('slug', 'cong-ty-demo')->first();
+        $admin->update(['current_company_id' => $demo->id]);
+        $widget = $demo->dashboard->widgets()->where('type', 'ga4_traffic')->first();
+        $this->actingAs($admin);
+
+        $daily = $this->getJson(route('widgets.data', $widget).'?range=6m&group=day')->json('data');
+        $weekly = $this->getJson(route('widgets.data', $widget).'?range=6m&group=week')->json('data');
+        $monthly = $this->getJson(route('widgets.data', $widget).'?range=6m&group=month')->json('data');
+
+        $this->assertSame('week', $weekly['granularity']);
+        $this->assertLessThanOrEqual(28, count($weekly['x']));
+        $this->assertLessThanOrEqual(7, count($monthly['x']));
+        // Tổng phiên không đổi khi gom nhóm
+        $this->assertEquals(array_sum($daily['series'][0]['data']), array_sum($weekly['series'][0]['data']));
+        $this->assertEquals(array_sum($daily['series'][0]['data']), array_sum($monthly['series'][0]['data']));
+        // Nhãn tuần là thứ Hai
+        $this->assertSame(1, CarbonImmutable::parse($weekly['x'][1])->dayOfWeekIso);
+    }
+
+    public function test_palette_is_saved_for_customers_only(): void
+    {
+        $customer = User::factory()->create();
+        $customer->companies()->attach(Company::factory()->create());
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'b'])->assertJson(['saved' => true]);
+        $this->assertSame('b', $customer->fresh()->palette);
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="b"', false);
+
+        $this->actingAs($admin)->postJson(route('preferences.palette'), ['palette' => 'a'])->assertJson(['saved' => false]);
+        $this->assertNull($admin->fresh()->palette);
+
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'z'])->assertUnprocessable();
+    }
+
+    public function test_guide_is_for_staff_only(): void
+    {
+        $customer = User::factory()->create();
+        $customer->companies()->attach(Company::factory()->create());
+
+        $this->actingAs($customer)->get(route('guide'))->assertForbidden();
+        $this->actingAs(User::factory()->manager()->create())->get(route('guide'))->assertOk()->assertSee('Google Analytics 4');
     }
 }

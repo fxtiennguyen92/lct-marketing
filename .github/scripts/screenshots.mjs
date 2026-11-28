@@ -58,16 +58,45 @@ for (const theme of ['light', 'dark']) {
     await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
     await shoot(page, `${theme}-dashboard`);
 
-    await page.click('button:has-text("Thêm widget")');
+    // Menu Widget → Thêm widget
+    await page.click('button:has-text("Widget")');
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${OUT}/${theme}-widget-menu.png` });
+    await page.click('.menu-item:has-text("Thêm widget")');
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/${theme}-add-widget.png` });
     await page.keyboard.press('Escape');
 
-    await page.click('button:has-text("Sắp xếp")');
+    // Nhấn giữ một widget để vào chế độ chỉnh sửa
+    const box = await page.locator('.widget').nth(1).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.mouse.up();
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${theme}-editing.png` });
     await page.click('button:has-text("Xong")');
 
+    // Khoảng tuỳ chọn + xem theo tuần
+    await page.click('button:has-text("Tuỳ chọn")');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/${theme}-custom-range.png` });
+    await page.keyboard.press('Escape');
+    await page.click('.segmented button:has-text("6 tháng")');
+    await shoot(page, `${theme}-dashboard-6m-week`, false);
+
+    // Bảng màu A và B
+    for (const pal of ['a', 'b']) {
+        await page.click('button[aria-label="Đổi bảng màu"]');
+        await page.click(`.menu-item:has-text("${pal === 'a' ? 'Graphite' : 'Ink'}")`);
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${OUT}/${theme}-palette-${pal}.png` });
+    }
+
+    await page.goto(`${BASE}/admin/settings`);
+    await shoot(page, `${theme}-settings`);
+    await page.goto(`${BASE}/guide`);
+    await shoot(page, `${theme}-guide`);
     await page.goto(`${BASE}/sources`);
     await shoot(page, `${theme}-sources`);
     await page.goto(`${BASE}/admin/users`);

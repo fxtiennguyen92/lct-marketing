@@ -17,7 +17,10 @@
             <h1 class="text-xl font-semibold tracking-tight">Nguồn dữ liệu</h1>
             <p class="text-[13px] text-ink-2 mt-0.5">{{ $company->name }} · Đồng bộ 6 lần mỗi ngày, lưu lại để xem lịch sử. Khách hàng chỉ xem dashboard, không cần kết nối gì.</p>
         </div>
-        <a href="{{ route('sources.index', ['refresh' => 1]) }}" class="btn ml-auto"><i class="ti ti-refresh"></i>Làm mới danh sách</a>
+        <div class="ml-auto flex gap-2">
+            <a href="{{ route('guide') }}" class="btn btn-ghost"><i class="ti ti-book"></i>Hướng dẫn</a>
+            <a href="{{ route('sources.index', ['refresh' => 1]) }}" class="btn"><i class="ti ti-refresh"></i>Làm mới danh sách</a>
+        </div>
     </div>
 
     @include('partials.flash')
@@ -33,7 +36,7 @@
                     <h2 class="font-semibold">{{ $g['label'] }}</h2>
                     <p class="text-xs text-ink-2 truncate">
                         @if ($conn)
-                            Kết nối riêng của công ty: {{ $conn->account_name ?? $conn->account_id }}
+                            Token riêng của công ty: {{ $conn->account_name ?? $conn->account_id }}
                         @elseif ($g['shared'])
                             Kết nối chung: {{ $g['shared'] }}
                         @else
@@ -137,29 +140,28 @@
             @endforeach
             </div>
 
-            <details class="border-t border-line px-5 py-3 group" @if (! $usable) open @endif>
-                <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Kết nối riêng cho công ty này (tuỳ chọn)</summary>
-                <div class="mt-3 space-y-3 text-[13px]">
-                    <p class="text-ink-2">Chỉ dùng khi tài khoản của khách không thể cấp quyền cho {{ $key === 'google' ? 'service account' : 'System User chung' }}. Kết nối riêng được ưu tiên hơn kết nối chung.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="{{ route('connections.redirect', $key) }}" class="btn btn-sm"><i class="ti ti-login-2"></i>Đăng nhập {{ $g['label'] }} riêng</a>
+            @if ($key === 'facebook')
+                <details class="border-t border-line px-5 py-3" @if ($conn) open @endif>
+                    <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Token Meta riêng cho công ty này (tuỳ chọn)</summary>
+                    <div class="mt-3 space-y-3 text-[13px]">
+                        <p class="text-ink-2">Chỉ dùng khi Page của khách nằm ở Business Manager khác, không gán được cho System User chung. Token riêng được ưu tiên hơn token chung.</p>
                         @if ($conn)
-                            <form method="POST" action="{{ route('connections.destroy', $key) }}" onsubmit="return confirm('Bỏ kết nối riêng và quay về dùng kết nối chung?')">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-sm btn-ghost"><i class="ti ti-unlink"></i>Bỏ kết nối riêng</button>
-                            </form>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span>Đang dùng token riêng: <b class="font-medium">{{ $conn->account_name }}</b></span>
+                                <form method="POST" action="{{ route('connections.destroy') }}" onsubmit="return confirm('Bỏ token riêng và quay về dùng token chung?')">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btn-sm btn-ghost"><i class="ti ti-unlink"></i>Bỏ token riêng</button>
+                                </form>
+                            </div>
                         @endif
-                    </div>
-                    @if ($key === 'facebook')
                         <form method="POST" action="{{ route('connections.token') }}" class="flex flex-col sm:flex-row gap-2">
                             @csrf
                             <input name="token" class="input font-mono text-xs sm:max-w-md" placeholder="Dán System User token của Business Manager khác" required>
-                            <button class="btn btn-sm shrink-0 h-9">Lưu token riêng</button>
+                            <button class="btn shrink-0">Lưu token riêng</button>
                         </form>
-                        <p class="text-xs text-ink-3">Đăng nhập Facebook dùng tài khoản đang mở trên trình duyệt; muốn dùng tài khoản khác, hãy đăng xuất facebook.com trước hoặc dùng cửa sổ ẩn danh.</p>
-                    @endif
-                </div>
-            </details>
+                    </div>
+                </details>
+            @endif
         </section>
     @endforeach
     </div>

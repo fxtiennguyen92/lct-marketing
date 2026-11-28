@@ -86,8 +86,8 @@ class SettingsController extends Controller
     {
         try {
             if ($key === 'google') {
-                $properties = $this->google->ga4Properties(null);
-                $sites = $this->google->gscSites(null);
+                $properties = $this->google->ga4Properties();
+                $sites = $this->google->gscSites();
 
                 return response()->json(['ok' => true, 'message' => sprintf(
                     'Kết nối được. Service account đang xem được %d property GA4 và %d site Search Console.',

@@ -11,44 +11,66 @@ use Illuminate\Http\Request;
  */
 final class DateRange
 {
+    public const PRESETS = ['7d' => '7 ngày', '1m' => '1 tháng', '3m' => '3 tháng', '6m' => '6 tháng', '1y' => '1 năm'];
+
+    public const GROUPS = ['day' => 'Ngày', 'week' => 'Tuần', 'month' => 'Tháng'];
+
+    public readonly string $group;
+
     public function __construct(
         public readonly CarbonImmutable $from,
         public readonly CarbonImmutable $to,
         public readonly string $compare = 'previous', // previous | year | none
-    ) {}
+        ?string $group = null,                        // day | week | month, null = tự chọn theo độ dài
+    ) {
+        $this->group = isset(self::GROUPS[$group]) ? $group : self::autoGroup((int) $from->diffInDays($to) + 1);
+    }
+
+    /** Nhóm mặc định: ngắn xem theo ngày, dài xem theo tuần/tháng cho dễ đọc. */
+    public static function autoGroup(int $days): string
+    {
+        return match (true) {
+            $days <= 62 => 'day',
+            $days <= 200 => 'week',
+            default => 'month',
+        };
+    }
 
     public static function fromRequest(Request $request): self
     {
-        $preset = $request->string('range', '28d')->toString();
+        $preset = $request->string('range', '1m')->toString();
         $compare = in_array($request->get('compare'), ['previous', 'year', 'none'], true)
             ? $request->get('compare') : 'previous';
+        $group = $request->get('group');
 
         if ($preset === 'custom' && $request->filled(['from', 'to'])) {
             try {
                 $from = CarbonImmutable::parse($request->get('from'))->startOfDay();
                 $to = CarbonImmutable::parse($request->get('to'))->startOfDay();
                 if ($from->lte($to) && $from->diffInDays($to) <= 730) {
-                    return new self($from, $to, $compare);
+                    return new self($from, $to, $compare, $group);
                 }
             } catch (\Throwable) {
                 // rơi về mặc định bên dưới
             }
         }
 
-        return self::preset($preset, $compare);
+        return self::preset($preset, $compare, $group);
     }
 
-    public static function preset(string $preset, string $compare = 'previous'): self
+    public static function preset(string $preset, string $compare = 'previous', ?string $group = null): self
     {
-        $yesterday = CarbonImmutable::yesterday();
+        $y = CarbonImmutable::yesterday();
 
         return match ($preset) {
-            '7d' => new self($yesterday->subDays(6), $yesterday, $compare),
-            '90d' => new self($yesterday->subDays(89), $yesterday, $compare),
-            'this_month' => new self(CarbonImmutable::today()->startOfMonth(), $yesterday->max(CarbonImmutable::today()->startOfMonth()), $compare),
-            'last_month' => new self(CarbonImmutable::today()->subMonthNoOverflow()->startOfMonth(), CarbonImmutable::today()->subMonthNoOverflow()->endOfMonth()->startOfDay(), $compare),
-            '12m' => new self($yesterday->subMonths(12)->addDay(), $yesterday, $compare),
-            default => new self($yesterday->subDays(27), $yesterday, $compare),
+            '7d' => new self($y->subDays(6), $y, $compare, $group),
+            '3m', '90d' => new self($y->subMonthsNoOverflow(3)->addDay(), $y, $compare, $group),
+            '6m' => new self($y->subMonthsNoOverflow(6)->addDay(), $y, $compare, $group),
+            '1y', '12m' => new self($y->subYear()->addDay(), $y, $compare, $group),
+            '28d' => new self($y->subDays(27), $y, $compare, $group),
+            'this_month' => new self(CarbonImmutable::today()->startOfMonth(), $y->max(CarbonImmutable::today()->startOfMonth()), $compare, $group),
+            'last_month' => new self(CarbonImmutable::today()->subMonthNoOverflow()->startOfMonth(), CarbonImmutable::today()->subMonthNoOverflow()->endOfMonth()->startOfDay(), $compare, $group),
+            default => new self($y->subMonthNoOverflow()->addDay(), $y, $compare, $group), // 1 tháng
         };
     }
 
@@ -61,8 +83,8 @@ final class DateRange
     {
         return match ($this->compare) {
             'none' => null,
-            'year' => new self($this->from->subYear(), $this->to->subYear(), 'none'),
-            default => new self($this->from->subDays($this->days()), $this->from->subDay(), 'none'),
+            'year' => new self($this->from->subYear(), $this->to->subYear(), 'none', $this->group),
+            default => new self($this->from->subDays($this->days()), $this->from->subDay(), 'none', $this->group),
         };
     }
 

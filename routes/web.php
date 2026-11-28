@@ -10,6 +10,8 @@ use App\Http\Controllers\CompanySwitchController;
 use App\Http\Controllers\ConnectionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataSourceController;
+use App\Http\Controllers\GuideController;
+use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WidgetController;
@@ -29,6 +31,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile/password', [ProfileController::class, 'password'])->name('profile.password');
+    Route::post('preferences/palette', [PreferenceController::class, 'palette'])->name('preferences.palette');
 
     Route::get('companies/select', [CompanySwitchController::class, 'index'])->name('companies.select');
     Route::post('companies/{company}/switch', [CompanySwitchController::class, 'switch'])->name('companies.switch');
@@ -57,14 +60,12 @@ Route::middleware('auth')->group(function () {
             Route::post('sources/{provider}/sync', [DataSourceController::class, 'sync'])->name('sources.sync');
             Route::delete('sources/{provider}', [DataSourceController::class, 'destroy'])->name('sources.destroy');
 
-            Route::get('connections/{provider}/redirect', [ConnectionController::class, 'redirect'])->name('connections.redirect');
             Route::post('connections/facebook/token', [ConnectionController::class, 'storeToken'])->name('connections.token');
-            Route::delete('connections/{provider}', [ConnectionController::class, 'destroy'])->name('connections.destroy');
+            Route::delete('connections/facebook', [ConnectionController::class, 'destroy'])->name('connections.destroy');
         });
     });
 
-    // Callback OAuth không qua middleware company (công ty lấy từ state)
-    Route::get('connections/{provider}/callback', [ConnectionController::class, 'callback'])->middleware('staff')->name('connections.callback');
+    Route::get('guide', GuideController::class)->middleware('staff')->name('guide');
 
     Route::prefix('admin')->name('admin.')->middleware('staff')->group(function () {
         Route::resource('companies', CompanyController::class)->except('show');

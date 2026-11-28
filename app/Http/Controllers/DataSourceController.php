@@ -28,7 +28,6 @@ class DataSourceController extends Controller
 
     public function index(Request $request, Company $company)
     {
-        $google = $company->connection('google');
         $facebook = $company->connection('facebook');
 
         $options = [];
@@ -44,7 +43,7 @@ class DataSourceController extends Controller
 
         return view('sources.index', [
             'company' => $company,
-            'connections' => ['google' => $google, 'facebook' => $facebook],
+            'connections' => ['google' => null, 'facebook' => $facebook],
             'serviceAccountEmail' => $this->serviceAccount->email(),
             'hasSystemToken' => (bool) $this->metaCredentials->systemToken(),
             'sources' => collect(Provider::cases())->mapWithKeys(fn ($p) => [$p->value => $company->source($p)]),
@@ -75,7 +74,7 @@ class DataSourceController extends Controller
             DB::table('gsc_queries_daily')->where('data_source_id', $source->id)->delete();
         }
         $source->fill([
-            'connection_id' => $company->connection($provider->connectionProvider())?->id,
+            'connection_id' => $provider === Provider::Facebook ? $company->connection('facebook')?->id : null,
             'external_id' => $option['id'],
             'name' => $option['name'],
             'page_token' => $option['token'] ?? null,
@@ -150,21 +149,18 @@ class DataSourceController extends Controller
                 ])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
         }
 
-        // Google: đăng nhập riêng của công ty nếu có, nếu không dùng Service Account chung
-        $connection = $company->connection('google');
-        if (! $connection && ! $this->serviceAccount->configured()) {
+        // Google: Service Account chung, danh sách dùng chung cho mọi công ty
+        if (! $this->serviceAccount->configured()) {
             return [];
         }
-        $key = $connection
-            ? "options:{$company->id}:{$provider->value}:{$connection->updated_at?->timestamp}"
-            : "options:sa:{$provider->value}:".md5((string) $this->serviceAccount->email());
+        $key = "options:sa:{$provider->value}:".md5((string) $this->serviceAccount->email());
         if ($refresh) {
             Cache::forget($key);
         }
 
         return Cache::remember($key, 600, fn () => collect($provider === Provider::Ga4
-            ? $this->google->ga4Properties($connection)
-            : $this->google->gscSites($connection))
+            ? $this->google->ga4Properties()
+            : $this->google->gscSites())
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
     }
 

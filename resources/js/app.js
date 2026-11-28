@@ -16,6 +16,24 @@ Alpine.data('themeToggle', () => ({
     },
 }));
 
+// Đổi bảng màu A/B/C. Chỉ lưu lên server với tài khoản người dùng thường.
+Alpine.data('paletteSwitcher', (saveUrl, persist) => ({
+    open: false,
+    current: document.documentElement.dataset.palette || 'c',
+    choose(palette) {
+        this.current = palette;
+        this.open = false;
+        document.documentElement.dataset.palette = palette;
+        window.dispatchEvent(new CustomEvent('themechange', { detail: palette }));
+        if (!persist) return;
+        fetch(saveUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            body: JSON.stringify({ palette }),
+        }).catch(() => {});
+    },
+}));
+
 // Kiểm tra kết nối nguồn dữ liệu (trang Nguồn dữ liệu)
 Alpine.data('sourceTest', (url) => ({
     testing: false,

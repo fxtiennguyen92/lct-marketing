@@ -12,11 +12,11 @@ Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **
 | | |
 |---|---|
 | Phân quyền | **Quản trị / Quản lý**: xem mọi công ty, kết nối nguồn dữ liệu, quản lý user. **Người dùng**: chỉ xem các công ty được gán; có nhiều công ty thì chọn sau khi đăng nhập. |
-| Dashboard | Một dashboard cho mỗi công ty. Thêm, gỡ, kéo thả, đổi kích thước widget; bố cục tự lưu. Mobile tự xếp 1 cột. |
-| Khoảng thời gian | 7/28/90 ngày, tháng này, tháng trước, 12 tháng, tuỳ chọn; so với kỳ trước hoặc cùng kỳ năm trước. |
+| Dashboard | Một dashboard cho mỗi công ty. Menu Widget để thêm và chỉnh sửa; nhấn giữ widget để vào chế độ chỉnh sửa (kéo thả, đổi kích thước, gỡ); bố cục tự lưu. Mobile tự xếp 1 cột. Ba bảng màu A/B/C, sáng/tối; lựa chọn bảng màu được lưu cho tài khoản khách hàng. |
+| Khoảng thời gian | 7 ngày, 1/3/6 tháng, 1 năm hoặc tuỳ chọn; xem theo ngày, tuần, tháng; so với kỳ trước hoặc cùng kỳ năm trước. |
 | Kiểm tra kết nối | Nút "Kiểm tra kết nối" gọi thử API. Widget của nguồn chưa sẵn sàng hiện lý do và nút kết nối. |
 | Instagram | Tự phát hiện tài khoản Instagram Business/Creator liên kết với Page. Không có → widget báo "không khả dụng". |
-| Xuất | PNG cho từng biểu đồ; PDF bằng trang báo cáo in (chọn widget cần đưa vào). |
+| Xuất | PDF cho từng widget hoặc cả báo cáo (chọn widget cần đưa vào). |
 | Ghi chú sự kiện | Đánh dấu mốc (ra mắt web, chạy campaign…) hiện trên mọi biểu đồ theo ngày. |
 
 ### Widget có sẵn
@@ -74,7 +74,7 @@ Admin cấu hình **một lần** ở *Quản trị → Cài đặt*, sau đó m
 2. Business Settings → System users → tạo System User → Add assets: gán các Page của khách → Generate token (hạn *Never*). Dán token vào trang *Cài đặt*.
 3. Khách hàng mới: gán Page của khách cho System User. Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business/Creator.
 
-**Kết nối riêng (tuỳ chọn, cho trường hợp đặc biệt):** trong *Nguồn dữ liệu* của từng công ty có thể đăng nhập Google/Facebook riêng hoặc dán token Meta của Business Manager khác. Kết nối riêng được ưu tiên hơn kết nối chung. Đăng nhập OAuth cần `GOOGLE_CLIENT_ID/SECRET` và `FACEBOOK_APP_ID/SECRET` trong `.env` (redirect URI: `/connections/google/callback`, `/connections/facebook/callback`).
+**Token Meta riêng (tuỳ chọn):** nếu Page của một khách nằm ở Business Manager khác, trong *Nguồn dữ liệu* của công ty đó có thể dán System User token riêng; token riêng được ưu tiên hơn token chung. Hướng dẫn từng bước cho admin nằm ở trang *Hướng dẫn* trong ứng dụng.
 
 Danh sách metric nằm trong `config/integrations.php` để sửa nhanh khi API đổi (Meta đã thay "impressions" bằng "views" từ 15/11/2025). Metric bị API từ chối được bỏ qua và ghi vào lịch sử đồng bộ.
 

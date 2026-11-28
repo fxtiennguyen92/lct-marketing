@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Widget;
+use App\Support\Bucketizer;
 use App\Support\DateRange;
 use App\Widgets\WidgetRegistry;
 use Illuminate\Http\Request;
@@ -79,13 +80,16 @@ class WidgetController extends Controller
         $range = DateRange::fromRequest($request);
         $version = $company->dataSources->max('last_synced_at')?->timestamp ?? 0;
         $annVersion = $company->annotations()->max('updated_at');
-        $key = implode(':', ['w', $widget->id, $widget->type, $range->fromString(), $range->toString(), $range->compare, $version, md5((string) $annVersion)]);
+        $key = implode(':', ['w', $widget->id, $widget->type, $range->fromString(), $range->toString(), $range->compare, $range->group, $version, md5((string) $annVersion)]);
 
-        $payload = Cache::remember($key, now()->addMinutes(30), fn () => WidgetRegistry::make($widget->type)->data($company, $range, $widget->settings ?? []));
+        $payload = Cache::remember($key, now()->addMinutes(30), fn () => Bucketizer::apply(
+            WidgetRegistry::make($widget->type)->data($company, $range, $widget->settings ?? []),
+            $range->group,
+        ));
 
         return response()->json([
             'state' => 'ok',
-            'range' => ['from' => $range->fromString(), 'to' => $range->toString(), 'label' => $range->label()],
+            'range' => ['from' => $range->fromString(), 'to' => $range->toString(), 'label' => $range->label(), 'group' => $range->group],
             'lastSynced' => $def['provider'] ? $company->source($def['provider'])?->last_synced_at?->diffForHumans() : null,
             'data' => $payload,
         ]);

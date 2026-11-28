@@ -23,7 +23,7 @@ class Ga4Syncer implements Syncer
         $rows = 0;
 
         // Tổng theo ngày
-        $report = $this->google->ga4RunReport($source->connection, $source->external_id, [
+        $report = $this->google->ga4RunReport($source->external_id, [
             'dateRanges' => $range,
             'dimensions' => [['name' => 'date']],
             'metrics' => array_map(fn ($m) => ['name' => $m], $cfg['totals']),
@@ -35,7 +35,7 @@ class Ga4Syncer implements Syncer
         // Theo từng chiều phân tích
         foreach ($cfg['breakdowns'] as $dimension => $metrics) {
             try {
-                $report = $this->google->ga4RunReport($source->connection, $source->external_id, [
+                $report = $this->google->ga4RunReport($source->external_id, [
                     'dateRanges' => $range,
                     'dimensions' => [['name' => 'date'], ['name' => $dimension]],
                     'metrics' => array_map(fn ($m) => ['name' => $m], $metrics),

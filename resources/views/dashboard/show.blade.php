@@ -1,14 +1,20 @@
 @extends('layouts.app', ['title' => 'Dashboard'])
 @section('content')
 @php
-    $presets = ['7d' => '7 ngày', '28d' => '28 ngày', '90d' => '90 ngày', 'this_month' => 'Tháng này', 'last_month' => 'Tháng trước', '12m' => '12 tháng'];
+    $presets = \App\Support\DateRange::PRESETS;
+    $groups = \App\Support\DateRange::GROUPS;
+    $preset = request('range', '1m');
+    if ($preset !== 'custom' && ! isset($presets[$preset])) {
+        $preset = '1m';
+    }
     $config = [
         'widgets' => $widgets,
         'catalog' => $catalog,
         'sources' => $sources,
         'range' => [
-            'preset' => request('range', '28d'),
+            'preset' => $preset,
             'compare' => $range->compare,
+            'group' => $range->group,
             'from' => $range->fromString(),
             'to' => $range->toString(),
         ],
@@ -20,48 +26,28 @@
     ];
 @endphp
 <div x-data="dashboard(@js($config))" :class="editing && 'editing'">
-    {{-- Thanh công cụ --}}
-    <div class="flex flex-col xl:flex-row xl:items-end gap-4 mb-5">
+    {{-- Tiêu đề + menu Widget --}}
+    <div class="flex items-start gap-3 mb-4">
         <div class="min-w-0">
             <h1 class="text-xl font-semibold tracking-tight truncate">{{ $company->name }}</h1>
-            <p class="text-[13px] text-ink-2 mt-0.5">
-                <span x-text="range.preset === 'custom' ? range.from.split('-').reverse().join('/') + ' – ' + range.to.split('-').reverse().join('/') : @js($presets)[range.preset] ?? ''"></span>
+            <p class="text-[13px] text-ink-2 mt-0.5 num">
+                <span x-text="rangeLabel()"></span>
                 <span class="text-ink-3" x-show="range.compare !== 'none'"> · so với <span x-text="range.compare === 'year' ? 'cùng kỳ năm trước' : 'kỳ trước'"></span></span>
             </p>
         </div>
 
-        <div class="xl:ml-auto flex flex-wrap items-center gap-2">
-            <div class="segmented overflow-x-auto max-w-full" role="group" aria-label="Khoảng thời gian">
-                @foreach ($presets as $key => $label)
-                    <button type="button" @click="setPreset('{{ $key }}')" :aria-pressed="range.preset === '{{ $key }}'">{{ $label }}</button>
-                @endforeach
-                <button type="button" @click="setPreset('custom')" :aria-pressed="range.preset === 'custom'"><i class="ti ti-calendar"></i></button>
-            </div>
-
-            <div x-show="range.preset === 'custom'" x-cloak class="flex items-center gap-1.5">
-                <input type="date" class="input h-8 w-[140px] text-[13px]" x-model="range.from" aria-label="Từ ngày">
-                <span class="text-ink-3">–</span>
-                <input type="date" class="input h-8 w-[140px] text-[13px]" x-model="range.to" aria-label="Đến ngày">
-                <button type="button" class="btn btn-sm" @click="applyRange()">Áp dụng</button>
-            </div>
-
-            <select class="select h-8 w-auto text-[13px]" x-model="range.compare" @change="applyRange()" aria-label="So sánh">
-                <option value="previous">So với kỳ trước</option>
-                <option value="year">So với năm trước</option>
-                <option value="none">Không so sánh</option>
-            </select>
-
-            <span class="hidden sm:block h-5 w-px bg-line mx-1"></span>
-
-            <button type="button" class="btn" @click="addOpen = true"><i class="ti ti-plus"></i><span>Thêm widget</span></button>
-            <button type="button" class="btn hidden md:inline-flex" :class="editing && 'btn-primary'" @click="toggleEdit()">
-                <i class="ti" :class="editing ? 'ti-check' : 'ti-layout-grid'"></i><span x-text="editing ? 'Xong' : 'Sắp xếp'"></span>
-            </button>
-            <div class="relative" x-data="{ more: false }" @click.outside="more = false">
-                <button type="button" class="btn btn-icon" @click="more = !more" aria-label="Thêm tuỳ chọn"><i class="ti ti-dots"></i></button>
-                <div x-show="more" x-cloak x-transition.opacity.duration.150ms class="menu right-0 top-10 w-56">
-                    <button type="button" class="menu-item" @click="more = false; openExport()"><i class="ti ti-file-type-pdf"></i>Xuất báo cáo PDF</button>
-                    <button type="button" class="menu-item" @click="more = false; $dispatch('open-annotations')"><i class="ti ti-flag"></i>Ghi chú sự kiện</button>
+        <div class="ml-auto shrink-0 flex items-center gap-2">
+            <button type="button" class="btn btn-primary" x-show="editing" x-cloak @click="toggleEdit()"><i class="ti ti-check"></i>Xong</button>
+            <div class="relative" x-show="!editing" x-data="{ menu: false }" @click.outside="menu = false">
+                <button type="button" class="btn" @click="menu = !menu" :aria-expanded="menu" aria-haspopup="true">
+                    <i class="ti ti-layout-dashboard"></i>Widget<i class="ti ti-chevron-down text-ink-3 -mr-1"></i>
+                </button>
+                <div x-show="menu" x-cloak x-transition.opacity.duration.150ms class="menu right-0 top-10 w-60">
+                    <button type="button" class="menu-item" @click="menu = false; addOpen = true"><i class="ti ti-plus"></i>Thêm widget</button>
+                    <button type="button" class="menu-item" @click="menu = false; toggleEdit()"><i class="ti ti-layout-grid"></i>Chỉnh sửa bố cục</button>
+                    <div class="h-px bg-line my-1"></div>
+                    <button type="button" class="menu-item" @click="menu = false; openExport()"><i class="ti ti-file-type-pdf"></i>Xuất báo cáo PDF</button>
+                    <button type="button" class="menu-item" @click="menu = false; $dispatch('open-annotations')"><i class="ti ti-flag"></i>Ghi chú sự kiện</button>
                     <form method="POST" action="{{ route('widgets.reset') }}" onsubmit="return confirm('Khôi phục bố cục mặc định? Các widget hiện tại sẽ bị thay thế.')">@csrf
                         <button class="menu-item"><i class="ti ti-restore"></i>Khôi phục bố cục mặc định</button>
                     </form>
@@ -70,10 +56,64 @@
         </div>
     </div>
 
+    {{-- Bộ lọc: một hàng, cuộn ngang trên màn hình hẹp, tuỳ chọn ngày mở dạng popover --}}
+    <div class="flex items-center gap-2 mb-5 -mx-4 px-4 lg:mx-0 lg:px-0 overflow-x-auto lg:overflow-visible" style="scrollbar-width: none">
+        <div class="segmented shrink-0" role="group" aria-label="Khoảng thời gian">
+            @foreach ($presets as $key => $label)
+                <button type="button" @click="setPreset('{{ $key }}')" :aria-pressed="range.preset === '{{ $key }}'">{{ $label }}</button>
+            @endforeach
+        </div>
+
+        <div class="shrink-0" @click.outside="customOpen = false" @keydown.escape.window="customOpen = false">
+            <button type="button" x-ref="customBtn" class="btn h-8 text-[13px]" :class="range.preset === 'custom' && 'border-accent text-accent'"
+                    @click="toggleCustom()" :aria-expanded="customOpen" aria-haspopup="dialog">
+                <i class="ti ti-calendar"></i><span x-text="range.preset === 'custom' ? customLabel() : 'Tuỳ chọn'"></span>
+            </button>
+            <div x-show="customOpen" x-cloak x-transition.opacity.duration.150ms class="menu p-3 w-[290px]" :style="popoverStyle" role="dialog" aria-label="Chọn khoảng thời gian">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="label" for="range-from">Từ ngày</label>
+                        <input id="range-from" type="date" class="input h-9 text-[13px]" x-model="draft.from" :max="draft.to" @input="customError = ''">
+                    </div>
+                    <div>
+                        <label class="label" for="range-to">Đến ngày</label>
+                        <input id="range-to" type="date" class="input h-9 text-[13px]" x-model="draft.to" :min="draft.from" @input="customError = ''">
+                    </div>
+                </div>
+                <p class="text-xs text-danger mt-2" x-show="customError" x-text="customError"></p>
+                <div class="flex justify-end gap-2 mt-3">
+                    <button type="button" class="btn btn-sm btn-ghost" @click="customOpen = false">Huỷ</button>
+                    <button type="button" class="btn btn-sm btn-primary" @click="applyCustom()">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+
+        <span class="h-5 w-px bg-line shrink-0 mx-1"></span>
+
+        <div class="segmented shrink-0" role="group" aria-label="Hiển thị theo">
+            @foreach ($groups as $key => $label)
+                <button type="button" @click="setGroup('{{ $key }}')" :aria-pressed="range.group === '{{ $key }}'">{{ $label }}</button>
+            @endforeach
+        </div>
+
+        <select class="select h-8 w-auto shrink-0 text-[13px]" x-model="range.compare" @change="applyRange()" aria-label="So sánh">
+            <option value="previous">So với kỳ trước</option>
+            <option value="year">So với năm trước</option>
+            <option value="none">Không so sánh</option>
+        </select>
+    </div>
+
     @include('partials.flash')
 
-    <div x-show="editing" x-cloak x-transition.opacity class="mb-3 text-[13px] text-ink-2 flex items-center gap-2">
-        <i class="ti ti-info-circle"></i>Kéo biểu tượng <i class="ti ti-grip-vertical"></i> để di chuyển, kéo góc dưới phải để đổi kích thước. Bố cục tự lưu.
+    {{-- Thanh trạng thái khi đang chỉnh sửa (nhấn giữ một widget hoặc Widget → Chỉnh sửa bố cục) --}}
+    <div x-show="editing" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+         class="fixed z-40 bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl card shadow-2xl px-4 py-3 flex items-center gap-3 no-print">
+        <i class="ti ti-arrows-move text-accent text-lg shrink-0"></i>
+        <p class="text-[13px] text-ink-2 flex-1 min-w-0">
+            <span class="hidden md:inline">Kéo tiêu đề để di chuyển, kéo góc để đổi kích thước. </span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. </span>Bố cục tự lưu.
+        </p>
+        <button type="button" class="btn btn-sm shrink-0" @click="addOpen = true"><i class="ti ti-plus"></i><span class="hidden sm:inline">Thêm</span></button>
+        <button type="button" class="btn btn-sm btn-primary shrink-0" @click="toggleEdit()">Xong</button>
     </div>
 
     <template x-if="!widgets.length">

@@ -26,19 +26,6 @@ class SharedCredentialsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function serviceAccountJson(): string
-    {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($key, $pem);
-
-        return json_encode([
-            'type' => 'service_account',
-            'project_id' => 'lct-test',
-            'client_email' => 'lct-dashboard@lct-test.iam.gserviceaccount.com',
-            'private_key' => $pem,
-        ]);
-    }
-
     public function test_admin_uploads_service_account_and_manager_cannot(): void
     {
         $admin = User::factory()->admin()->create();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="{{ $theme }}">
+<html lang="vi" data-theme="{{ $theme }}" data-palette="{{ auth()->user()?->paletteChoice() ?? 'c' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
