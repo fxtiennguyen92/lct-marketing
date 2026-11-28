@@ -48,7 +48,30 @@ export function renderWidget(container, data) {
         if (r) charts.push(...(r(el, part) || []));
     }
 
+    // Biểu đồ tự co giãn theo khung (khi kéo đổi kích thước, khi lưới sắp xếp lại, khi xoay màn hình)
+    charts.forEach(autoResize);
+
     return charts;
+}
+
+function autoResize(chart) {
+    const dom = chart.getDom();
+    let last = `${dom.clientWidth}x${dom.clientHeight}`;
+    let frame;
+    const ro = new ResizeObserver(() => {
+        const size = `${dom.clientWidth}x${dom.clientHeight}`;
+        if (size === last || chart.isDisposed()) return;
+        last = size;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => !chart.isDisposed() && chart.resize());
+    });
+    ro.observe(dom);
+    // Ngắt theo dõi khi biểu đồ bị huỷ
+    const dispose = chart.dispose.bind(chart);
+    chart.dispose = () => {
+        ro.disconnect();
+        dispose();
+    };
 }
 
 const RENDERERS = {
@@ -78,7 +101,7 @@ function deltaHtml(delta, unit, invert) {
 
 /* ---------------- KPI ---------------- */
 function renderKpis(el, data) {
-    el.innerHTML = `<div class="grid gap-x-6 gap-y-4" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr))">
+    el.innerHTML = `<div class="grid gap-x-5 gap-y-4" style="grid-template-columns: repeat(auto-fit, minmax(132px, 1fr))">
         ${data.items
             .map(
                 (it, i) => `<div class="reveal min-w-0" style="animation-delay:${i * 40}ms">
@@ -217,8 +240,12 @@ function renderLine(el, data) {
         animationEasing: 'cubicOut',
         grid: { left: 4, right: axes.length > 1 ? 4 : 8, top: 28, bottom: 4, containLabel: true },
         legend: {
+            type: 'scroll',
             top: 0,
             left: 0,
+            right: 0,
+            pageIconSize: 9,
+            pageTextStyle: { color: p.text3, fontSize: 10 },
             itemWidth: 12,
             itemHeight: 3,
             icon: 'rect',

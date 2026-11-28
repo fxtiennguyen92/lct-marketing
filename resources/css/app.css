@@ -498,8 +498,10 @@
     top: auto !important;
 }
 .stack-mobile .grid-stack-item-content {
-    position: relative;
+    position: relative !important;
     inset: auto !important;
+    width: 100%;
+    min-width: 0;
     height: 100%;
 }
 .stack-mobile .widget-body.auto-height {

@@ -35,7 +35,17 @@ async function shoot(page, file, full = true) {
             errors.push(`[${file}] trang cao bất thường: ${height}px`);
             full = false;
         }
-        await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: full, timeout: 60000, animations: 'disabled' });
+        if (full) {
+            // Mở rộng khung nhìn bằng chiều cao trang rồi chụp, thay vì fullPage (fullPage của Chromium
+            // chụp ngoài khung nhìn và bị treo với lưới Gridstack + ResizeObserver)
+            const vp = page.viewportSize();
+            await page.setViewportSize({ width: vp.width, height: height });
+            await page.waitForTimeout(800);
+            await page.screenshot({ path: `${OUT}/${file}.png`, timeout: 60000, animations: 'disabled' });
+            await page.setViewportSize(vp);
+        } else {
+            await page.screenshot({ path: `${OUT}/${file}.png`, timeout: 60000, animations: 'disabled' });
+        }
     } catch (e) {
         errors.push(`[${file}] không chụp được: ${e.message.split('\n')[0]}`);
     }
