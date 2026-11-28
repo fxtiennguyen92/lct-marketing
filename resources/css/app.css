@@ -382,6 +382,8 @@
         background: var(--surface-3);
     }
     .segmented button {
+        flex-shrink: 0;
+        white-space: nowrap;
         height: 28px;
         padding: 0 10px;
         border-radius: 5px;
@@ -454,6 +456,7 @@
 .widget-body {
     flex: 1;
     min-height: 0;
+    overflow-y: auto;
     padding: 8px 14px 12px;
     position: relative;
 }
@@ -476,6 +479,31 @@
 }
 .editing .grid-stack > .grid-stack-item:hover > .ui-resizable-se {
     opacity: 0.6;
+}
+
+/* Mobile: không dùng lưới kéo thả, widget xếp theo thứ tự đọc trên desktop */
+.stack-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.grid-stack.stack-mobile {
+    margin: 0;
+    height: auto !important;
+}
+.stack-mobile .grid-stack-item {
+    position: relative !important;
+    width: 100% !important;
+    left: auto !important;
+    top: auto !important;
+}
+.stack-mobile .grid-stack-item-content {
+    position: relative;
+    inset: auto !important;
+    height: 100%;
+}
+.stack-mobile .widget-body.auto-height {
+    flex: none;
 }
 
 /* Xuất hiện: nhẹ, ngắn, có thứ tự. Không trượt cả trang khi cuộn. */

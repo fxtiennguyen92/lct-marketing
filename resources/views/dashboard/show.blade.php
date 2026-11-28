@@ -54,7 +54,7 @@
             <span class="hidden sm:block h-5 w-px bg-line mx-1"></span>
 
             <button type="button" class="btn" @click="addOpen = true"><i class="ti ti-plus"></i><span>Thêm widget</span></button>
-            <button type="button" class="btn" :class="editing && 'btn-primary'" @click="toggleEdit()">
+            <button type="button" class="btn hidden md:inline-flex" :class="editing && 'btn-primary'" @click="toggleEdit()">
                 <i class="ti" :class="editing ? 'ti-check' : 'ti-layout-grid'"></i><span x-text="editing ? 'Xong' : 'Sắp xếp'"></span>
             </button>
             <div class="relative" x-data="{ more: false }" @click.outside="more = false">

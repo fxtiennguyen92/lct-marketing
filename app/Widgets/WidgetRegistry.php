@@ -21,7 +21,7 @@ class WidgetRegistry
                 'provider' => null,
                 'group' => 'Tổng quan',
                 'class' => Types\KpiOverview::class,
-                'w' => 12, 'h' => 2, 'min_w' => 4, 'min_h' => 2,
+                'w' => 12, 'h' => 3, 'min_w' => 4, 'min_h' => 2,
             ],
             'anomalies' => [
                 'title' => 'Biến động bất thường',
@@ -167,17 +167,17 @@ class WidgetRegistry
     public static function defaultLayout(): array
     {
         return [
-            ['type' => 'kpi_overview', 'x' => 0, 'y' => 0, 'w' => 12, 'h' => 2],
-            ['type' => 'ga4_traffic', 'x' => 0, 'y' => 2, 'w' => 8, 'h' => 5],
-            ['type' => 'anomalies', 'x' => 8, 'y' => 2, 'w' => 4, 'h' => 5],
-            ['type' => 'gsc_performance', 'x' => 0, 'y' => 7, 'w' => 8, 'h' => 5],
-            ['type' => 'ga4_channels', 'x' => 8, 'y' => 7, 'w' => 4, 'h' => 5],
-            ['type' => 'gsc_opportunities', 'x' => 0, 'y' => 12, 'w' => 6, 'h' => 5],
-            ['type' => 'gsc_rank_buckets', 'x' => 6, 'y' => 12, 'w' => 6, 'h' => 5],
-            ['type' => 'fb_views', 'x' => 0, 'y' => 17, 'w' => 8, 'h' => 5],
-            ['type' => 'fb_followers', 'x' => 8, 'y' => 17, 'w' => 4, 'h' => 5],
-            ['type' => 'fb_top_posts', 'x' => 0, 'y' => 22, 'w' => 6, 'h' => 6],
-            ['type' => 'fb_heatmap', 'x' => 6, 'y' => 22, 'w' => 6, 'h' => 6],
+            ['type' => 'kpi_overview', 'x' => 0, 'y' => 0, 'w' => 12, 'h' => 3],
+            ['type' => 'ga4_traffic', 'x' => 0, 'y' => 3, 'w' => 8, 'h' => 5],
+            ['type' => 'anomalies', 'x' => 8, 'y' => 3, 'w' => 4, 'h' => 5],
+            ['type' => 'gsc_performance', 'x' => 0, 'y' => 8, 'w' => 8, 'h' => 5],
+            ['type' => 'ga4_channels', 'x' => 8, 'y' => 8, 'w' => 4, 'h' => 5],
+            ['type' => 'gsc_opportunities', 'x' => 0, 'y' => 13, 'w' => 6, 'h' => 5],
+            ['type' => 'gsc_rank_buckets', 'x' => 6, 'y' => 13, 'w' => 6, 'h' => 5],
+            ['type' => 'fb_views', 'x' => 0, 'y' => 18, 'w' => 8, 'h' => 5],
+            ['type' => 'fb_followers', 'x' => 8, 'y' => 18, 'w' => 4, 'h' => 5],
+            ['type' => 'fb_top_posts', 'x' => 0, 'y' => 23, 'w' => 6, 'h' => 6],
+            ['type' => 'fb_heatmap', 'x' => 6, 'y' => 23, 'w' => 6, 'h' => 6],
         ];
     }
 

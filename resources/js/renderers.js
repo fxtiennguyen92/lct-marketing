@@ -27,20 +27,25 @@ export function renderWidget(container, data) {
     container.classList.toggle('flex-col', true);
     container.classList.toggle('gap-3', composite);
 
-    for (const part of parts) {
+    // Dựng toàn bộ khung (kể cả ghi chú) trước, rồi mới vẽ, để biểu đồ đo đúng chiều cao còn lại
+    const slots = parts.map((part) => {
         const el = document.createElement('div');
         const grows = ['line', 'bar', 'heatmap', 'table', 'posts', 'list'].includes(part.kind);
         el.className = grows ? 'flex-1 min-h-0 flex flex-col' : 'shrink-0';
         container.appendChild(el);
-        const r = RENDERERS[part.kind];
-        if (r) charts.push(...(r(el, part) || []));
-    }
+        return [el, part];
+    });
 
     if (data.note) {
         const n = document.createElement('p');
         n.className = 'shrink-0 mt-2 text-[11px] leading-4 text-ink-3';
         n.textContent = data.note;
         container.appendChild(n);
+    }
+
+    for (const [el, part] of slots) {
+        const r = RENDERERS[part.kind];
+        if (r) charts.push(...(r(el, part) || []));
     }
 
     return charts;
@@ -161,6 +166,7 @@ function renderLine(el, data) {
         if (s.compare) return p.compare;
         if (s.tone === 'success') return p.success;
         if (s.tone === 'danger') return p.danger;
+        if (s.tone === 'neutral') return p.series[4];
         return p.series[colorIdx++ % p.series.length];
     };
     const axes = data.axes?.length ? data.axes : [{ format: 'number' }];
@@ -333,6 +339,7 @@ function renderHeatmap(el, data) {
         xAxis: { type: 'category', data: data.x, ...axisStyle(p), splitLine: { show: false } },
         yAxis: { type: 'category', data: data.y, ...axisStyle(p), splitLine: { show: false } },
         visualMap: {
+            dimension: 2,
             min: Math.min(...values),
             max: Math.max(...values),
             calculable: false,

@@ -22,7 +22,7 @@ class Ga4Traffic extends BaseWidget
         $series = [
             ['name' => 'Phiên', 'data' => array_values($this->metrics->series($src, 'sessions', $range)), 'type' => 'line', 'axis' => 0],
             ['name' => 'Người dùng', 'data' => array_values($this->metrics->series($src, 'totalUsers', $range)), 'type' => 'line', 'axis' => 0],
-            ['name' => 'Chuyển đổi', 'data' => array_values($this->metrics->series($src, 'keyEvents', $range)), 'type' => 'bar', 'axis' => 1],
+            ['name' => 'Chuyển đổi', 'data' => array_values($this->metrics->series($src, 'keyEvents', $range)), 'type' => 'bar', 'axis' => 1, 'tone' => 'neutral'],
         ];
         if ($prev) {
             $series[] = ['name' => 'Phiên (kỳ trước)', 'data' => $this->alignCompare($this->metrics->series($src, 'sessions', $prev), $n), 'type' => 'line', 'axis' => 0, 'compare' => true];

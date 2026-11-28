@@ -39,6 +39,25 @@ export function dashboard(config) {
         saveTimer: null,
 
         init() {
+            const mq = matchMedia('(max-width: 767px)');
+            this.mobile = mq.matches;
+            // Đổi giữa mobile và desktop → tải lại để dựng đúng kiểu bố cục
+            mq.addEventListener('change', () => window.location.reload());
+
+            window.addEventListener('themechange', () => this.rerenderAll());
+            let rt;
+            window.addEventListener('resize', () => {
+                clearTimeout(rt);
+                rt = setTimeout(() => this.resizeAll(), 120);
+            });
+
+            if (this.mobile) {
+                // Mobile: không kéo thả, xếp 1 cột theo thứ tự đọc của bố cục desktop
+                this.$refs.grid.classList.add('stack-mobile');
+                [...this.widgets].sort((a, b) => a.y - b.y || a.x - b.x).forEach((w) => this.mount(w));
+                return;
+            }
+
             this.grid = GridStack.init(
                 {
                     column: 12,
@@ -48,21 +67,14 @@ export function dashboard(config) {
                     animate: true,
                     staticGrid: true,
                     handle: '.widget-drag',
-                    // Mobile: 1 cột, widget xếp chồng theo thứ tự
-                    columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 768, c: 1 }, { w: 1100, c: 6 }] },
+                    // Máy tính bảng: 6 cột
+                    columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 1100, c: 6 }], layout: 'list' },
                 },
                 this.$refs.grid,
             );
 
             this.widgets.forEach((w) => this.mount(w));
             this.grid.on('change', () => this.scheduleSave());
-
-            window.addEventListener('themechange', () => this.rerenderAll());
-            let rt;
-            window.addEventListener('resize', () => {
-                clearTimeout(rt);
-                rt = setTimeout(() => this.resizeAll(), 120);
-            });
             this.grid.on('resizestop', (_e, el) => this.resizeOne(+el.gridstackNode.id));
         },
 
@@ -82,7 +94,14 @@ export function dashboard(config) {
             </section></div>`;
             // Gridstack 11+: gắn phần tử vào lưới rồi gọi makeWidget (addWidget không nhận HTMLElement nữa)
             el.className = 'grid-stack-item';
+            el.setAttribute('gs-id', String(w.id));
             this.$refs.grid.appendChild(el);
+            if (this.mobile) {
+                el.style.height = mobileHeight(w);
+                this.syncEditingUi(el);
+                this.load(w);
+                return;
+            }
             this.grid.makeWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
             el.querySelector('[data-png]').addEventListener('click', () => this.exportPng(w.id));
             el.querySelector('[data-remove]').addEventListener('click', () => this.remove(w.id));
@@ -150,6 +169,10 @@ export function dashboard(config) {
 
         /* ---------- Chỉnh sửa bố cục ---------- */
         toggleEdit() {
+            if (this.mobile) {
+                this.notify('Sắp xếp widget trên máy tính. Trên điện thoại widget hiển thị theo thứ tự đó.');
+                return;
+            }
             this.editing = !this.editing;
             this.grid.setStatic(!this.editing);
             this.$refs.grid.querySelectorAll('.grid-stack-item').forEach((el) => this.syncEditingUi(el));
@@ -168,8 +191,8 @@ export function dashboard(config) {
         },
 
         async saveLayout() {
-            // Bố cục 1 cột trên mobile không được lưu đè bố cục desktop
-            if (this.grid.getColumn() !== 12) return;
+            // Chỉ lưu bố cục 12 cột (desktop), không để bố cục tablet/mobile ghi đè
+            if (!this.grid || this.grid.getColumn() !== 12) return;
             const items = this.grid.save(false).map((n) => ({ id: +n.id, x: n.x ?? 0, y: n.y ?? 0, w: n.w ?? 1, h: n.h ?? 1 }));
             if (!items.length) return;
             try {
@@ -197,7 +220,8 @@ export function dashboard(config) {
             if (!w) return;
             this.dispose(id);
             const el = this.$refs.grid.querySelector(`.grid-stack-item[gs-id="${id}"]`);
-            if (el) this.grid.removeWidget(el);
+            if (el && this.grid) this.grid.removeWidget(el);
+            else el?.remove();
             this.widgets = this.widgets.filter((x) => x.id !== id);
             try {
                 await api(w.deleteUrl, { method: 'DELETE' });
@@ -281,6 +305,22 @@ export function dashboard(config) {
 
         theme: currentTheme(),
     };
+}
+
+/** Chiều cao widget trên mobile theo loại nội dung. */
+function mobileHeight(w) {
+    const map = {
+        kpi_overview: 'auto',
+        anomalies: 'auto',
+        ig_overview: '680px',
+        fb_top_posts: '460px',
+        ga4_landing_pages: '400px',
+        gsc_opportunities: '400px',
+        gsc_movers: '400px',
+        ga4_devices: '260px',
+        fb_heatmap: '360px',
+    };
+    return map[w.type] || '330px';
 }
 
 function skeleton() {
