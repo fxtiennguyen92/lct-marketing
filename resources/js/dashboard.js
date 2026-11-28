@@ -71,7 +71,7 @@ export function dashboard(config) {
             const el = document.createElement('div');
             el.innerHTML = `<div class="grid-stack-item-content"><section class="widget" data-widget="${w.id}" aria-label="${esc(w.title)}">
                 <header class="widget-head">
-                    <i class="ti ti-grip-vertical widget-drag text-ink-3 text-base -ml-1" x-show="editing" aria-hidden="true" style="display:none"></i>
+                    <i class="ti ti-grip-vertical widget-drag text-ink-3 text-base -ml-1" aria-hidden="true" style="display:none"></i>
                     <h2 class="widget-title" title="${esc(w.description)}">${esc(w.title)}</h2>
                     ${w.provider ? `<span class="source-tag">${({ ga4: 'GA4', gsc: 'GSC', facebook: 'FB', instagram: 'IG' })[w.provider]}</span>` : ''}
                     <span class="ml-auto text-[11px] text-ink-3 truncate" data-meta></span>
@@ -80,7 +80,10 @@ export function dashboard(config) {
                 </header>
                 <div class="widget-body" data-body>${skeleton()}</div>
             </section></div>`;
-            this.grid.addWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
+            // Gridstack 11+: gắn phần tử vào lưới rồi gọi makeWidget (addWidget không nhận HTMLElement nữa)
+            el.className = 'grid-stack-item';
+            this.$refs.grid.appendChild(el);
+            this.grid.makeWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
             el.querySelector('[data-png]').addEventListener('click', () => this.exportPng(w.id));
             el.querySelector('[data-remove]').addEventListener('click', () => this.remove(w.id));
             this.syncEditingUi(el);
@@ -168,6 +171,7 @@ export function dashboard(config) {
             // Bố cục 1 cột trên mobile không được lưu đè bố cục desktop
             if (this.grid.getColumn() !== 12) return;
             const items = this.grid.save(false).map((n) => ({ id: +n.id, x: n.x ?? 0, y: n.y ?? 0, w: n.w ?? 1, h: n.h ?? 1 }));
+            if (!items.length) return;
             try {
                 await api(config.urls.layout, { method: 'PUT', body: { items } });
             } catch {

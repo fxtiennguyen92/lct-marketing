@@ -1,11 +1,14 @@
 # Chụp màn hình giao diện với dữ liệu mẫu (sáng, tối, mobile) cho mỗi Pull Request.
-# Ảnh nằm trong mục Artifacts của lần chạy, dùng để duyệt giao diện trước khi merge.
+# Ảnh được đẩy lên nhánh "ci-screenshots" (thư mục theo tên nhánh PR) để xem trực tiếp trên GitHub.
 name: Screenshots
 
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   screenshots:
@@ -46,9 +49,18 @@ jobs:
           npx playwright install --with-deps chromium
           node .github/scripts/screenshots.mjs
 
-      - uses: actions/upload-artifact@v4
+      - name: Đẩy ảnh lên nhánh ci-screenshots
         if: always()
-        with:
-          name: screenshots
-          path: screenshots/
-          retention-days: 14
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          [ -d screenshots ] || exit 0
+          mkdir -p /tmp/shots && cp -r screenshots/. /tmp/shots/
+          cp /tmp/serve.log /tmp/shots/serve.log || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin ci-screenshots || true
+          if git rev-parse --verify -q origin/ci-screenshots; then git checkout -f -B ci-screenshots origin/ci-screenshots; else git checkout -f --orphan ci-screenshots && git rm -rfq .; fi
+          git clean -fdxq -e node_modules -e vendor
+          rm -rf "$BRANCH" && mkdir -p "$BRANCH" && cp -r /tmp/shots/. "$BRANCH/"
+          git add "$BRANCH" && git commit -qm "Screenshots $BRANCH @ ${GITHUB_SHA::7}" && git push -q origin ci-screenshots
