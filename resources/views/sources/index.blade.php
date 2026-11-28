@@ -4,42 +4,52 @@
 @php
     $groups = [
         'google' => ['label' => 'Google', 'icon' => 'ti-brand-google', 'providers' => [Provider::Ga4, Provider::Gsc],
-            'hint' => 'Một lần đăng nhập Google dùng cho cả GA4 và Search Console. Tài khoản cần quyền Viewer trên property GA4 và quyền đọc trên site Search Console.'],
+            'shared' => $serviceAccountEmail ? 'Service Account '.$serviceAccountEmail : null,
+            'missing' => 'Thêm email service account làm Viewer trong GA4 và làm người dùng trong Search Console, rồi bấm "Làm mới danh sách".'],
         'facebook' => ['label' => 'Meta', 'icon' => 'ti-brand-meta', 'providers' => [Provider::Facebook, Provider::Instagram],
-            'hint' => 'Đăng nhập bằng tài khoản quản trị Page. Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business hoặc Creator. Facebook dùng tài khoản đang đăng nhập trên trình duyệt: muốn kết nối tài khoản Facebook khác, hãy đăng xuất facebook.com trước (hoặc dùng cửa sổ ẩn danh).'],
+            'shared' => $hasSystemToken ? 'System User token của Business Manager' : null,
+            'missing' => 'Gán Page của khách cho System User trong Business Settings, rồi bấm "Làm mới danh sách". Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business hoặc Creator.'],
     ];
 @endphp
 <div class="max-w-4xl">
-    <h1 class="text-xl font-semibold tracking-tight">Nguồn dữ liệu</h1>
-    <p class="text-[13px] text-ink-2 mt-0.5 mb-5">{{ $company->name }} · Dữ liệu được đồng bộ 6 lần mỗi ngày và lưu lại để xem lịch sử.</p>
+    <div class="flex flex-wrap items-end gap-3 mb-5">
+        <div>
+            <h1 class="text-xl font-semibold tracking-tight">Nguồn dữ liệu</h1>
+            <p class="text-[13px] text-ink-2 mt-0.5">{{ $company->name }} · Đồng bộ 6 lần mỗi ngày, lưu lại để xem lịch sử. Khách hàng chỉ xem dashboard, không cần kết nối gì.</p>
+        </div>
+        <a href="{{ route('sources.index', ['refresh' => 1]) }}" class="btn ml-auto"><i class="ti ti-refresh"></i>Làm mới danh sách</a>
+    </div>
 
     @include('partials.flash')
 
     <div class="space-y-6">
     @foreach ($groups as $key => $g)
         @php($conn = $connections[$key])
+        @php($usable = $conn || $g['shared'])
         <section class="card">
             <header class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-line">
                 <span class="w-9 h-9 rounded-md bg-surface-3 flex items-center justify-center"><i class="ti {{ $g['icon'] }} text-lg"></i></span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <h2 class="font-semibold">{{ $g['label'] }}</h2>
                     <p class="text-xs text-ink-2 truncate">
-                        @if ($conn) Đã đăng nhập: {{ $conn->account_name ?? $conn->account_id }} @else Chưa đăng nhập @endif
+                        @if ($conn)
+                            Kết nối riêng của công ty: {{ $conn->account_name ?? $conn->account_id }}
+                        @elseif ($g['shared'])
+                            Kết nối chung: {{ $g['shared'] }}
+                        @else
+                            Chưa có kết nối
+                        @endif
                     </p>
                 </div>
-                <div class="ml-auto flex gap-2">
-                    <a href="{{ route('connections.redirect', $key) }}" class="btn {{ $conn ? '' : 'btn-primary' }}">
-                        <i class="ti ti-login-2"></i>{{ $conn ? 'Đăng nhập lại' : 'Đăng nhập '.$g['label'] }}
-                    </a>
-                    @if ($conn)
-                        <form method="POST" action="{{ route('connections.destroy', $key) }}" onsubmit="return confirm('Ngắt kết nối {{ $g['label'] }}? Dữ liệu đã lưu vẫn được giữ.')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-ghost btn-icon" aria-label="Ngắt kết nối" title="Ngắt kết nối"><i class="ti ti-unlink"></i></button>
-                        </form>
-                    @endif
-                </div>
+                @if (! $usable && auth()->user()->isAdmin())
+                    <a href="{{ route('admin.settings') }}" class="btn btn-primary"><i class="ti ti-settings"></i>Cấu hình kết nối chung</a>
+                @endif
             </header>
-            <p class="px-5 pt-3 text-xs text-ink-3">{{ $g['hint'] }}</p>
+            @if ($usable && ! $conn)
+                <p class="px-5 pt-3 text-xs text-ink-3">Không thấy tài khoản cần chọn? {{ $g['missing'] }}</p>
+            @elseif (! $usable)
+                <p class="px-5 pt-3 text-xs text-ink-3">Chưa cấu hình kết nối chung ({{ $key === 'google' ? 'Service Account' : 'System User token' }}). {{ auth()->user()->isAdmin() ? '' : 'Liên hệ quản trị viên.' }}</p>
+            @endif
 
             <div class="divide-y divide-line">
             @foreach ($g['providers'] as $provider)
@@ -60,7 +70,7 @@
                         <p class="text-[13px] {{ $source?->external_id ? '' : 'text-ink-2' }}">
                             {{ $source?->name ?? ($source?->last_error ?? 'Chọn Facebook Page ở trên, hệ thống sẽ tự kiểm tra tài khoản Instagram liên kết.') }}
                         </p>
-                    @elseif ($conn)
+                    @elseif ($usable)
                         <form method="POST" action="{{ route('sources.update', $provider->value) }}" class="flex flex-col sm:flex-row gap-2">
                             @csrf @method('PUT')
                             <select name="external_id" class="select sm:max-w-md" required aria-label="Chọn tài khoản {{ $provider->label() }}">
@@ -75,7 +85,7 @@
                             <p class="text-xs text-danger mt-1.5">{{ $optionErrors[$provider->value] }}</p>
                         @endisset
                     @else
-                        <p class="text-[13px] text-ink-2">Đăng nhập {{ $g['label'] }} để chọn tài khoản.</p>
+                        <p class="text-[13px] text-ink-2">Cần kết nối chung hoặc kết nối riêng để chọn tài khoản.</p>
                     @endif
 
                     @if ($source?->last_error && ! $source->isReady() && $provider !== Provider::Instagram)
@@ -126,6 +136,30 @@
                 </div>
             @endforeach
             </div>
+
+            <details class="border-t border-line px-5 py-3 group" @if (! $usable) open @endif>
+                <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Kết nối riêng cho công ty này (tuỳ chọn)</summary>
+                <div class="mt-3 space-y-3 text-[13px]">
+                    <p class="text-ink-2">Chỉ dùng khi tài khoản của khách không thể cấp quyền cho {{ $key === 'google' ? 'service account' : 'System User chung' }}. Kết nối riêng được ưu tiên hơn kết nối chung.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ route('connections.redirect', $key) }}" class="btn btn-sm"><i class="ti ti-login-2"></i>Đăng nhập {{ $g['label'] }} riêng</a>
+                        @if ($conn)
+                            <form method="POST" action="{{ route('connections.destroy', $key) }}" onsubmit="return confirm('Bỏ kết nối riêng và quay về dùng kết nối chung?')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-sm btn-ghost"><i class="ti ti-unlink"></i>Bỏ kết nối riêng</button>
+                            </form>
+                        @endif
+                    </div>
+                    @if ($key === 'facebook')
+                        <form method="POST" action="{{ route('connections.token') }}" class="flex flex-col sm:flex-row gap-2">
+                            @csrf
+                            <input name="token" class="input font-mono text-xs sm:max-w-md" placeholder="Dán System User token của Business Manager khác" required>
+                            <button class="btn btn-sm shrink-0 h-9">Lưu token riêng</button>
+                        </form>
+                        <p class="text-xs text-ink-3">Đăng nhập Facebook dùng tài khoản đang mở trên trình duyệt; muốn dùng tài khoản khác, hãy đăng xuất facebook.com trước hoặc dùng cửa sổ ẩn danh.</p>
+                    @endif
+                </div>
+            </details>
         </section>
     @endforeach
     </div>

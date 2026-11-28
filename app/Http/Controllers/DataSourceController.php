@@ -6,8 +6,10 @@ use App\Enums\Provider;
 use App\Enums\SourceStatus;
 use App\Integrations\ConnectionTester;
 use App\Integrations\Google\GoogleApi;
+use App\Integrations\Google\ServiceAccount;
 use App\Integrations\IntegrationException;
 use App\Integrations\Meta\MetaApi;
+use App\Integrations\Meta\MetaCredentials;
 use App\Jobs\SyncDataSource;
 use App\Models\Company;
 use Illuminate\Http\Request;
@@ -16,9 +18,15 @@ use Illuminate\Support\Facades\DB;
 
 class DataSourceController extends Controller
 {
-    public function __construct(private GoogleApi $google, private MetaApi $meta, private ConnectionTester $tester) {}
+    public function __construct(
+        private GoogleApi $google,
+        private MetaApi $meta,
+        private ConnectionTester $tester,
+        private ServiceAccount $serviceAccount,
+        private MetaCredentials $metaCredentials,
+    ) {}
 
-    public function index(Company $company)
+    public function index(Request $request, Company $company)
     {
         $google = $company->connection('google');
         $facebook = $company->connection('facebook');
@@ -27,7 +35,7 @@ class DataSourceController extends Controller
         $errors = [];
         foreach (Provider::cases() as $p) {
             try {
-                $options[$p->value] = $this->options($company, $p);
+                $options[$p->value] = $this->options($company, $p, $request->boolean('refresh'));
             } catch (IntegrationException $e) {
                 $options[$p->value] = [];
                 $errors[$p->value] = $e->getMessage();
@@ -37,6 +45,8 @@ class DataSourceController extends Controller
         return view('sources.index', [
             'company' => $company,
             'connections' => ['google' => $google, 'facebook' => $facebook],
+            'serviceAccountEmail' => $this->serviceAccount->email(),
+            'hasSystemToken' => (bool) $this->metaCredentials->systemToken(),
             'sources' => collect(Provider::cases())->mapWithKeys(fn ($p) => [$p->value => $company->source($p)]),
             'options' => $options,
             'optionErrors' => $errors,
@@ -113,23 +123,49 @@ class DataSourceController extends Controller
     }
 
     /** Danh sách tài khoản có thể chọn cho từng nguồn (cache 10 phút). */
-    private function options(Company $company, Provider $provider): array
+    private function options(Company $company, Provider $provider, bool $refresh = false): array
     {
-        $connection = $company->connection($provider->connectionProvider());
-        if (! $connection || $provider === Provider::Instagram) {
+        if ($provider === Provider::Instagram) {
             return [];
         }
 
-        return Cache::remember("options:{$company->id}:{$provider->value}:{$connection->updated_at?->timestamp}", 600, fn () => match ($provider) {
-            Provider::Ga4 => $this->google->ga4Properties($connection),
-            Provider::Gsc => $this->google->gscSites($connection),
-            Provider::Facebook => array_map(fn ($p) => [
-                'id' => $p['id'],
-                'name' => $p['name'],
-                'token' => $p['access_token'] ?? null,
-                'instagram' => $p['instagram_business_account'] ?? null,
-            ], $this->meta->pages($connection->access_token)),
-        });
+        if ($provider === Provider::Facebook) {
+            $own = $company->connection('facebook');
+            $token = $this->metaCredentials->tokenFor($company);
+            if (! $token) {
+                return [];
+            }
+            // Token chung (System User) dùng chung cache cho mọi công ty
+            $key = $own ? "options:{$company->id}:facebook:{$own->updated_at?->timestamp}" : 'options:system:facebook:'.md5($token);
+            if ($refresh) {
+                Cache::forget($key);
+            }
+
+            return Cache::remember($key, 600, fn () => collect($this->meta->pages($token))
+                ->map(fn ($p) => [
+                    'id' => $p['id'],
+                    'name' => $p['name'],
+                    'token' => $p['access_token'] ?? null,
+                    'instagram' => $p['instagram_business_account'] ?? null,
+                ])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
+        }
+
+        // Google: đăng nhập riêng của công ty nếu có, nếu không dùng Service Account chung
+        $connection = $company->connection('google');
+        if (! $connection && ! $this->serviceAccount->configured()) {
+            return [];
+        }
+        $key = $connection
+            ? "options:{$company->id}:{$provider->value}:{$connection->updated_at?->timestamp}"
+            : "options:sa:{$provider->value}:".md5((string) $this->serviceAccount->email());
+        if ($refresh) {
+            Cache::forget($key);
+        }
+
+        return Cache::remember($key, 600, fn () => collect($provider === Provider::Ga4
+            ? $this->google->ga4Properties($connection)
+            : $this->google->gscSites($connection))
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
     }
 
     /**

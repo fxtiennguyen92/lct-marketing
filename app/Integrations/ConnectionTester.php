@@ -5,6 +5,7 @@ namespace App\Integrations;
 use App\Enums\Provider;
 use App\Enums\SourceStatus;
 use App\Integrations\Google\GoogleApi;
+use App\Integrations\Google\ServiceAccount;
 use App\Integrations\Meta\MetaApi;
 use App\Models\DataSource;
 use Throwable;
@@ -15,15 +16,19 @@ use Throwable;
  */
 class ConnectionTester
 {
-    public function __construct(private GoogleApi $google, private MetaApi $meta) {}
+    public function __construct(private GoogleApi $google, private MetaApi $meta, private ServiceAccount $serviceAccount) {}
 
     /** @return array{ok: bool, status: string, message: string} */
     public function test(DataSource $source): array
     {
         $source->loadMissing('connection');
 
-        if (! $source->connection) {
-            return $this->save($source, SourceStatus::NeedsAuth, 'Chưa đăng nhập tài khoản '.($source->provider->connectionProvider() === 'google' ? 'Google' : 'Meta').'.');
+        $isGoogle = $source->provider->connectionProvider() === 'google';
+        if ($isGoogle && ! $source->connection && ! $this->serviceAccount->configured()) {
+            return $this->save($source, SourceStatus::NeedsAuth, 'Chưa cấu hình Service Account Google (Quản trị → Cài đặt) và công ty chưa đăng nhập Google riêng.');
+        }
+        if (! $isGoogle && $source->external_id && ! $source->page_token) {
+            return $this->save($source, SourceStatus::NeedsAuth, 'Thiếu token Page. Chọn lại Page sau khi cấu hình token Meta.');
         }
         if (! $source->external_id) {
             return $this->save($source, $source->provider === Provider::Instagram ? SourceStatus::Unavailable : SourceStatus::Pending,

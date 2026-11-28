@@ -34,6 +34,9 @@
                 <a href="{{ route('sources.index') }}" class="nav-link" @if(request()->routeIs('sources.*')) aria-current="page" @endif><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
                 <a href="{{ route('admin.companies.index') }}" class="nav-link" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><i class="ti ti-building"></i>Công ty</a>
                 <a href="{{ route('admin.users.index') }}" class="nav-link" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif><i class="ti ti-users"></i>Người dùng</a>
+                @if ($user->isAdmin())
+                    <a href="{{ route('admin.settings') }}" class="nav-link" @if(request()->routeIs('admin.settings*')) aria-current="page" @endif><i class="ti ti-settings"></i>Cài đặt</a>
+                @endif
             @endif
         </nav>
 
@@ -65,6 +68,9 @@
             <a href="{{ route('sources.index') }}" class="nav-link"><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
             <a href="{{ route('admin.companies.index') }}" class="nav-link"><i class="ti ti-building"></i>Công ty</a>
             <a href="{{ route('admin.users.index') }}" class="nav-link"><i class="ti ti-users"></i>Người dùng</a>
+            @if ($user->isAdmin())
+                <a href="{{ route('admin.settings') }}" class="nav-link"><i class="ti ti-settings"></i>Cài đặt</a>
+            @endif
         @endif
     </nav>
 </header>

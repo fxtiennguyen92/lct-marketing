@@ -61,19 +61,22 @@ Test: `php artisan test` · Định dạng code: `vendor/bin/pint`
 
 ## Kết nối Google và Meta
 
-**Google** (Google Cloud Console):
-1. Bật **Google Analytics Data API**, **Google Analytics Admin API**, **Google Search Console API**.
-2. OAuth consent screen: thêm scope `analytics.readonly`, `webmasters.readonly`. Ứng dụng ở chế độ *Testing* thì refresh token hết hạn sau 7 ngày → cần *Publish* và xác minh với Google.
-3. Credentials → OAuth client (Web): redirect URI `https://<domain>/connections/google/callback`.
-4. Điền `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+Admin cấu hình **một lần** ở *Quản trị → Cài đặt*, sau đó mỗi công ty chỉ cần chọn property, site và Page — không đăng nhập từng tài khoản. Khách hàng chỉ xem dashboard.
 
-**Meta** (developers.facebook.com):
-1. Tạo app loại Business, thêm Facebook Login for Business.
-2. Valid OAuth Redirect URI: `https://<domain>/connections/facebook/callback`.
-3. Quyền cần App Review + Business Verification: `pages_show_list`, `pages_read_engagement`, `read_insights`, `business_management`, `instagram_basic`, `instagram_manage_insights`.
-4. Điền `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`.
+**Google — Service Account (khuyên dùng):**
+1. Google Cloud Console: bật **Google Analytics Data API**, **Google Analytics Admin API**, **Google Search Console API**.
+2. IAM & Admin → Service Accounts → tạo service account → Keys → Add key → JSON. Tải file lên trang *Cài đặt*.
+3. Với mỗi khách hàng: thêm email service account làm **Viewer** trong GA4 (Property access management) và làm người dùng **Restricted** trong Search Console.
+4. Vào *Nguồn dữ liệu* của công ty, chọn property và site.
 
-Meta đã thay "impressions" bằng "views" từ 15/11/2025; danh sách metric nằm trong `config/integrations.php` để sửa nhanh khi API đổi. Metric bị API từ chối được bỏ qua và ghi vào lịch sử đồng bộ, không làm hỏng cả lần chạy.
+**Meta — System User token (khuyên dùng):**
+1. Tạo app Meta (loại Business), xin quyền `pages_show_list`, `pages_read_engagement`, `read_insights`, `instagram_basic`, `instagram_manage_insights` (App Review + Business Verification).
+2. Business Settings → System users → tạo System User → Add assets: gán các Page của khách → Generate token (hạn *Never*). Dán token vào trang *Cài đặt*.
+3. Khách hàng mới: gán Page của khách cho System User. Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business/Creator.
+
+**Kết nối riêng (tuỳ chọn, cho trường hợp đặc biệt):** trong *Nguồn dữ liệu* của từng công ty có thể đăng nhập Google/Facebook riêng hoặc dán token Meta của Business Manager khác. Kết nối riêng được ưu tiên hơn kết nối chung. Đăng nhập OAuth cần `GOOGLE_CLIENT_ID/SECRET` và `FACEBOOK_APP_ID/SECRET` trong `.env` (redirect URI: `/connections/google/callback`, `/connections/facebook/callback`).
+
+Danh sách metric nằm trong `config/integrations.php` để sửa nhanh khi API đổi (Meta đã thay "impressions" bằng "views" từ 15/11/2025). Metric bị API từ chối được bỏ qua và ghi vào lịch sử đồng bộ.
 
 ## Quy trình Git và deploy
 

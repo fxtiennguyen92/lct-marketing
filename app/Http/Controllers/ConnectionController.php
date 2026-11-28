@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Provider;
 use App\Enums\SourceStatus;
+use App\Integrations\ConnectionTester;
 use App\Integrations\Google\GoogleOAuth;
 use App\Integrations\IntegrationException;
 use App\Integrations\Meta\MetaApi;
@@ -98,12 +99,56 @@ class ConnectionController extends Controller
         return redirect()->route('sources.index')->with('status', 'Đã đăng nhập '.($provider === 'google' ? 'Google' : 'Meta').'. Hãy chọn tài khoản cho từng nguồn.');
     }
 
+    /**
+     * Dán token Meta riêng cho công ty (System User token của Business Manager khác,
+     * hoặc token người dùng dài hạn). Dùng khi Page không nằm trong Business Manager chung.
+     */
+    public function storeToken(Request $request, Company $company)
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'min:20', 'max:1000']]);
+        $token = trim($data['token']);
+
+        try {
+            $me = $this->meta->get('/me', ['fields' => 'id,name', 'access_token' => $token]);
+        } catch (IntegrationException $e) {
+            return back()->withErrors(['connection' => 'Token không dùng được: '.$e->getMessage()]);
+        }
+
+        Connection::updateOrCreate(
+            ['company_id' => $company->id, 'provider' => 'facebook'],
+            [
+                'account_name' => ($me['name'] ?? 'Token dán tay').' (token riêng)',
+                'account_id' => $me['id'] ?? null,
+                'access_token' => $token,
+                'refresh_token' => null,
+                'expires_at' => null,
+                'created_by' => $request->user()->id,
+            ]
+        );
+
+        return redirect()->route('sources.index')->with('status', 'Đã lưu token Meta riêng cho công ty này. Hãy chọn Page.');
+    }
+
     public function destroy(Company $company, string $provider)
     {
         $connection = $company->connections()->where('provider', $provider)->firstOrFail();
-        $connection->dataSources()->update(['status' => SourceStatus::NeedsAuth, 'page_token' => null]);
+
+        if ($provider === 'google') {
+            // Quay về dùng Service Account chung; property/site đã chọn giữ nguyên, kiểm tra lại cho chắc
+            $connection->dataSources()->update(['connection_id' => null]);
+            $connection->delete();
+            $company->load('dataSources');
+            foreach ($company->dataSources->whereIn('provider', [Provider::Ga4, Provider::Gsc])->whereNotNull('external_id') as $source) {
+                app(ConnectionTester::class)->test($source);
+            }
+
+            return back()->with('status', 'Đã bỏ kết nối Google riêng. Công ty dùng lại Service Account chung, hãy kiểm tra quyền nếu nguồn báo lỗi.');
+        }
+
+        // Token Page phụ thuộc token người dùng → phải chọn lại Page với token chung
+        $connection->dataSources()->update(['connection_id' => null, 'status' => SourceStatus::NeedsAuth, 'page_token' => null]);
         $connection->delete();
 
-        return back()->with('status', 'Đã ngắt kết nối. Dữ liệu đã lưu vẫn được giữ.');
+        return back()->with('status', 'Đã bỏ kết nối Meta riêng. Hãy chọn lại Page. Dữ liệu đã lưu vẫn được giữ.');
     }
 }

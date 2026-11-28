@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CompanyController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AnnotationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -57,6 +58,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('sources/{provider}', [DataSourceController::class, 'destroy'])->name('sources.destroy');
 
             Route::get('connections/{provider}/redirect', [ConnectionController::class, 'redirect'])->name('connections.redirect');
+            Route::post('connections/facebook/token', [ConnectionController::class, 'storeToken'])->name('connections.token');
             Route::delete('connections/{provider}', [ConnectionController::class, 'destroy'])->name('connections.destroy');
         });
     });
@@ -67,5 +69,14 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('staff')->group(function () {
         Route::resource('companies', CompanyController::class)->except('show');
         Route::resource('users', UserController::class)->except('show');
+
+        // Kết nối dùng chung cho mọi khách hàng: chỉ quản trị viên
+        Route::middleware('staff:admin')->group(function () {
+            Route::get('settings', [SettingsController::class, 'edit'])->name('settings');
+            Route::post('settings/google', [SettingsController::class, 'updateGoogle'])->name('settings.google');
+            Route::post('settings/meta', [SettingsController::class, 'updateMeta'])->name('settings.meta');
+            Route::post('settings/{key}/test', [SettingsController::class, 'test'])->name('settings.test');
+            Route::delete('settings/{key}', [SettingsController::class, 'destroy'])->name('settings.destroy');
+        });
     });
 });
