@@ -1,0 +1,71 @@
+<?php
+
+use App\Http\Controllers\Admin\CompanyController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AnnotationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CompanySwitchController;
+use App\Http\Controllers\ConnectionController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataSourceController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\WidgetController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('reset-password', [PasswordResetController::class, 'update'])->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile/password', [ProfileController::class, 'password'])->name('profile.password');
+
+    Route::get('companies/select', [CompanySwitchController::class, 'index'])->name('companies.select');
+    Route::post('companies/{company}/switch', [CompanySwitchController::class, 'switch'])->name('companies.switch');
+
+    // Mọi thứ bên dưới gắn với công ty đang chọn
+    Route::middleware('company')->group(function () {
+        Route::get('/', [DashboardController::class, 'show'])->name('dashboard');
+
+        Route::post('widgets', [WidgetController::class, 'store'])->name('widgets.store');
+        Route::put('widgets/layout', [WidgetController::class, 'layout'])->name('widgets.layout');
+        Route::get('widgets/{widget}/data', [WidgetController::class, 'data'])->name('widgets.data');
+        Route::delete('widgets/{widget}', [WidgetController::class, 'destroy'])->name('widgets.destroy');
+        Route::post('widgets/reset', [WidgetController::class, 'reset'])->name('widgets.reset');
+
+        Route::get('report', [ReportController::class, 'show'])->name('report');
+
+        Route::get('annotations', [AnnotationController::class, 'index'])->name('annotations.index');
+        Route::post('annotations', [AnnotationController::class, 'store'])->name('annotations.store');
+        Route::delete('annotations/{annotation}', [AnnotationController::class, 'destroy'])->name('annotations.destroy');
+
+        // Kết nối dữ liệu: chỉ admin/manager
+        Route::middleware('staff')->group(function () {
+            Route::get('sources', [DataSourceController::class, 'index'])->name('sources.index');
+            Route::put('sources/{provider}', [DataSourceController::class, 'update'])->name('sources.update');
+            Route::post('sources/{provider}/test', [DataSourceController::class, 'test'])->name('sources.test');
+            Route::post('sources/{provider}/sync', [DataSourceController::class, 'sync'])->name('sources.sync');
+            Route::delete('sources/{provider}', [DataSourceController::class, 'destroy'])->name('sources.destroy');
+
+            Route::get('connections/{provider}/redirect', [ConnectionController::class, 'redirect'])->name('connections.redirect');
+            Route::delete('connections/{provider}', [ConnectionController::class, 'destroy'])->name('connections.destroy');
+        });
+    });
+
+    // Callback OAuth không qua middleware company (công ty lấy từ state)
+    Route::get('connections/{provider}/callback', [ConnectionController::class, 'callback'])->middleware('staff')->name('connections.callback');
+
+    Route::prefix('admin')->name('admin.')->middleware('staff')->group(function () {
+        Route::resource('companies', CompanyController::class)->except('show');
+        Route::resource('users', UserController::class)->except('show');
+    });
+});

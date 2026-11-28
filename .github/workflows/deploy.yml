@@ -1,0 +1,156 @@
+# Test mọi Pull Request vào main. Khi PR được merge (push vào main) → test rồi tự deploy lên IONOS VPS.
+# Deploy zero-downtime: mỗi lần là một thư mục releases/<thời-gian>, symlink current trỏ sang bản mới, giữ 5 bản để rollback.
+#
+# Cấu hình trên GitHub: Settings → Environments → tạo "production", thêm:
+#   Secrets:
+#     SSH_HOST          IP hoặc domain của VPS
+#     SSH_USER          user deploy (không dùng root), ví dụ: deploy
+#     SSH_PRIVATE_KEY   private key ed25519, public key tương ứng nằm trong ~deploy/.ssh/authorized_keys
+#     SSH_KNOWN_HOSTS   kết quả của: ssh-keyscan -t ed25519 <SSH_HOST>
+#   Variables:
+#     APP_PATH          ví dụ: /var/www/lct-marketing
+#     APP_URL           ví dụ: https://dashboard.lct.vn  (dùng cho health check)
+
+name: Test & Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: testing
+          MYSQL_ROOT_PASSWORD: secret
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, intl, bcmath, zip
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock', 'composer.json') }}
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build assets
+        run: npm ci && npm run build
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Tests (MySQL)
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, bcmath, zip
+
+      - name: Composer install (production)
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build assets
+        run: npm ci && npm run build
+
+      - name: Package release
+        run: |
+          tar --exclude='./node_modules' --exclude='./.git' --exclude='./tests' \
+              --exclude='./storage' --exclude='./.env' -czf /tmp/release.tar.gz .
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Upload & activate release
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          APP_PATH: ${{ vars.APP_PATH }}
+        run: |
+          RELEASE=$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}
+          scp /tmp/release.tar.gz "$SSH_USER@$HOST:/tmp/release-$RELEASE.tar.gz"
+          ssh "$SSH_USER@$HOST" "APP_PATH=$APP_PATH RELEASE=$RELEASE bash -s" <<'EOF'
+            set -euo pipefail
+            cd "$APP_PATH"
+            mkdir -p releases "releases/$RELEASE"
+            tar -xzf "/tmp/release-$RELEASE.tar.gz" -C "releases/$RELEASE"
+            rm "/tmp/release-$RELEASE.tar.gz"
+
+            # File và thư mục dùng chung giữa các bản
+            ln -sfn "$APP_PATH/shared/.env" "releases/$RELEASE/.env"
+            rm -rf "releases/$RELEASE/storage"
+            ln -sfn "$APP_PATH/shared/storage" "releases/$RELEASE/storage"
+
+            cd "releases/$RELEASE"
+            php artisan migrate --force
+            php artisan optimize
+
+            # Chuyển symlink current sang bản mới (atomic)
+            ln -sfn "$APP_PATH/releases/$RELEASE" "$APP_PATH/current_tmp"
+            mv -Tf "$APP_PATH/current_tmp" "$APP_PATH/current"
+
+            # Xoá opcache và cho queue worker nạp code mới (Supervisor tự khởi động lại)
+            sudo /usr/bin/systemctl reload php8.3-fpm
+            php artisan queue:restart
+
+            # Giữ 5 bản gần nhất
+            cd "$APP_PATH/releases" && ls -1t | tail -n +6 | xargs -r rm -rf
+            echo "Đã kích hoạt bản $RELEASE"
+          EOF
+
+      - name: Health check
+        run: |
+          sleep 5
+          curl -fsS --retry 3 --retry-delay 5 "${{ vars.APP_URL }}/up" > /dev/null

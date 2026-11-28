@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>@include('partials.head')</head>
+<body class="min-h-screen">
+@php($user = auth()->user())
+<header class="sticky top-0 z-40 bg-bg/85 backdrop-blur-md border-b border-line no-print" x-data="{ nav: false, company: false, account: false }">
+    <div class="max-w-[1480px] mx-auto px-4 lg:px-6 h-14 flex items-center gap-3">
+        <a href="{{ route('dashboard') }}" class="shrink-0" aria-label="Trang chủ"><x-logo /></a>
+
+        @isset($currentCompany)
+            <span class="hidden sm:block h-5 w-px bg-line"></span>
+            <div class="relative min-w-0" @click.outside="company = false">
+                <button type="button" @click="company = !company" class="btn btn-ghost max-w-[260px] text-ink" aria-haspopup="true" :aria-expanded="company">
+                    <span class="truncate">{{ $currentCompany->name }}</span>
+                    <i class="ti ti-selector text-ink-3"></i>
+                </button>
+                <div x-show="company" x-cloak x-transition.opacity.duration.150ms class="menu left-0 top-10 w-72 max-h-[60vh] overflow-auto">
+                    <div class="px-2.5 pt-1.5 pb-1 text-[11px] text-ink-3">Chuyển công ty</div>
+                    @foreach ($user->accessibleCompanies()->get(['id', 'name']) as $c)
+                        <form method="POST" action="{{ route('companies.switch', $c) }}">@csrf
+                            <button class="menu-item">
+                                <i class="ti {{ $c->id === $currentCompany->id ? 'ti-check' : 'ti-building' }}"></i>
+                                <span class="truncate">{{ $c->name }}</span>
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+            </div>
+        @endisset
+
+        <nav class="hidden md:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
+            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+            @if ($user->isStaff())
+                <a href="{{ route('sources.index') }}" class="nav-link" @if(request()->routeIs('sources.*')) aria-current="page" @endif><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
+                <a href="{{ route('admin.companies.index') }}" class="nav-link" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><i class="ti ti-building"></i>Công ty</a>
+                <a href="{{ route('admin.users.index') }}" class="nav-link" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif><i class="ti ti-users"></i>Người dùng</a>
+            @endif
+        </nav>
+
+        <div class="ml-auto flex items-center gap-1">
+            <x-theme-toggle />
+            <div class="relative" @click.outside="account = false">
+                <button type="button" @click="account = !account" class="btn btn-ghost btn-icon" aria-label="Tài khoản" :aria-expanded="account">
+                    <i class="ti ti-user-circle"></i>
+                </button>
+                <div x-show="account" x-cloak x-transition.opacity.duration.150ms class="menu right-0 top-10 w-60">
+                    <div class="px-2.5 py-2 border-b border-line mb-1">
+                        <div class="text-[13px] font-medium truncate">{{ $user->name }}</div>
+                        <div class="text-xs text-ink-3 truncate">{{ $user->email }} · {{ $user->role->label() }}</div>
+                    </div>
+                    <a href="{{ route('profile.edit') }}" class="menu-item"><i class="ti ti-key"></i>Đổi mật khẩu</a>
+                    <form method="POST" action="{{ route('logout') }}">@csrf
+                        <button class="menu-item"><i class="ti ti-logout"></i>Đăng xuất</button>
+                    </form>
+                </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-icon md:hidden" @click="nav = !nav" aria-label="Mở menu" :aria-expanded="nav">
+                <i class="ti" :class="nav ? 'ti-x' : 'ti-menu-2'"></i>
+            </button>
+        </div>
+    </div>
+    <nav x-show="nav" x-cloak x-transition.opacity class="md:hidden border-t border-line px-4 py-2 flex flex-col gap-1" aria-label="Điều hướng (mobile)">
+        <a href="{{ route('dashboard') }}" class="nav-link"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+        @if ($user->isStaff())
+            <a href="{{ route('sources.index') }}" class="nav-link"><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
+            <a href="{{ route('admin.companies.index') }}" class="nav-link"><i class="ti ti-building"></i>Công ty</a>
+            <a href="{{ route('admin.users.index') }}" class="nav-link"><i class="ti ti-users"></i>Người dùng</a>
+        @endif
+    </nav>
+</header>
+
+<main class="max-w-[1480px] mx-auto px-4 lg:px-6 py-5 lg:py-6">
+    @yield('content')
+</main>
+</body>
+</html>

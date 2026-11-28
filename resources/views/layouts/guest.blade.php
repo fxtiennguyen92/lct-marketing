@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>@include('partials.head')</head>
+<body class="min-h-screen">
+    <div class="min-h-screen grid lg:grid-cols-[1fr_minmax(0,560px)]">
+        <aside class="hidden lg:flex flex-col justify-between p-10 border-r border-line bg-surface">
+            <x-logo />
+            <div class="max-w-md">
+                <p class="text-[28px] leading-9 font-semibold tracking-tight">GA4, Search Console, Facebook và Instagram trên cùng một màn hình.</p>
+                <p class="mt-3 text-ink-2">Dữ liệu được lưu lại mỗi ngày nên luôn xem lại được quá khứ, kể cả khi API thay đổi.</p>
+            </div>
+            <p class="text-xs text-ink-3">© {{ date('Y') }} LCT</p>
+        </aside>
+        <main class="flex flex-col">
+            <div class="flex items-center justify-between p-4 lg:justify-end">
+                <span class="lg:hidden"><x-logo /></span>
+                <x-theme-toggle />
+            </div>
+            <div class="flex-1 flex items-center justify-center px-5 pb-16">
+                <div class="w-full max-w-[360px] reveal">
+                    @yield('content')
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
