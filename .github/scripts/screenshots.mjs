@@ -27,7 +27,18 @@ async function session({ email, theme, viewport, name }) {
 async function shoot(page, file, full = true) {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1500); // chờ animation biểu đồ
-    await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: full });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    console.log(`${file}: cao ${height}px`);
+    try {
+        // Giới hạn chiều cao để không treo khi trang quá dài
+        if (full && height > 6000) {
+            errors.push(`[${file}] trang cao bất thường: ${height}px`);
+            full = false;
+        }
+        await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: full, timeout: 60000, animations: 'disabled' });
+    } catch (e) {
+        errors.push(`[${file}] không chụp được: ${e.message.split('\n')[0]}`);
+    }
 }
 
 for (const theme of ['light', 'dark']) {
