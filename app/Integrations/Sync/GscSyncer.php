@@ -6,6 +6,7 @@ use App\Integrations\Google\GoogleApi;
 use App\Models\DataSource;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\DB;
 
 class GscSyncer implements Syncer
 {
@@ -90,6 +91,6 @@ class GscSyncer implements Syncer
 
     private function alreadyFinal(DataSource $source, string $date): bool
     {
-        return \DB::table('gsc_queries_daily')->where('data_source_id', $source->id)->where('date', $date)->where('is_final', true)->exists();
+        return DB::table('gsc_queries_daily')->where('data_source_id', $source->id)->where('date', $date)->where('is_final', true)->exists();
     }
 }

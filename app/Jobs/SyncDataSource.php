@@ -9,7 +9,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class SyncDataSource implements ShouldQueue, ShouldBeUnique
+class SyncDataSource implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 

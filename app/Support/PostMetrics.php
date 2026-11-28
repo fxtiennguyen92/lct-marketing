@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\DataSource;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class PostMetrics
@@ -38,7 +39,7 @@ class PostMetrics
                 'message' => $r->message ? mb_strimwidth($r->message, 0, 160, '…') : null,
                 'permalink' => $r->permalink,
                 'thumbnail' => $r->thumbnail_url,
-                'published_at' => $r->published_at ? \Carbon\CarbonImmutable::parse($r->published_at)->toIso8601String() : null,
+                'published_at' => $r->published_at ? CarbonImmutable::parse($r->published_at)->toIso8601String() : null,
                 'views' => (int) $r->views,
                 'reach' => (int) $r->reach,
                 'reactions' => (int) $r->reactions,

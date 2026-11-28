@@ -10,9 +10,9 @@ use App\Integrations\IntegrationException;
 use App\Integrations\Meta\MetaApi;
 use App\Jobs\SyncDataSource;
 use App\Models\Company;
-use App\Models\DataSource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class DataSourceController extends Controller
 {
@@ -62,7 +62,7 @@ class DataSourceController extends Controller
             // Đổi sang tài khoản khác → xoá dữ liệu cũ để không trộn lẫn
             $source->metrics()->delete();
             $source->posts()->delete();
-            \DB::table('gsc_queries_daily')->where('data_source_id', $source->id)->delete();
+            DB::table('gsc_queries_daily')->where('data_source_id', $source->id)->delete();
         }
         $source->fill([
             'connection_id' => $company->connection($provider->connectionProvider())?->id,

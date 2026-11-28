@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Http;
 class GoogleOAuth
 {
     private const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+
     private const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 
     public function authorizationUrl(string $state): string

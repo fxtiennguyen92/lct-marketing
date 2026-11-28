@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Support\DateRange;
 use App\Support\PostMetrics;
 use App\Widgets\BaseWidget;
+use Carbon\CarbonImmutable;
 
 class FbHeatmap extends BaseWidget
 {
@@ -28,7 +29,7 @@ class FbHeatmap extends BaseWidget
             if (! $p['published_at'] || $p['rate'] === null) {
                 continue;
             }
-            $dt = \Carbon\CarbonImmutable::parse($p['published_at'])->setTimezone(config('app.timezone'));
+            $dt = CarbonImmutable::parse($p['published_at'])->setTimezone(config('app.timezone'));
             $d = $dt->dayOfWeekIso - 1;
             $s = intdiv($dt->hour, 3);
             $acc[$d][$s][] = $p['rate'];
