@@ -141,11 +141,14 @@ class SyncTest extends TestCase
             },
         ]);
 
-        $run = app(SyncService::class)->run($source, CarbonImmutable::today()->subDays(4), CarbonImmutable::today()->subDays(3));
+        // GSC chốt sau 5 ngày: ngày -7 là đã chốt, ngày -2 vẫn còn được ghi đè
+        $run = app(SyncService::class)->run($source, CarbonImmutable::today()->subDays(7), CarbonImmutable::today()->subDays(7));
+        app(SyncService::class)->run($source, CarbonImmutable::today()->subDays(2), CarbonImmutable::today()->subDays(2));
 
         $this->assertSame('success', $run->status, (string) $run->error);
         $this->assertSame(2, DB::table('gsc_queries_daily')->count());
-        $this->assertDatabaseHas('gsc_queries_daily', ['query' => 'đồng hồ', 'is_final' => true]);
+        $this->assertDatabaseHas('gsc_queries_daily', ['date' => CarbonImmutable::today()->subDays(7)->format('Y-m-d'), 'is_final' => true]);
+        $this->assertDatabaseHas('gsc_queries_daily', ['date' => CarbonImmutable::today()->subDays(2)->format('Y-m-d'), 'is_final' => false]);
     }
 
     public function test_instagram_is_unavailable_without_linked_account(): void

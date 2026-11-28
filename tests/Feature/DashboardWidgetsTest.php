@@ -18,7 +18,7 @@ class DashboardWidgetsTest extends TestCase
         $user = User::factory()->admin()->create();
         $company = Company::factory()->create();
 
-        $this->actingAs($user)->get('/')->assertOk()->assertSee('Lưu lượng truy cập');
+        $this->actingAs($user)->get('/')->assertOk()->assertSee('ga4_traffic');
         $this->assertSame(count(WidgetRegistry::defaultLayout()), $company->dashboard->widgets()->count());
     }
 

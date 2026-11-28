@@ -1,0 +1,80 @@
+// Chụp các màn hình chính với dữ liệu mẫu. Chạy trong CI (workflow screenshots.yml).
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000';
+const OUT = 'screenshots';
+mkdirSync(OUT, { recursive: true });
+
+const errors = [];
+const browser = await chromium.launch();
+
+async function session({ email, theme, viewport, name }) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: 'vi-VN' });
+    await ctx.addInitScript((t) => localStorage.setItem('lct-theme', t), theme);
+    const page = await ctx.newPage();
+    page.on('console', (m) => m.type() === 'error' && errors.push(`[${name}] ${m.text()}`));
+    page.on('pageerror', (e) => errors.push(`[${name}] ${e.message}`));
+
+    await page.goto(`${BASE}/login`);
+    await page.screenshot({ path: `${OUT}/${name}-login.png` });
+    await page.fill('#email', email);
+    await page.fill('#password', 'password');
+    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Đăng nhập")')]);
+    return { ctx, page };
+}
+
+async function shoot(page, file, full = true) {
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1500); // chờ animation biểu đồ
+    await page.screenshot({ path: `${OUT}/${file}.png`, fullPage: full });
+}
+
+for (const theme of ['light', 'dark']) {
+    const { ctx, page } = await session({ email: 'admin@example.com', theme, viewport: { width: 1440, height: 900 }, name: theme });
+    // admin xem mọi công ty → trang chọn công ty
+    await shoot(page, `${theme}-select-company`, false);
+    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    await shoot(page, `${theme}-dashboard`);
+
+    await page.click('button:has-text("Thêm widget")');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${theme}-add-widget.png` });
+    await page.keyboard.press('Escape');
+
+    await page.click('button:has-text("Sắp xếp")');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/${theme}-editing.png` });
+    await page.click('button:has-text("Xong")');
+
+    await page.goto(`${BASE}/sources`);
+    await shoot(page, `${theme}-sources`);
+    await page.goto(`${BASE}/admin/users`);
+    await shoot(page, `${theme}-users`, false);
+    await page.goto(`${BASE}/report?range=28d`);
+    await shoot(page, `${theme}-report`);
+    await ctx.close();
+}
+
+// Mobile
+{
+    const { ctx, page } = await session({ email: 'admin@example.com', theme: 'light', viewport: { width: 390, height: 844 }, name: 'mobile' });
+    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    await shoot(page, 'mobile-dashboard');
+    await ctx.close();
+}
+{
+    const { ctx, page } = await session({ email: 'admin@example.com', theme: 'dark', viewport: { width: 390, height: 844 }, name: 'mobile-dark' });
+    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    await shoot(page, 'mobile-dark-dashboard', false);
+    await ctx.close();
+}
+
+await browser.close();
+
+if (errors.length) {
+    console.log('Lỗi JavaScript trên trang:\n' + errors.join('\n'));
+    process.exitCode = 1;
+} else {
+    console.log('Không có lỗi JavaScript.');
+}

@@ -1,0 +1,54 @@
+# Chụp màn hình giao diện với dữ liệu mẫu (sáng, tối, mobile) cho mỗi Pull Request.
+# Ảnh nằm trong mục Artifacts của lần chạy, dùng để duyệt giao diện trước khi merge.
+name: Screenshots
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, intl, bcmath, zip
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci && npm run build
+
+      - name: Chuẩn bị app với dữ liệu mẫu
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/; s/^DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
+          sed -i 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan migrate --force
+          php artisan db:seed --class=DemoSeeder --force
+          php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+          sleep 3
+
+      - name: Chụp màn hình
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node .github/scripts/screenshots.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 14
