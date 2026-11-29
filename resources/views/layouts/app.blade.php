@@ -5,12 +5,12 @@
 @php($user = auth()->user())
 <header class="sticky top-0 z-40 bg-bg/85 backdrop-blur-md border-b border-line no-print" x-data="{ nav: false, company: false, account: false }">
     <div class="max-w-[1480px] mx-auto px-4 lg:px-6 h-14 flex items-center gap-3">
-        <a href="{{ route('dashboard') }}" class="shrink-0" aria-label="Trang chủ"><x-logo /></a>
+        <a href="{{ route('dashboard') }}" class="shrink-0" aria-label="Trang chủ"><x-logo compact /></a>
 
         @isset($currentCompany)
             <span class="hidden sm:block h-5 w-px bg-line"></span>
-            <div class="relative min-w-0" @click.outside="company = false">
-                <button type="button" @click="company = !company" class="btn btn-ghost max-w-[150px] sm:max-w-[260px] text-ink" aria-haspopup="true" :aria-expanded="company">
+            <div class="relative min-w-0 shrink" @click.outside="company = false">
+                <button type="button" @click="company = !company" class="btn btn-ghost max-w-full sm:max-w-[260px] text-ink" aria-haspopup="true" :aria-expanded="company">
                     <span class="truncate">{{ $currentCompany->name }}</span>
                     <i class="ti ti-selector text-ink-3"></i>
                 </button>
@@ -41,7 +41,7 @@
             @endif
         </nav>
 
-        <div class="ml-auto flex items-center gap-1">
+        <div class="ml-auto shrink-0 flex items-center gap-0.5 sm:gap-1">
             <x-palette-switcher />
             <x-theme-toggle />
             <div class="relative" @click.outside="account = false">
