@@ -121,7 +121,9 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Bỏ ký tự \r (khi copy từ Windows) và dòng chú thích "#"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' | grep -v '^#' > ~/.ssh/known_hosts || true
+          echo "Khoá host đã khai báo:" && ssh-keygen -lf ~/.ssh/known_hosts || echo "!! SSH_KNOWN_HOSTS rỗng hoặc sai định dạng"
           if [ -n "$SSH_PRIVATE_KEY" ]; then
             echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
             echo "SSH_CMD=ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes -o ServerAliveInterval=30" >> "$GITHUB_ENV"
@@ -129,6 +131,17 @@ jobs:
             sudo apt-get install -y sshpass >/dev/null
             echo "SSHPASS=$SSH_PASSWORD" >> "$GITHUB_ENV"
             echo "SSH_CMD=sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ServerAliveInterval=30" >> "$GITHUB_ENV"
+          fi
+
+      - name: Check host key
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          # Chỉ để so sánh khi lỗi: khoá thật của host (không tự tin tưởng khoá này)
+          echo "Khoá host thực tế:" && (ssh-keyscan -q "$HOST" 2>/dev/null | ssh-keygen -lf - || true)
+          if ! ssh-keyscan -q "$HOST" 2>/dev/null | grep -v '^#' | while read -r h t k; do grep -qF "$k" ~/.ssh/known_hosts && echo ok; done | grep -q ok; then
+            echo "::error::SSH_KNOWN_HOSTS không khớp với khoá của $HOST. Chạy lại: ssh-keyscan $HOST rồi dán các dòng không có dấu # vào secret SSH_KNOWN_HOSTS."
+            exit 1
           fi
 
       - name: Upload & activate release
