@@ -41,7 +41,7 @@ export function dashboard(config) {
         toast: null,
         grid: null,
         instances: new Map(), // id → { charts, data }
-        saveTimer: null,
+        changed: new Set(), // widget vừa được kéo/đổi kích thước trong lần chỉnh sửa này
 
         init() {
             const mq = matchMedia('(max-width: 767px)');
@@ -55,6 +55,13 @@ export function dashboard(config) {
                 clearTimeout(rt);
                 rt = setTimeout(() => this.resizeAll(), 120);
             });
+
+            document.addEventListener('pointerdown', (e) => {
+                if (!this.editing || this.justLongPressed) return;
+                if (e.target.closest('.grid-stack-item, [data-edit-keep], .menu, [role="dialog"]')) return;
+                this.exitEdit();
+            });
+            document.addEventListener('keydown', (e) => e.key === 'Escape' && !this.addOpen && this.exitEdit());
 
             if (this.mobile) {
                 // Mobile: không kéo thả, xếp 1 cột theo thứ tự đọc của bố cục desktop
@@ -79,8 +86,13 @@ export function dashboard(config) {
             );
 
             this.widgets.forEach((w) => this.mount(w));
-            this.grid.on('change', () => this.scheduleSave());
-            this.grid.on('resizestop', (_e, el) => this.resizeOne(+el.gridstackNode.id));
+            // Không tự lưu khi kéo: lưu khi bấm ✓ trên widget, bấm Xong hoặc bấm ra ngoài
+            this.grid.on('change', () => setTimeout(() => this.resizeAll(), 320));
+            this.grid.on('dragstop', (_e, el) => this.markChanged(+el.gridstackNode.id));
+            this.grid.on('resizestop', (_e, el) => {
+                this.resizeOne(+el.gridstackNode.id);
+                this.markChanged(+el.gridstackNode.id);
+            });
         },
 
         /* ---------- Widget ---------- */
@@ -96,6 +108,7 @@ export function dashboard(config) {
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-edit title="Chỉnh sửa bố cục" aria-label="Chỉnh sửa bố cục"><i class="ti ti-layout-grid"></i></button>
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-pdf title="Xuất PDF widget này" aria-label="Xuất PDF widget này"><i class="ti ti-file-type-pdf"></i></button>
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-remove title="Gỡ widget" aria-label="Gỡ widget"><i class="ti ti-trash"></i></button>
+                        <button type="button" class="btn btn-primary btn-icon btn-sm ml-1" data-save title="Lưu và xong" aria-label="Lưu bố cục và thoát chỉnh sửa" style="display:none"><i class="ti ti-check"></i></button>
                     </div>
                 </header>
                 <div class="widget-body" data-body>${skeleton()}</div>
@@ -115,6 +128,7 @@ export function dashboard(config) {
                 // Ngoài chế độ chỉnh sửa thì hỏi lại để tránh bấm nhầm
                 if (this.editing || confirm(`Gỡ widget "${w.title}" khỏi dashboard?`)) this.remove(w.id);
             });
+            el.querySelector('[data-save]').addEventListener('click', () => this.exitEdit());
             this.bindLongPress(el, w);
             this.syncEditingUi(el);
             this.load(w);
@@ -194,8 +208,16 @@ export function dashboard(config) {
             if (!this.editing) return;
             this.editing = false;
             this.grid?.setStatic(true);
+            const dirty = this.changed.size > 0;
+            this.changed.clear();
             this.$refs.grid.querySelectorAll('.grid-stack-item').forEach((el) => this.syncEditingUi(el));
-            this.saveLayout();
+            if (dirty) this.saveLayout().then((ok) => ok && this.notify('Đã lưu bố cục.'));
+        },
+
+        markChanged(id) {
+            this.changed.add(id);
+            const el = this.$refs.grid.querySelector(`.grid-stack-item[gs-id="${id}"]`);
+            if (el) this.syncEditingUi(el);
         },
 
         syncEditingUi(el) {
@@ -203,6 +225,7 @@ export function dashboard(config) {
             el.querySelector('.widget-drag').style.display = this.editing && !this.mobile ? '' : 'none';
             el.querySelector('[data-edit]').style.display = this.editing ? 'none' : '';
             el.querySelector('[data-pdf]').style.display = this.editing ? 'none' : '';
+            el.querySelector('[data-save]').style.display = this.editing && this.changed.has(+el.getAttribute('gs-id')) ? '' : 'none';
         },
 
         /**
@@ -239,21 +262,17 @@ export function dashboard(config) {
             });
         },
 
-        scheduleSave() {
-            clearTimeout(this.saveTimer);
-            this.saveTimer = setTimeout(() => this.saveLayout(), 600);
-            setTimeout(() => this.resizeAll(), 320);
-        },
-
         async saveLayout() {
             // Chỉ lưu bố cục 12 cột (desktop), không để bố cục tablet/mobile ghi đè
-            if (!this.grid || this.grid.getColumn() !== 12) return;
+            if (!this.grid || this.grid.getColumn() !== 12) return false;
             const items = this.grid.save(false).map((n) => ({ id: +n.id, x: n.x ?? 0, y: n.y ?? 0, w: n.w ?? 1, h: n.h ?? 1 }));
-            if (!items.length) return;
+            if (!items.length) return false;
             try {
                 await api(config.urls.layout, { method: 'PUT', body: { items } });
+                return true;
             } catch {
                 this.notify('Không lưu được bố cục. Thử lại sau.');
+                return false;
             }
         },
 

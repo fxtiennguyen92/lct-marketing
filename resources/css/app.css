@@ -620,31 +620,31 @@
     -webkit-touch-callout: none;
 }
 
-/* Chế độ chỉnh sửa: tắt tương tác với biểu đồ/bảng để kéo thả dễ, rung nhẹ như màn hình chính iOS */
+/* Chế độ chỉnh sửa: tắt tương tác với biểu đồ/bảng để kéo thả dễ.
+   Rung rất nhẹ bằng dịch chuyển đúng 1px (không xoay, không làm mờ chữ). */
 .editing .widget-body {
     pointer-events: none;
     user-select: none;
 }
 .editing .widget {
-    animation: jiggle 0.32s ease-in-out infinite alternate;
-    transform-origin: 50% 50%;
+    animation: bob 1.6s steps(1, end) infinite;
 }
 .editing .grid-stack-item:nth-child(2n) .widget {
-    animation-delay: -0.16s;
+    animation-delay: -0.8s;
 }
 .editing .grid-stack-item:nth-child(3n) .widget {
-    animation-duration: 0.36s;
+    animation-delay: -0.4s;
 }
 .editing .grid-stack-item.ui-draggable-dragging .widget,
 .editing .grid-stack-item.ui-resizable-resizing .widget {
     animation: none;
 }
-@keyframes jiggle {
-    from {
-        transform: rotate(-0.18deg);
+@keyframes bob {
+    0% {
+        transform: translate(0, 0);
     }
-    to {
-        transform: rotate(0.18deg);
+    50% {
+        transform: translate(0, -1px);
     }
 }
 

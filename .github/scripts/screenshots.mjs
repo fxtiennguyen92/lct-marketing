@@ -83,7 +83,7 @@ for (const theme of ['light', 'dark']) {
         await page.waitForTimeout(300);
     }
     await page.screenshot({ path: `${OUT}/${theme}-editing.png` });
-    await page.locator('button:visible:has-text("Xong")').first().click();
+    await page.mouse.click(5, 5); // bấm ra ngoài để xong chỉnh sửa
 
     // Khoảng tuỳ chọn + xem theo tuần
     await page.click('button:has-text("Tuỳ chọn")');

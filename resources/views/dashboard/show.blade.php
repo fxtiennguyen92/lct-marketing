@@ -37,7 +37,7 @@
         </div>
 
         <div class="ml-auto shrink-0 flex items-center gap-2">
-            <button type="button" class="btn btn-primary" x-show="editing" x-cloak @click="toggleEdit()"><i class="ti ti-check"></i>Xong</button>
+            <button type="button" class="btn btn-primary" x-show="editing" x-cloak data-edit-keep @click="toggleEdit()"><i class="ti ti-check"></i>Xong</button>
             <div class="relative" x-show="!editing" x-data="{ menu: false }" @click.outside="menu = false">
                 <button type="button" class="btn" @click="menu = !menu" :aria-expanded="menu" aria-haspopup="true">
                     <i class="ti ti-layout-dashboard"></i>Widget<i class="ti ti-chevron-down text-ink-3 -mr-1"></i>
@@ -107,10 +107,10 @@
 
     {{-- Thanh trạng thái khi đang chỉnh sửa (nhấn giữ một widget hoặc Widget → Chỉnh sửa bố cục) --}}
     <div x-show="editing" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
-         class="fixed z-40 bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl card shadow-2xl px-4 py-3 flex items-center gap-3 no-print">
+         data-edit-keep class="fixed z-40 bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl card shadow-2xl px-4 py-3 flex items-center gap-3 no-print">
         <i class="ti ti-arrows-move text-accent text-lg shrink-0"></i>
         <p class="text-[13px] text-ink-2 flex-1 min-w-0">
-            <span class="hidden md:inline">Kéo tiêu đề để di chuyển, kéo góc để đổi kích thước. </span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. </span>Bố cục tự lưu.
+            <span class="hidden md:inline">Kéo tiêu đề để di chuyển, kéo góc để đổi kích thước. Bấm <i class="ti ti-check"></i> trên widget, bấm Xong hoặc bấm ra ngoài để lưu.</span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. Bấm ra ngoài để xong.</span>
         </p>
         <button type="button" class="btn btn-sm shrink-0" @click="addOpen = true"><i class="ti ti-plus"></i><span class="hidden sm:inline">Thêm</span></button>
         <button type="button" class="btn btn-sm btn-primary shrink-0" @click="toggleEdit()">Xong</button>
