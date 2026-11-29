@@ -66,6 +66,7 @@ for (const theme of ['light', 'dark']) {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/${theme}-add-widget.png` });
     await page.keyboard.press('Escape');
+    await page.waitForTimeout(600); // chờ hộp thoại đóng hẳn
 
     // Nhấn giữ một widget để vào chế độ chỉnh sửa
     const box = await page.locator('.widget').nth(1).boundingBox();
@@ -74,8 +75,15 @@ for (const theme of ['light', 'dark']) {
     await page.waitForTimeout(700);
     await page.mouse.up();
     await page.waitForTimeout(300);
+    const editing = await page.locator('.editing').count();
+    if (!editing) {
+        errors.push(`[${theme}] nhấn giữ không vào được chế độ chỉnh sửa`);
+        await page.click('button:has-text("Widget")');
+        await page.click('.menu-item:has-text("Chỉnh sửa bố cục")');
+        await page.waitForTimeout(300);
+    }
     await page.screenshot({ path: `${OUT}/${theme}-editing.png` });
-    await page.click('button:has-text("Xong")');
+    await page.locator('button:visible:has-text("Xong")').first().click();
 
     // Khoảng tuỳ chọn + xem theo tuần
     await page.click('button:has-text("Tuỳ chọn")');
