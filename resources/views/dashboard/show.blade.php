@@ -110,7 +110,7 @@
          data-edit-keep class="fixed z-40 bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl card shadow-2xl px-4 py-3 flex items-center gap-3 no-print">
         <i class="ti ti-arrows-move text-accent text-lg shrink-0"></i>
         <p class="text-[13px] text-ink-2 flex-1 min-w-0">
-            <span class="hidden md:inline">Kéo tiêu đề để di chuyển, kéo góc để đổi kích thước. Bấm <i class="ti ti-check"></i> trên widget, bấm Xong hoặc bấm ra ngoài để lưu.</span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. Bấm ra ngoài để xong.</span>
+            <span class="hidden md:inline">Kéo widget để di chuyển, kéo góc dưới phải để đổi kích thước. Bấm <i class="ti ti-check"></i> trên widget, bấm Xong hoặc bấm ra ngoài để lưu.</span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. Bấm ra ngoài để xong.</span>
         </p>
         <button type="button" class="btn btn-sm shrink-0" @click="addOpen = true"><i class="ti ti-plus"></i><span class="hidden sm:inline">Thêm</span></button>
         <button type="button" class="btn btn-sm btn-primary shrink-0" @click="toggleEdit()">Xong</button>

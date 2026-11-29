@@ -585,6 +585,12 @@
 .widget-drag {
     cursor: grab;
 }
+.editing .widget {
+    cursor: grab;
+}
+.editing .widget button {
+    cursor: pointer;
+}
 .grid-stack-item.ui-draggable-dragging .widget {
     box-shadow: 0 16px 40px -12px rgb(10 16 34 / 0.35);
     cursor: grabbing;

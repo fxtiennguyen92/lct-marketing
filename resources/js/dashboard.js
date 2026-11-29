@@ -78,7 +78,9 @@ export function dashboard(config) {
                     float: false,
                     animate: true,
                     staticGrid: true,
-                    handle: '.widget-drag',
+                    // Kéo từ bất kỳ chỗ nào trên widget (khi đang chỉnh sửa); bấm vào nút thì không kéo
+                    handle: '.widget',
+                    draggable: { handle: '.widget', cancel: 'button, a, input, select, textarea' },
                     // Máy tính bảng: 6 cột
                     columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 1100, c: 6 }], layout: 'list' },
                 },
