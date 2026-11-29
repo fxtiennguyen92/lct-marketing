@@ -42,6 +42,9 @@ Route::middleware('auth')->group(function () {
         Route::post('widgets', [WidgetController::class, 'store'])->name('widgets.store');
         Route::put('widgets/layout', [WidgetController::class, 'layout'])->name('widgets.layout');
         Route::get('widgets/{widget}/data', [WidgetController::class, 'data'])->name('widgets.data');
+        Route::get('widgets/{widget}', [WidgetController::class, 'show'])->whereNumber('widget')->name('widgets.show');
+        Route::get('widgets/{widget}/detail', [WidgetController::class, 'detail'])->name('widgets.detail');
+        Route::get('widgets/{widget}/export', [WidgetController::class, 'export'])->name('widgets.export');
         Route::delete('widgets/{widget}', [WidgetController::class, 'destroy'])->name('widgets.destroy');
         Route::post('widgets/reset', [WidgetController::class, 'reset'])->name('widgets.reset');
 

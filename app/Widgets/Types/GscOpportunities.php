@@ -46,7 +46,7 @@ class GscOpportunities extends BaseWidget
                 ['key' => 'position', 'label' => 'Vị trí', 'format' => 'position', 'align' => 'right'],
                 ['key' => 'potential', 'label' => 'Nhấp tiềm năng', 'format' => 'number', 'align' => 'right', 'bar' => true],
             ],
-            'rows' => array_slice($rows, 0, 25),
+            'rows' => array_slice($rows, 0, $this->limit($settings, 25)),
             'note' => 'Nhấp tiềm năng: ước lượng thêm nếu truy vấn lên top 3.',
         ];
     }

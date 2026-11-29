@@ -48,7 +48,7 @@ class GscMovers extends BaseWidget
                 ['key' => 'position', 'label' => 'Vị trí', 'format' => 'position', 'align' => 'right'],
                 ['key' => 'position_change', 'label' => '± Vị trí', 'format' => 'signed_decimal', 'align' => 'right'],
             ],
-            'rows' => array_slice($rows, 0, 25),
+            'rows' => array_slice($rows, 0, $this->limit($settings, 25)),
         ];
     }
 }

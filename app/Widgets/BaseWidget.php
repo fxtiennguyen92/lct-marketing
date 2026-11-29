@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\DataSource;
 use App\Support\DateRange;
 use App\Support\MetricRepository;
+use App\Widgets\Detail\DetailTables;
 
 /**
  * Mỗi widget trả về một mảng có khóa "kind" để frontend biết cách vẽ:
@@ -24,6 +25,44 @@ abstract class BaseWidget
     public function __construct(protected MetricRepository $metrics) {}
 
     abstract public function data(Company $company, DateRange $range, array $settings = []): array;
+
+    /**
+     * Bảng dữ liệu đầy đủ cho trang chi tiết và file Excel.
+     * Mặc định suy ra từ dữ liệu biểu đồ; widget có thể ghi đè để đưa thêm chỉ số.
+     *
+     * @return list<array{title: string, columns: list<array>, rows: list<array>, date_key?: string}>
+     */
+    public function detail(Company $company, DateRange $range, array $settings = []): array
+    {
+        return DetailTables::fromPayload($this->data($company, $range, ['detail' => true] + $settings), $range->group);
+    }
+
+    /**
+     * Số liệu theo ngày của nhiều metric, dạng [Y-m-d => [khoá => giá trị]].
+     *
+     * @param  array<string, string|array{0: string, 1: string, 2: string}>  $map  khoá cột => metric, hoặc [metric, dimension, giá trị dimension]
+     */
+    protected function daily(DataSource $source, array $map, DateRange $range): array
+    {
+        $out = array_fill_keys($range->dates(), []);
+        foreach ($map as $key => $metric) {
+            $series = is_array($metric)
+                ? $this->metrics->series($source, $metric[0], $range, $metric[1], $metric[2])
+                : $this->metrics->series($source, $metric, $range);
+            foreach ($series as $date => $v) {
+                $out[$date][$key] = $v;
+            }
+        }
+
+        // Bỏ những ngày không có số liệu nào (chưa đồng bộ hoặc nguồn chưa có dữ liệu)
+        return array_filter($out, fn ($row) => count(array_filter($row, fn ($v) => $v !== null)) > 0);
+    }
+
+    /** Số dòng tối đa: dashboard hiện gọn, trang chi tiết lấy hết. */
+    protected function limit(array $settings, int $dashboard): int
+    {
+        return ($settings['detail'] ?? false) ? PHP_INT_MAX : $dashboard;
+    }
 
     protected function source(Company $company, Provider $provider): ?DataSource
     {

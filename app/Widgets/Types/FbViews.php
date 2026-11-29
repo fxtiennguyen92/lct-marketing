@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Support\DateRange;
 use App\Support\MetricRepository as M;
 use App\Widgets\BaseWidget;
+use App\Widgets\Detail\DetailTables;
 
 class FbViews extends BaseWidget
 {
@@ -50,5 +51,26 @@ class FbViews extends BaseWidget
             ],
             'note' => 'Meta thay "impressions" bằng "views" từ 15/11/2025, số liệu trước mốc này không so trực tiếp được.',
         ];
+    }
+
+    public function detail(Company $company, DateRange $range, array $settings = []): array
+    {
+        $src = $this->source($company, Provider::Facebook);
+        $daily = $this->daily($src, [
+            'views' => 'page_media_view',
+            'organic' => ['page_media_view', 'is_from_ads', '0'],
+            'paid' => ['page_media_view', 'is_from_ads', '1'],
+            'viewers' => 'page_total_media_view_unique',
+            'engagements' => 'page_post_engagements',
+        ], $range);
+
+        return [DetailTables::byDate('Lượt xem Facebook theo thời gian', [
+            ['key' => 'views', 'label' => 'Lượt xem', 'format' => 'number'],
+            ['key' => 'organic', 'label' => 'Lượt xem tự nhiên', 'format' => 'number'],
+            ['key' => 'paid', 'label' => 'Lượt xem từ quảng cáo', 'format' => 'number'],
+            ['key' => 'viewers', 'label' => 'Người xem', 'format' => 'number'],
+            ['key' => 'engagements', 'label' => 'Tương tác', 'format' => 'number'],
+            ['key' => 'rate', 'label' => 'Tương tác / lượt xem', 'format' => 'percent', 'agg' => 'ratio', 'num' => 'engagements', 'den' => 'views'],
+        ], $daily, $range->group)];
     }
 }

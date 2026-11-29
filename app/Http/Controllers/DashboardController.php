@@ -45,6 +45,7 @@ class DashboardController extends Controller
             'x' => $widget->x, 'y' => $widget->y, 'w' => $widget->w, 'h' => $widget->h,
             'minW' => $def['min_w'], 'minH' => $def['min_h'],
             'dataUrl' => route('widgets.data', $widget),
+            'showUrl' => route('widgets.show', $widget),
             'deleteUrl' => route('widgets.destroy', $widget),
         ];
     }

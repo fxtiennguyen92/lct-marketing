@@ -8,6 +8,7 @@ use App\Support\DateRange;
 use App\Support\MetricRepository as M;
 use App\Support\PostMetrics;
 use App\Widgets\BaseWidget;
+use App\Widgets\Detail\DetailTables;
 
 class IgOverview extends BaseWidget
 {
@@ -52,7 +53,7 @@ class IgOverview extends BaseWidget
                 ],
                 [
                     'kind' => 'posts',
-                    'items' => array_slice($posts, 0, 4),
+                    'items' => array_slice($posts, 0, $this->limit($settings, 4)),
                     'metrics' => [
                         ['key' => 'views', 'label' => 'Lượt xem', 'format' => 'number'],
                         ['key' => 'interactions', 'label' => 'Tương tác', 'format' => 'number'],
@@ -60,5 +61,23 @@ class IgOverview extends BaseWidget
                 ],
             ],
         ];
+    }
+
+    public function detail(Company $company, DateRange $range, array $settings = []): array
+    {
+        $src = $this->source($company, Provider::Instagram);
+        $daily = $this->daily($src, [
+            'views' => 'views', 'reach' => 'reach', 'profile_views' => 'profile_views',
+            'interactions' => 'total_interactions', 'followers' => 'followers_count',
+        ], $range);
+        $posts = DetailTables::fromPayload($this->data($company, $range, ['detail' => true] + $settings)['parts'][2] ?? [], $range->group);
+
+        return [DetailTables::byDate('Instagram theo thời gian', [
+            ['key' => 'views', 'label' => 'Lượt xem', 'format' => 'number'],
+            ['key' => 'reach', 'label' => 'Tiếp cận', 'format' => 'number'],
+            ['key' => 'profile_views', 'label' => 'Xem trang cá nhân', 'format' => 'number'],
+            ['key' => 'interactions', 'label' => 'Tương tác', 'format' => 'number'],
+            ['key' => 'followers', 'label' => 'Người theo dõi', 'format' => 'number', 'agg' => 'last'],
+        ], $daily, $range->group), ...$posts];
     }
 }

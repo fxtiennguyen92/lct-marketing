@@ -22,7 +22,7 @@ class FbTopPosts extends BaseWidget
 
         return [
             'kind' => 'posts',
-            'items' => array_slice($posts, 0, 8),
+            'items' => array_slice($posts, 0, $this->limit($settings, 8)),
             'metrics' => [
                 ['key' => 'views', 'label' => 'Lượt xem', 'format' => 'number'],
                 ['key' => 'interactions', 'label' => 'Tương tác', 'format' => 'number'],

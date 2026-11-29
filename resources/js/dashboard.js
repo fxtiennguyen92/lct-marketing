@@ -2,6 +2,7 @@ import { GridStack } from 'gridstack';
 import { renderWidget } from './renderers';
 import { currentTheme } from './theme';
 import { esc } from './format';
+import { rangeControls } from './range';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
 
@@ -25,16 +26,13 @@ async function api(url, { method = 'GET', body } = {}) {
  */
 export function dashboard(config) {
     return {
+        ...rangeControls(),
         widgets: config.widgets,
         catalog: config.catalog,
         sources: config.sources,
         range: config.range,
         editing: false,
         addOpen: false,
-        customOpen: false,
-        customError: '',
-        draft: { from: '', to: '' },
-        popoverStyle: '',
         justLongPressed: false,
         grid: null,
         instances: new Map(), // id → { charts, data }
@@ -104,6 +102,7 @@ export function dashboard(config) {
                     ${w.provider ? `<span class="source-tag">${({ ga4: 'GA4', gsc: 'GSC', facebook: 'FB', instagram: 'IG' })[w.provider]}</span>` : ''}
                     <span class="ml-auto hidden sm:inline text-[11px] text-ink-3 truncate" data-meta></span>
                     <div class="widget-actions ml-auto sm:ml-0 flex items-center">
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-detail title="Xem chi tiết và dữ liệu" aria-label="Xem chi tiết và dữ liệu"><i class="ti ti-table"></i></button>
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-edit title="Chỉnh sửa bố cục" aria-label="Chỉnh sửa bố cục"><i class="ti ti-layout-grid"></i></button>
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-remove title="Gỡ widget" aria-label="Gỡ widget"><i class="ti ti-trash"></i></button>
                         <button type="button" class="btn btn-primary btn-icon btn-sm ml-1" data-save title="Lưu và xong" aria-label="Lưu bố cục và thoát chỉnh sửa" style="display:none"><i class="ti ti-check"></i></button>
@@ -121,6 +120,7 @@ export function dashboard(config) {
                 this.grid.makeWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
             }
             el.querySelector('[data-edit]').addEventListener('click', () => this.enterEdit());
+            el.querySelector('[data-detail]').addEventListener('click', () => this.openDetail(w));
             el.querySelector('[data-remove]').addEventListener('click', () => {
                 // Ngoài chế độ chỉnh sửa thì hỏi lại để tránh bấm nhầm
                 if (this.editing || confirm(`Gỡ widget "${w.title}" khỏi dashboard?`)) this.remove(w.id);
@@ -221,6 +221,7 @@ export function dashboard(config) {
             // Trên điện thoại không kéo thả được nên không hiện tay nắm
             el.querySelector('.widget-drag').style.display = this.editing && !this.mobile ? '' : 'none';
             el.querySelector('[data-edit]').style.display = this.editing ? 'none' : '';
+            el.querySelector('[data-detail]').style.display = this.editing ? 'none' : '';
             el.querySelector('[data-save]').style.display = this.editing && this.changed.has(+el.getAttribute('gs-id')) ? '' : 'none';
         },
 
@@ -308,82 +309,16 @@ export function dashboard(config) {
             return !provider || this.sources[provider]?.ready;
         },
 
-        /* ---------- Khoảng thời gian ---------- */
-        query() {
-            const p = new URLSearchParams({ range: this.range.preset, compare: this.range.compare, group: this.range.group });
-            if (this.range.preset === 'custom') {
-                p.set('from', this.range.from);
-                p.set('to', this.range.to);
-            }
-            return p.toString();
+        /** Sang trang chi tiết, giữ nguyên khoảng thời gian đang xem. */
+        openDetail(w) {
+            window.location.href = `${w.showUrl}?${this.query()}`;
         },
 
-        setPreset(preset) {
-            this.range.preset = preset;
-            // Mỗi khoảng có cách nhóm hợp lý mặc định; người dùng vẫn đổi được sau đó
-            this.range.group = { '7d': 'day', '1m': 'day', '3m': 'week', '6m': 'week', '1y': 'month' }[preset] || this.range.group;
-            this.applyRange();
-        },
-
-        setGroup(group) {
-            this.range.group = group;
-            this.applyRange();
-        },
-
-        rangeLabel() {
-            const labels = { '7d': '7 ngày qua', '1m': '1 tháng qua', '3m': '3 tháng qua', '6m': '6 tháng qua', '1y': '1 năm qua' };
-            const group = { day: 'theo ngày', week: 'theo tuần', month: 'theo tháng' }[this.range.group];
-            return `${this.range.preset === 'custom' ? this.customLabel() : labels[this.range.preset] || ''} · ${group}`;
-        },
-
-        customLabel() {
-            const f = (d) => d.split('-').reverse().join('/');
-            return `${f(this.range.from)} – ${f(this.range.to)}`;
-        },
-
-        toggleCustom() {
-            if (this.customOpen) {
-                this.customOpen = false;
-                return;
-            }
-            this.draft = { from: this.range.from, to: this.range.to };
-            this.customError = '';
-            // Popover đặt cố định theo vị trí nút để không bị thanh lọc (cuộn ngang) cắt mất
-            const r = this.$refs.customBtn.getBoundingClientRect();
-            const left = Math.max(8, Math.min(r.left, window.innerWidth - 298));
-            this.popoverStyle = `position:fixed; top:${r.bottom + 6}px; left:${left}px`;
-            this.customOpen = true;
-        },
-
-        applyCustom() {
-            const { from, to } = this.draft;
-            if (!from || !to) {
-                this.customError = 'Chọn đủ ngày bắt đầu và ngày kết thúc.';
-                return;
-            }
-            if (from > to) {
-                this.customError = 'Ngày bắt đầu phải trước ngày kết thúc.';
-                return;
-            }
-            const days = (new Date(to) - new Date(from)) / 86400000 + 1;
-            if (days > 731) {
-                this.customError = 'Chọn tối đa 2 năm.';
-                return;
-            }
-            this.range.preset = 'custom';
-            this.range.from = from;
-            this.range.to = to;
-            this.range.group = days <= 62 ? 'day' : days <= 200 ? 'week' : 'month';
-            this.customOpen = false;
-            this.applyRange();
-        },
-
-        applyRange() {
-            history.replaceState(null, '', `?${this.query()}`);
+        /* ---------- Khoảng thời gian: xem range.js ---------- */
+        onRangeChange() {
             this.reloadAll();
         },
 
-        /* ---------- Xuất ---------- */
         notify(message, tone = 'info') {
             window.toast?.(message, tone);
         },

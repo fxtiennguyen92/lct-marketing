@@ -40,7 +40,7 @@ class Ga4LandingPages extends BaseWidget
                 ['key' => 'conversions', 'label' => 'Chuyển đổi', 'format' => 'number', 'align' => 'right'],
                 ['key' => 'cr', 'label' => 'Tỷ lệ CĐ', 'format' => 'percent', 'align' => 'right'],
             ],
-            'rows' => array_slice($out, 0, 25),
+            'rows' => array_slice($out, 0, $this->limit($settings, 25)),
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\Provider;
 use App\Models\Company;
 use App\Support\DateRange;
 use App\Widgets\BaseWidget;
+use App\Widgets\Detail\DetailTables;
 
 class FbFollowers extends BaseWidget
 {
@@ -35,5 +36,22 @@ class FbFollowers extends BaseWidget
                 ['label' => 'Tăng ròng', 'value' => array_sum(array_filter($net)), 'format' => 'signed'],
             ],
         ];
+    }
+
+    public function detail(Company $company, DateRange $range, array $settings = []): array
+    {
+        $src = $this->source($company, Provider::Facebook);
+        $daily = $this->daily($src, ['follows' => 'page_daily_follows_unique', 'unfollows' => 'page_daily_unfollows_unique', 'total' => 'page_follows'], $range);
+        foreach ($daily as &$d) {
+            $d['net'] = ($d['follows'] ?? 0) - ($d['unfollows'] ?? 0);
+        }
+        unset($d);
+
+        return [DetailTables::byDate('Người theo dõi theo thời gian', [
+            ['key' => 'follows', 'label' => 'Theo dõi mới', 'format' => 'number'],
+            ['key' => 'unfollows', 'label' => 'Bỏ theo dõi', 'format' => 'number'],
+            ['key' => 'net', 'label' => 'Tăng ròng', 'format' => 'signed'],
+            ['key' => 'total', 'label' => 'Tổng người theo dõi', 'format' => 'number', 'agg' => 'last'],
+        ], $daily, $range->group)];
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Support\DateRange;
 use App\Support\MetricRepository as M;
 use App\Widgets\BaseWidget;
+use App\Widgets\Detail\DetailTables;
 
 class GscPerformance extends BaseWidget
 {
@@ -68,5 +69,18 @@ class GscPerformance extends BaseWidget
         }
 
         return $w > 0 ? round($sum / $w, 1) : null;
+    }
+
+    public function detail(Company $company, DateRange $range, array $settings = []): array
+    {
+        $src = $this->source($company, Provider::Gsc);
+        $daily = $this->daily($src, ['clicks' => 'clicks', 'impressions' => 'impressions', 'position' => 'position'], $range);
+
+        return [DetailTables::byDate('Hiệu suất tìm kiếm theo thời gian', [
+            ['key' => 'clicks', 'label' => 'Lượt nhấp', 'format' => 'number'],
+            ['key' => 'impressions', 'label' => 'Lượt hiển thị', 'format' => 'number'],
+            ['key' => 'ctr', 'label' => 'CTR', 'format' => 'percent', 'agg' => 'ratio', 'num' => 'clicks', 'den' => 'impressions'],
+            ['key' => 'position', 'label' => 'Vị trí TB', 'format' => 'position', 'agg' => 'wavg', 'weight' => 'impressions'],
+        ], $daily, $range->group)];
     }
 }

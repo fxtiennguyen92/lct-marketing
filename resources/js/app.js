@@ -1,10 +1,12 @@
 import Alpine from 'alpinejs';
 import { dashboard } from './dashboard';
+import { widgetDetail } from './detail';
 import { setTheme, toggleTheme, currentTheme } from './theme';
 
 window.Alpine = Alpine;
 
 Alpine.data('dashboard', dashboard);
+Alpine.data('widgetDetail', widgetDetail);
 
 // Nút đổi theme dùng chung cho mọi trang
 Alpine.data('themeToggle', () => ({

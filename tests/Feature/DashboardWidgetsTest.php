@@ -155,4 +155,57 @@ class DashboardWidgetsTest extends TestCase
         $this->actingAs($customer)->get(route('guide'))->assertForbidden();
         $this->actingAs(User::factory()->manager()->create())->get(route('guide'))->assertOk()->assertSee('Google Analytics 4');
     }
+
+    public function test_every_widget_has_detail_tables_and_excel_export(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $demo = Company::where('name', 'Công ty Demo')->first();
+        $admin->update(['current_company_id' => $demo->id]);
+        $this->actingAs($admin);
+
+        foreach (array_keys(WidgetRegistry::all()) as $type) {
+            $id = $this->postJson(route('widgets.store'), ['type' => $type])->assertCreated()->json('widget.id');
+
+            $this->get(route('widgets.show', $id).'?range=1m')->assertOk()->assertSee('widgetDetail', false);
+
+            foreach (['range=1m', 'range=6m&group=week', 'range=1y&group=month'] as $q) {
+                $res = $this->getJson(route('widgets.detail', $id).'?'.$q)->assertOk();
+                $this->assertSame('ok', $res->json('state'), "{$type} ({$q})");
+                $tables = $res->json('tables');
+                $this->assertNotEmpty($tables, "{$type} ({$q}) không có bảng");
+                foreach ($tables as $t) {
+                    $this->assertNotEmpty($t['columns'], "{$type}: bảng {$t['title']} không có cột");
+                    $keys = array_column($t['columns'], 'key');
+                    foreach (array_slice($t['rows'], 0, 3) as $row) {
+                        foreach ($keys as $k) {
+                            $this->assertArrayHasKey($k, $row, "{$type}: dòng thiếu cột {$k}");
+                        }
+                    }
+                }
+            }
+
+            $download = $this->get(route('widgets.export', $id).'?range=1m')->assertOk();
+            $this->assertStringContainsString('spreadsheetml', $download->headers->get('Content-Type'));
+            $this->assertStringEndsWith('.xlsx"', (string) $download->headers->get('Content-Disposition'));
+            $this->assertSame('PK', substr(file_get_contents($download->getFile()->getPathname()), 0, 2), "{$type}: file không phải xlsx");
+        }
+    }
+
+    public function test_weekly_detail_recomputes_rates_instead_of_summing(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $demo = Company::where('name', 'Công ty Demo')->first();
+        $admin->update(['current_company_id' => $demo->id]);
+        $widget = $demo->dashboard->widgets()->where('type', 'ga4_traffic')->first();
+
+        $table = $this->actingAs($admin)->getJson(route('widgets.detail', $widget).'?range=3m&group=week')->json('tables.0');
+
+        $this->assertSame('week', $table['granularity']);
+        foreach ($table['rows'] as $row) {
+            $this->assertEqualsWithDelta($row['engaged'] / $row['sessions'], $row['engagement_rate'], 1e-9);
+            $this->assertLessThan(1, $row['engagement_rate']);
+        }
+    }
 }
