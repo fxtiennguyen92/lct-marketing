@@ -11,8 +11,8 @@
             </div>
 
             <div class="max-w-md">
-                <p class="text-[26px] leading-[34px] font-semibold tracking-tight">GA4, Search Console, Facebook và Instagram trên cùng một màn hình.</p>
-                <p class="mt-3 text-ink-2">Dữ liệu được lưu lại mỗi ngày nên luôn xem lại được quá khứ, kể cả khi API thay đổi.</p>
+                <p class="text-[26px] leading-[34px] font-semibold tracking-tight">Toàn bộ kết quả marketing, gói gọn trên một màn hình.</p>
+                <p class="mt-3 text-ink-2">Website, tìm kiếm và mạng xã hội của từng khách hàng được tổng hợp mỗi ngày. So sánh từng kỳ và thấy ngay điều gì đang thay đổi.</p>
             </div>
             <p class="text-xs text-ink-3">© {{ date('Y') }} LicorMarketing · LiMar</p>
         </aside>
