@@ -3,47 +3,672 @@
 
   Press Ctrl+C to stop the server
 
-  2026-11-29 22:34:51 /login ..................................... ~ 500.29ms
-  2026-11-29 22:34:51 /build/assets/app-CgAbqwbY.js ................ ~ 0.05ms
-  2026-11-29 22:34:51 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.18ms
-  2026-11-29 22:34:51 /build/assets/app-Hv4kX0ax.css ............... ~ 0.29ms
-  2026-11-29 22:34:51 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.47ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.03ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.09ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.15ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.16ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.19ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.23ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.26ms
-  2026-11-29 22:34:52 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.22ms
-  2026-11-29 22:34:52 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.02ms
-  2026-11-29 22:34:53 /login ....................................... ~ 0.07ms
-  2026-11-29 22:34:53 / .......................................... ~ 500.44ms
-  2026-11-29 22:34:53 /build/assets/app-CgAbqwbY.js ................ ~ 0.07ms
-  2026-11-29 22:34:53 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.26ms
-  2026-11-29 22:34:53 /build/assets/app-Hv4kX0ax.css ............... ~ 0.44ms
-  2026-11-29 22:34:53 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.57ms
-  2026-11-29 22:34:53 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.11ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.15ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.21ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.25ms
-  2026-11-29 22:34:53 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.30ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.39ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.12ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.17ms
-  2026-11-29 22:34:53 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.23ms
-  2026-11-29 22:34:53 /widgets/1/data .............................. ~ 0.03ms
-  2026-11-29 22:34:54 /widgets/2/data .............................. ~ 0.04ms
-  2026-11-29 22:34:54 /widgets/3/data .............................. ~ 0.34ms
-  2026-11-29 22:34:54 /widgets/4/data .............................. ~ 0.37ms
-  2026-11-29 22:34:54 /widgets/5/data .............................. ~ 0.42ms
-  2026-11-29 22:34:54 /widgets/6/data .............................. ~ 0.38ms
-  2026-11-29 22:34:54 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.39ms
-  2026-11-29 22:34:54 /widgets/7/data .............................. ~ 0.09ms
-  2026-11-29 22:34:54 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.43ms
-  2026-11-29 22:34:54 /widgets/8/data .............................. ~ 0.46ms
-  2026-11-29 22:34:54 /widgets/9/data .............................. ~ 0.37ms
-  2026-11-29 22:34:54 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 1.07ms
-  2026-11-29 22:34:54 /widgets/10/data ............................. ~ 0.40ms
-  2026-11-29 22:34:54 /widgets/11/data ............................. ~ 0.37ms
+  2026-11-29 22:36:42 /login ..................................... ~ 500.31ms
+  2026-11-29 22:36:42 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:36:42 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.09ms
+  2026-11-29 22:36:42 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:36:42 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.18ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.01ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.02ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.05ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.02ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.03ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.05ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:36:42 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.09ms
+  2026-11-29 22:36:42 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.01ms
+  2026-11-29 22:36:44 /login ....................................... ~ 0.08ms
+  2026-11-29 22:36:44 / ............................................ ~ 0.01ms
+  2026-11-29 22:36:44 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:36:44 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:36:44 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:36:44 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.19ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:36:44 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.07ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.09ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.11ms
+  2026-11-29 22:36:44 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.13ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.14ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.17ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.04ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.06ms
+  2026-11-29 22:36:44 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:36:44 /widgets/2/data .............................. ~ 0.01ms
+  2026-11-29 22:36:44 /widgets/3/data ............................ ~ 500.44ms
+  2026-11-29 22:36:44 /widgets/4/data ............................ ~ 500.51ms
+  2026-11-29 22:36:44 /widgets/5/data .............................. ~ 0.12ms
+  2026-11-29 22:36:44 /widgets/6/data .............................. ~ 0.11ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.12ms
+  2026-11-29 22:36:44 /widgets/7/data .............................. ~ 0.04ms
+  2026-11-29 22:36:44 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.14ms
+  2026-11-29 22:36:44 /widgets/8/data .............................. ~ 0.15ms
+  2026-11-29 22:36:44 /widgets/9/data .............................. ~ 0.12ms
+  2026-11-29 22:36:44 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.34ms
+  2026-11-29 22:36:44 /widgets/10/data ............................. ~ 0.12ms
+  2026-11-29 22:36:45 /widgets/11/data ............................. ~ 0.10ms
+  2026-11-29 22:36:50 /build/assets/tabler-icons.arrows-2-fNI5ZGWK.woff2?h6cd0cb41  ~ 0.12ms
+  2026-11-29 22:36:51 /widgets/1/data .............................. ~ 0.09ms
+  2026-11-29 22:36:51 /widgets/2/data .............................. ~ 0.30ms
+  2026-11-29 22:36:51 /widgets/3/data .............................. ~ 0.18ms
+  2026-11-29 22:36:51 /widgets/4/data .............................. ~ 0.16ms
+  2026-11-29 22:36:51 /widgets/5/data ............................ ~ 500.50ms
+  2026-11-29 22:36:51 /widgets/6/data ............................ ~ 500.54ms
+  2026-11-29 22:36:51 /widgets/7/data .............................. ~ 0.11ms
+  2026-11-29 22:36:51 /widgets/8/data .............................. ~ 0.10ms
+  2026-11-29 22:36:51 /widgets/9/data .............................. ~ 0.10ms
+  2026-11-29 22:36:51 /widgets/10/data ............................. ~ 0.10ms
+  2026-11-29 22:36:51 /widgets/11/data ............................. ~ 0.10ms
+  2026-11-29 22:36:55 /admin/settings .............................. ~ 0.10ms
+  2026-11-29 22:36:55 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:36:55 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.10ms
+  2026-11-29 22:36:55 /build/assets/app-Hv4kX0ax.css ............... ~ 0.16ms
+  2026-11-29 22:36:55 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.12ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.17ms
+  2026-11-29 22:36:55 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.19ms
+  2026-11-29 22:36:55 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.20ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.22ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.24ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.06ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.08ms
+  2026-11-29 22:36:55 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.09ms
+  2026-11-29 22:36:55 /build/assets/tabler-icons.brand-1-BnPwtX9j.woff2?h94da8f57  ~ 0.11ms
+  2026-11-29 22:36:58 /guide ..................................... ~ 500.37ms
+  2026-11-29 22:36:58 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:36:58 /build/assets/app-Hv4kX0ax.css ............... ~ 0.10ms
+  2026-11-29 22:36:58 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.14ms
+  2026-11-29 22:36:58 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.22ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.03ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:36:58 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.07ms
+  2026-11-29 22:36:58 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.09ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.11ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.12ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.04ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.06ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.08ms
+  2026-11-29 22:36:58 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.10ms
+  2026-11-29 22:37:01 / ............................................ ~ 0.10ms
+  2026-11-29 22:37:01 /build/assets/app-CgAbqwbY.js ................ ~ 0.05ms
+  2026-11-29 22:37:01 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.16ms
+  2026-11-29 22:37:01 /build/assets/app-Hv4kX0ax.css ............... ~ 0.25ms
+  2026-11-29 22:37:01 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.33ms
+  2026-11-29 22:37:01 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:37:01 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.07ms
+  2026-11-29 22:37:01 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.09ms
+  2026-11-29 22:37:01 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.12ms
+  2026-11-29 22:37:01 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.14ms
+  2026-11-29 22:37:01 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.13ms
+  2026-11-29 22:37:02 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:02 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:02 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:37:02 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:37:02 /widgets/2/data .............................. ~ 0.02ms
+  2026-11-29 22:37:02 /widgets/3/data .............................. ~ 0.19ms
+  2026-11-29 22:37:02 /widgets/4/data .............................. ~ 0.18ms
+  2026-11-29 22:37:02 /widgets/5/data .............................. ~ 0.17ms
+  2026-11-29 22:37:02 /widgets/6/data .............................. ~ 0.17ms
+  2026-11-29 22:37:02 /widgets/7/data .............................. ~ 0.18ms
+  2026-11-29 22:37:02 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.20ms
+  2026-11-29 22:37:02 /widgets/8/data .............................. ~ 0.05ms
+  2026-11-29 22:37:02 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.61ms
+  2026-11-29 22:37:02 /widgets/9/data .............................. ~ 0.62ms
+  2026-11-29 22:37:02 /widgets/10/data ............................. ~ 0.21ms
+  2026-11-29 22:37:02 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.94ms
+  2026-11-29 22:37:02 /widgets/11/data ............................. ~ 0.19ms
+  2026-11-29 22:37:02 /widgets/2 ................................... ~ 0.09ms
+  2026-11-29 22:37:03 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:03 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:03 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:37:03 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.19ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.02ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:37:03 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.08ms
+  2026-11-29 22:37:03 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.12ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.11ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.06ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:37:03 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.09ms
+  2026-11-29 22:37:03 /widgets/2/detail ............................ ~ 0.01ms
+  2026-11-29 22:37:03 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.02ms
+  2026-11-29 22:37:03 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.03ms
+  2026-11-29 22:37:03 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.05ms
+  2026-11-29 22:37:06 / ............................................ ~ 0.10ms
+  2026-11-29 22:37:06 /build/assets/app-CgAbqwbY.js ................ ~ 0.12ms
+  2026-11-29 22:37:06 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.23ms
+  2026-11-29 22:37:06 /build/assets/app-Hv4kX0ax.css ............... ~ 0.29ms
+  2026-11-29 22:37:06 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.35ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:37:06 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.07ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.09ms
+  2026-11-29 22:37:06 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.10ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.13ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.04ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.06ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.05ms
+  2026-11-29 22:37:06 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:37:06 /widgets/2/data .............................. ~ 0.01ms
+  2026-11-29 22:37:06 /widgets/3/data .............................. ~ 0.10ms
+  2026-11-29 22:37:06 /widgets/4/data .............................. ~ 0.10ms
+  2026-11-29 22:37:06 /widgets/5/data .............................. ~ 0.10ms
+  2026-11-29 22:37:06 /widgets/6/data .............................. ~ 0.12ms
+  2026-11-29 22:37:06 /widgets/7/data .............................. ~ 0.10ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.11ms
+  2026-11-29 22:37:06 /widgets/8/data .............................. ~ 0.03ms
+  2026-11-29 22:37:06 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.13ms
+  2026-11-29 22:37:06 /widgets/9/data .............................. ~ 0.14ms
+  2026-11-29 22:37:06 /widgets/10/data ............................. ~ 0.12ms
+  2026-11-29 22:37:06 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.33ms
+  2026-11-29 22:37:06 /widgets/11/data ............................. ~ 0.12ms
+  2026-11-29 22:37:07 /widgets/3 ................................... ~ 0.08ms
+  2026-11-29 22:37:07 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:07 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:37:07 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.23ms
+  2026-11-29 22:37:07 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.30ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.05ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.11ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.14ms
+  2026-11-29 22:37:07 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.17ms
+  2026-11-29 22:37:07 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.20ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.23ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.04ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.07ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.10ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.13ms
+  2026-11-29 22:37:07 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.16ms
+  2026-11-29 22:37:07 /widgets/3/detail .......................... ~ 500.32ms
+  2026-11-29 22:37:07 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.03ms
+  2026-11-29 22:37:07 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.05ms
+  2026-11-29 22:37:07 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.07ms
+  2026-11-29 22:37:10 / ............................................ ~ 0.09ms
+  2026-11-29 22:37:10 /build/assets/app-CgAbqwbY.js ................ ~ 0.12ms
+  2026-11-29 22:37:10 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.27ms
+  2026-11-29 22:37:10 /build/assets/app-Hv4kX0ax.css ............... ~ 0.37ms
+  2026-11-29 22:37:10 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.44ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.04ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.07ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.11ms
+  2026-11-29 22:37:10 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.13ms
+  2026-11-29 22:37:10 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.16ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.15ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.16ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.07ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.11ms
+  2026-11-29 22:37:10 /widgets/1/data .............................. ~ 0.02ms
+  2026-11-29 22:37:10 /widgets/2/data .............................. ~ 0.02ms
+  2026-11-29 22:37:10 /widgets/3/data .............................. ~ 0.19ms
+  2026-11-29 22:37:10 /widgets/4/data .............................. ~ 0.17ms
+  2026-11-29 22:37:10 /widgets/5/data .............................. ~ 0.17ms
+  2026-11-29 22:37:10 /widgets/6/data .............................. ~ 0.16ms
+  2026-11-29 22:37:10 /widgets/7/data .............................. ~ 0.14ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.12ms
+  2026-11-29 22:37:10 /widgets/8/data .............................. ~ 0.03ms
+  2026-11-29 22:37:10 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.16ms
+  2026-11-29 22:37:10 /widgets/9/data .............................. ~ 0.17ms
+  2026-11-29 22:37:10 /widgets/10/data ............................. ~ 0.13ms
+  2026-11-29 22:37:10 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.37ms
+  2026-11-29 22:37:10 /widgets/11/data ............................. ~ 0.12ms
+  2026-11-29 22:37:11 /widgets/6 ................................... ~ 0.08ms
+  2026-11-29 22:37:11 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:11 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.13ms
+  2026-11-29 22:37:11 /build/assets/app-Hv4kX0ax.css ............... ~ 0.22ms
+  2026-11-29 22:37:11 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.29ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.04ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.07ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.10ms
+  2026-11-29 22:37:11 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.12ms
+  2026-11-29 22:37:11 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.14ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.17ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.04ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.06ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.08ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.11ms
+  2026-11-29 22:37:11 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.13ms
+  2026-11-29 22:37:11 /widgets/6/detail ............................ ~ 0.01ms
+  2026-11-29 22:37:11 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.10ms
+  2026-11-29 22:37:11 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.15ms
+  2026-11-29 22:37:11 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.16ms
+  2026-11-29 22:37:14 / ............................................ ~ 1.03ms
+  2026-11-29 22:37:14 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:14 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:37:14 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.20ms
+  2026-11-29 22:37:14 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.25ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.06ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.08ms
+  2026-11-29 22:37:14 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.10ms
+  2026-11-29 22:37:14 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.12ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.11ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.04ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.06ms
+  2026-11-29 22:37:14 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:37:14 /widgets/2/data .............................. ~ 0.01ms
+  2026-11-29 22:37:14 /widgets/3/data .............................. ~ 0.12ms
+  2026-11-29 22:37:14 /widgets/4/data .............................. ~ 0.13ms
+  2026-11-29 22:37:14 /widgets/5/data .............................. ~ 0.13ms
+  2026-11-29 22:37:14 /widgets/6/data .............................. ~ 0.13ms
+  2026-11-29 22:37:14 /widgets/7/data .............................. ~ 0.11ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.12ms
+  2026-11-29 22:37:14 /widgets/8/data .............................. ~ 0.03ms
+  2026-11-29 22:37:14 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.13ms
+  2026-11-29 22:37:14 /widgets/9/data .............................. ~ 0.14ms
+  2026-11-29 22:37:14 /widgets/10/data ............................. ~ 0.12ms
+  2026-11-29 22:37:14 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.33ms
+  2026-11-29 22:37:14 /widgets/11/data ............................. ~ 0.11ms
+  2026-11-29 22:37:15 /widgets/10 .................................. ~ 0.10ms
+  2026-11-29 22:37:15 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:15 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.10ms
+  2026-11-29 22:37:15 /build/assets/app-Hv4kX0ax.css ............... ~ 0.15ms
+  2026-11-29 22:37:15 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:37:15 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.09ms
+  2026-11-29 22:37:15 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.10ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.12ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.06ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.08ms
+  2026-11-29 22:37:15 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.09ms
+  2026-11-29 22:37:15 /widgets/10/detail ......................... ~ 500.30ms
+  2026-11-29 22:37:15 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.03ms
+  2026-11-29 22:37:15 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.05ms
+  2026-11-29 22:37:15 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.07ms
+  2026-11-29 22:37:18 /sources ..................................... ~ 0.09ms
+  2026-11-29 22:37:18 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:18 /build/assets/app-Hv4kX0ax.css ............... ~ 0.09ms
+  2026-11-29 22:37:18 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.14ms
+  2026-11-29 22:37:18 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.02ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:37:18 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.06ms
+  2026-11-29 22:37:18 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.08ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.10ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.09ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.04ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.06ms
+  2026-11-29 22:37:18 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.07ms
+  2026-11-29 22:37:18 /build/assets/tabler-icons.brand-1-BnPwtX9j.woff2?h94da8f57  ~ 0.09ms
+  2026-11-29 22:37:21 /admin/users ................................. ~ 0.09ms
+  2026-11-29 22:37:21 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:21 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:21 /build/assets/app-Hv4kX0ax.css ............... ~ 0.15ms
+  2026-11-29 22:37:21 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.03ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:37:21 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.07ms
+  2026-11-29 22:37:21 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.08ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.10ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.11ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.06ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:37:21 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.09ms
+  2026-11-29 22:37:24 /login ....................................... ~ 0.09ms
+  2026-11-29 22:37:24 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:24 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:24 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:37:24 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.18ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.02ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.04ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.06ms
+  2026-11-29 22:37:24 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.08ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.09ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.04ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.06ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.08ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.09ms
+  2026-11-29 22:37:24 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.11ms
+  2026-11-29 22:37:25 /login ....................................... ~ 0.09ms
+  2026-11-29 22:37:25 / ............................................ ~ 0.02ms
+  2026-11-29 22:37:25 /build/assets/app-Hv4kX0ax.css ............... ~ 0.02ms
+  2026-11-29 22:37:25 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:25 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.12ms
+  2026-11-29 22:37:25 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:25 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.05ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.08ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.10ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.13ms
+  2026-11-29 22:37:25 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.15ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.17ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.08ms
+  2026-11-29 22:37:25 /widgets/1/data ............................ ~ 500.32ms
+  2026-11-29 22:37:25 /widgets/2/data .............................. ~ 0.03ms
+  2026-11-29 22:37:25 /widgets/3/data .............................. ~ 0.19ms
+  2026-11-29 22:37:25 /widgets/4/data .............................. ~ 0.20ms
+  2026-11-29 22:37:25 /widgets/5/data .............................. ~ 0.13ms
+  2026-11-29 22:37:25 /widgets/6/data .............................. ~ 0.13ms
+  2026-11-29 22:37:25 /widgets/7/data .............................. ~ 0.12ms
+  2026-11-29 22:37:25 /widgets/8/data .............................. ~ 0.18ms
+  2026-11-29 22:37:25 /widgets/9/data .............................. ~ 0.01ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.24ms
+  2026-11-29 22:37:25 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.16ms
+  2026-11-29 22:37:25 /widgets/10/data ............................. ~ 0.07ms
+  2026-11-29 22:37:25 /widgets/11/data ............................. ~ 0.14ms
+  2026-11-29 22:37:25 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.41ms
+  2026-11-29 22:37:31 /build/assets/tabler-icons.arrows-2-fNI5ZGWK.woff2?h6cd0cb41  ~ 0.10ms
+  2026-11-29 22:37:32 /widgets/1/data .............................. ~ 0.09ms
+  2026-11-29 22:37:32 /widgets/2/data .............................. ~ 0.02ms
+  2026-11-29 22:37:32 /widgets/3/data .............................. ~ 0.15ms
+  2026-11-29 22:37:32 /widgets/4/data .............................. ~ 0.19ms
+  2026-11-29 22:37:32 /widgets/5/data .............................. ~ 0.17ms
+  2026-11-29 22:37:32 /widgets/6/data .............................. ~ 0.16ms
+  2026-11-29 22:37:32 /widgets/7/data .............................. ~ 0.16ms
+  2026-11-29 22:37:32 /widgets/8/data .............................. ~ 0.16ms
+  2026-11-29 22:37:32 /widgets/9/data .............................. ~ 0.17ms
+  2026-11-29 22:37:32 /widgets/10/data ............................. ~ 0.20ms
+  2026-11-29 22:37:32 /widgets/11/data ............................. ~ 0.16ms
+  2026-11-29 22:37:36 /admin/settings .............................. ~ 0.09ms
+  2026-11-29 22:37:36 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:36 /build/assets/app-Hv4kX0ax.css ............... ~ 0.09ms
+  2026-11-29 22:37:36 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.15ms
+  2026-11-29 22:37:36 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.02ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:37:36 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.07ms
+  2026-11-29 22:37:36 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.11ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.12ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.11ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.11ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.09ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.08ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.02ms
+  2026-11-29 22:37:36 /build/assets/tabler-icons.brand-1-BnPwtX9j.woff2?h94da8f57  ~ 0.03ms
+  2026-11-29 22:37:36 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:39 /guide ....................................... ~ 0.09ms
+  2026-11-29 22:37:39 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:39 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:39 /build/assets/app-Hv4kX0ax.css ............... ~ 0.13ms
+  2026-11-29 22:37:39 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.02ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:37:39 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.06ms
+  2026-11-29 22:37:39 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.08ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.09ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.09ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.04ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.05ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.07ms
+  2026-11-29 22:37:39 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.09ms
+  2026-11-29 22:37:42 / .......................................... ~ 500.34ms
+  2026-11-29 22:37:42 /build/assets/app-CgAbqwbY.js ................ ~ 0.04ms
+  2026-11-29 22:37:42 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.11ms
+  2026-11-29 22:37:42 /build/assets/app-Hv4kX0ax.css ............... ~ 0.16ms
+  2026-11-29 22:37:42 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.21ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.02ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:37:42 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.09ms
+  2026-11-29 22:37:42 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.10ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.10ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.08ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.06ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.05ms
+  2026-11-29 22:37:42 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:37:42 /widgets/2/data .............................. ~ 0.01ms
+  2026-11-29 22:37:42 /widgets/3/data .............................. ~ 0.11ms
+  2026-11-29 22:37:42 /widgets/4/data .............................. ~ 0.11ms
+  2026-11-29 22:37:42 /widgets/5/data .............................. ~ 0.11ms
+  2026-11-29 22:37:42 /widgets/6/data .............................. ~ 0.11ms
+  2026-11-29 22:37:42 /widgets/7/data .............................. ~ 0.12ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.13ms
+  2026-11-29 22:37:42 /widgets/8/data .............................. ~ 0.03ms
+  2026-11-29 22:37:42 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.14ms
+  2026-11-29 22:37:42 /widgets/9/data .............................. ~ 0.15ms
+  2026-11-29 22:37:42 /widgets/10/data ............................. ~ 0.12ms
+  2026-11-29 22:37:42 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.34ms
+  2026-11-29 22:37:42 /widgets/11/data ............................. ~ 0.13ms
+  2026-11-29 22:37:43 /widgets/2 ................................... ~ 0.11ms
+  2026-11-29 22:37:43 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:43 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.11ms
+  2026-11-29 22:37:43 /build/assets/app-Hv4kX0ax.css ............... ~ 0.17ms
+  2026-11-29 22:37:43 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.25ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.05ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.09ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.12ms
+  2026-11-29 22:37:43 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.15ms
+  2026-11-29 22:37:43 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.17ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.14ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.04ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.06ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.09ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.13ms
+  2026-11-29 22:37:43 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.16ms
+  2026-11-29 22:37:43 /widgets/2/detail ............................ ~ 0.01ms
+  2026-11-29 22:37:43 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.03ms
+  2026-11-29 22:37:43 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.05ms
+  2026-11-29 22:37:43 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.08ms
+  2026-11-29 22:37:47 / ............................................ ~ 0.12ms
+  2026-11-29 22:37:47 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:37:47 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.13ms
+  2026-11-29 22:37:47 /build/assets/app-Hv4kX0ax.css ............... ~ 0.22ms
+  2026-11-29 22:37:47 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.30ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.04ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:37:47 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.10ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.12ms
+  2026-11-29 22:37:47 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.15ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.17ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.03ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.08ms
+  2026-11-29 22:37:47 /widgets/1/data .............................. ~ 0.02ms
+  2026-11-29 22:37:47 /widgets/2/data .............................. ~ 0.02ms
+  2026-11-29 22:37:47 /widgets/3/data .............................. ~ 0.17ms
+  2026-11-29 22:37:47 /widgets/4/data .............................. ~ 0.15ms
+  2026-11-29 22:37:47 /widgets/5/data .............................. ~ 0.16ms
+  2026-11-29 22:37:47 /widgets/6/data .............................. ~ 0.16ms
+  2026-11-29 22:37:47 /widgets/7/data .............................. ~ 0.17ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.19ms
+  2026-11-29 22:37:47 /widgets/8/data .............................. ~ 0.05ms
+  2026-11-29 22:37:47 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.16ms
+  2026-11-29 22:37:47 /widgets/9/data .............................. ~ 0.16ms
+  2026-11-29 22:37:47 /widgets/10/data ............................. ~ 0.13ms
+  2026-11-29 22:37:47 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.37ms
+  2026-11-29 22:37:47 /widgets/11/data ............................. ~ 0.12ms
+  2026-11-29 22:37:48 /widgets/3 ................................. ~ 500.35ms
+  2026-11-29 22:37:48 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:48 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:48 /build/assets/app-Hv4kX0ax.css ............... ~ 0.14ms
+  2026-11-29 22:37:48 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.18ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.06ms
+  2026-11-29 22:37:48 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.08ms
+  2026-11-29 22:37:48 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.10ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.11ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.05ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:37:48 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.08ms
+  2026-11-29 22:37:48 /widgets/3/detail ............................ ~ 0.01ms
+  2026-11-29 22:37:48 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.02ms
+  2026-11-29 22:37:48 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.03ms
+  2026-11-29 22:37:48 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.05ms
+  2026-11-29 22:37:51 / ............................................ ~ 0.10ms
+  2026-11-29 22:37:51 /build/assets/app-CgAbqwbY.js ................ ~ 0.04ms
+  2026-11-29 22:37:51 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.14ms
+  2026-11-29 22:37:51 /build/assets/app-Hv4kX0ax.css ............... ~ 0.23ms
+  2026-11-29 22:37:51 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.31ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.07ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.10ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.12ms
+  2026-11-29 22:37:51 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.15ms
+  2026-11-29 22:37:51 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.16ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.19ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.03ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.08ms
+  2026-11-29 22:37:51 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:37:51 /widgets/2/data .............................. ~ 0.02ms
+  2026-11-29 22:37:51 /widgets/3/data .............................. ~ 0.17ms
+  2026-11-29 22:37:51 /widgets/4/data .............................. ~ 0.16ms
+  2026-11-29 22:37:51 /widgets/5/data .............................. ~ 0.17ms
+  2026-11-29 22:37:51 /widgets/6/data .............................. ~ 0.20ms
+  2026-11-29 22:37:51 /widgets/7/data .............................. ~ 0.17ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.19ms
+  2026-11-29 22:37:51 /widgets/8/data .............................. ~ 0.05ms
+  2026-11-29 22:37:51 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.22ms
+  2026-11-29 22:37:51 /widgets/9/data .............................. ~ 0.23ms
+  2026-11-29 22:37:51 /widgets/10/data ............................. ~ 0.20ms
+  2026-11-29 22:37:51 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.56ms
+  2026-11-29 22:37:51 /widgets/11/data ............................. ~ 0.20ms
+  2026-11-29 22:37:52 /widgets/6 ................................... ~ 0.09ms
+  2026-11-29 22:37:52 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:52 /build/assets/app-Hv4kX0ax.css ............... ~ 0.09ms
+  2026-11-29 22:37:52 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.15ms
+  2026-11-29 22:37:52 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.20ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.02ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:37:52 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.08ms
+  2026-11-29 22:37:52 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.10ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.09ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.06ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:37:52 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.09ms
+  2026-11-29 22:37:52 /widgets/6/detail ............................ ~ 0.01ms
+  2026-11-29 22:37:52 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.02ms
+  2026-11-29 22:37:52 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.03ms
+  2026-11-29 22:37:52 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.05ms
+  2026-11-29 22:37:55 / ............................................ ~ 0.10ms
+  2026-11-29 22:37:55 /build/assets/app-CgAbqwbY.js ................ ~ 0.04ms
+  2026-11-29 22:37:55 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.13ms
+  2026-11-29 22:37:55 /build/assets/app-Hv4kX0ax.css ............... ~ 0.22ms
+  2026-11-29 22:37:55 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.30ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.04ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.07ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.09ms
+  2026-11-29 22:37:55 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.11ms
+  2026-11-29 22:37:55 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.14ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.16ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.08ms
+  2026-11-29 22:37:55 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:37:55 /widgets/2/data .............................. ~ 0.02ms
+  2026-11-29 22:37:55 /widgets/3/data .............................. ~ 0.17ms
+  2026-11-29 22:37:55 /widgets/4/data .............................. ~ 0.18ms
+  2026-11-29 22:37:55 /widgets/5/data .............................. ~ 0.17ms
+  2026-11-29 22:37:55 /widgets/6/data .............................. ~ 0.17ms
+  2026-11-29 22:37:55 /widgets/7/data .............................. ~ 0.17ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.20ms
+  2026-11-29 22:37:55 /widgets/8/data .............................. ~ 0.05ms
+  2026-11-29 22:37:55 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.25ms
+  2026-11-29 22:37:55 /widgets/9/data .............................. ~ 0.26ms
+  2026-11-29 22:37:55 /widgets/10/data ............................. ~ 0.20ms
+  2026-11-29 22:37:55 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.58ms
+  2026-11-29 22:37:55 /widgets/11/data ............................. ~ 0.19ms
+  2026-11-29 22:37:56 /widgets/10 .................................. ~ 0.09ms
+  2026-11-29 22:37:56 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:56 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:56 /build/assets/app-Hv4kX0ax.css ............... ~ 0.13ms
+  2026-11-29 22:37:56 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.18ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.02ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:37:56 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.08ms
+  2026-11-29 22:37:56 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.10ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.09ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.10ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.05ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:37:56 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.07ms
+  2026-11-29 22:37:56 /widgets/10/detail ........................... ~ 0.01ms
+  2026-11-29 22:37:56 /build/assets/tabler-icons.text-BDBhqULa.woff2?h548a583c  ~ 0.02ms
+  2026-11-29 22:37:56 /build/assets/tabler-icons.document-D_XcCRM8.woff2?h8b885127  ~ 0.03ms
+  2026-11-29 22:37:56 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.05ms
+  2026-11-29 22:37:59 /sources ..................................... ~ 0.09ms
+  2026-11-29 22:37:59 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:37:59 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.08ms
+  2026-11-29 22:37:59 /build/assets/app-Hv4kX0ax.css ............... ~ 0.13ms
+  2026-11-29 22:37:59 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.18ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.01ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.02ms
+  2026-11-29 22:37:59 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.04ms
+  2026-11-29 22:37:59 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.06ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.08ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.09ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.09ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.02ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.04ms
+  2026-11-29 22:37:59 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.05ms
+  2026-11-29 22:37:59 /build/assets/tabler-icons.brand-1-BnPwtX9j.woff2?h94da8f57  ~ 0.07ms
+  2026-11-29 22:38:02 /admin/users ................................. ~ 0.08ms
+  2026-11-29 22:38:02 /build/assets/app-CgAbqwbY.js ................ ~ 0.02ms
+  2026-11-29 22:38:02 /build/assets/app-Hv4kX0ax.css ............... ~ 0.09ms
+  2026-11-29 22:38:02 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.14ms
+  2026-11-29 22:38:02 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.18ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.03ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:38:02 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.06ms
+  2026-11-29 22:38:02 /build/assets/tabler-icons.devices-1-1JEx7NcY.woff2?he64c3cac  ~ 0.08ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.10ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.11ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.02ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.04ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.06ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.07ms
+  2026-11-29 22:38:02 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.09ms
+  2026-11-29 22:38:04 /login ....................................... ~ 0.10ms
+  2026-11-29 22:38:04 /build/assets/app-CgAbqwbY.js ................ ~ 0.06ms
+  2026-11-29 22:38:04 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.20ms
+  2026-11-29 22:38:04 /build/assets/app-Hv4kX0ax.css ............... ~ 0.32ms
+  2026-11-29 22:38:04 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.40ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.01ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.05ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.07ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.09ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.12ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.14ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.17ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.19ms
+  2026-11-29 22:38:04 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.04ms
+  2026-11-29 22:38:04 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.09ms
+  2026-11-29 22:38:06 /login ..................................... ~ 500.43ms
+  2026-11-29 22:38:06 / ............................................ ~ 0.03ms
+  2026-11-29 22:38:06 /build/assets/app-CgAbqwbY.js ................ ~ 0.03ms
+  2026-11-29 22:38:06 /build/assets/gridstack-3IE17EDI.js .......... ~ 0.09ms
+  2026-11-29 22:38:06 /build/assets/app-Hv4kX0ax.css ............... ~ 0.15ms
+  2026-11-29 22:38:06 /build/assets/echarts-ywMjI1Lj.js ............ ~ 0.19ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2  ~ 0.03ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2  ~ 0.05ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2  ~ 0.07ms
+  2026-11-29 22:38:06 /build/assets/tabler-icons.core-B4ZnTWxn.woff2?ha900a4e2  ~ 0.08ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2  ~ 0.10ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2  ~ 0.12ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2  ~ 0.01ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2  ~ 0.06ms
+  2026-11-29 22:38:06 /widgets/1/data .............................. ~ 0.01ms
+  2026-11-29 22:38:06 /widgets/2/data .............................. ~ 0.12ms
+  2026-11-29 22:38:06 /widgets/3/data .............................. ~ 0.10ms
+  2026-11-29 22:38:06 /widgets/4/data .............................. ~ 0.10ms
+  2026-11-29 22:38:06 /widgets/5/data .............................. ~ 0.10ms
+  2026-11-29 22:38:06 /widgets/6/data .............................. ~ 0.10ms
+  2026-11-29 22:38:06 /widgets/7/data .............................. ~ 0.10ms
+  2026-11-29 22:38:06 /widgets/8/data .............................. ~ 0.01ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2  ~ 0.20ms
+  2026-11-29 22:38:06 /build/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2  ~ 0.13ms
+  2026-11-29 22:38:06 /widgets/9/data .............................. ~ 0.05ms
+  2026-11-29 22:38:06 /widgets/10/data ............................. ~ 0.12ms
+  2026-11-29 22:38:06 /widgets/11/data ............................. ~ 0.11ms
+  2026-11-29 22:38:06 /build/assets/tabler-icons.arrows-1-Cx8YOeJo.woff2?h7ab13df7  ~ 0.43ms
