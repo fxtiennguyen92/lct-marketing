@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Support\DateRange;
 use App\Support\PostMetrics;
 use App\Widgets\BaseWidget;
+use Carbon\CarbonImmutable;
 
 class FbTopPosts extends BaseWidget
 {
@@ -29,5 +30,22 @@ class FbTopPosts extends BaseWidget
                 ['key' => 'rate', 'label' => 'Tỷ lệ', 'format' => 'percent'],
             ],
         ];
+    }
+
+    public function detailChart(Company $company, DateRange $range, array $settings = []): array
+    {
+        $data = $this->data($company, $range, ['detail' => true] + $settings);
+        if ($data['kind'] !== 'posts') {
+            return $data;
+        }
+
+        $label = function (array $p) {
+            $date = $p['published_at'] ? CarbonImmutable::parse($p['published_at'])->format('d/m') : '';
+            $text = trim(preg_replace('/\s+/u', ' ', (string) $p['message'])) ?: '(không có nội dung)';
+
+            return trim($date.' · '.mb_strimwidth($text, 0, 48, '…'), ' ·');
+        };
+
+        return $this->topBars($data['items'], $label, ['interactions' => 'Tương tác'], extra: ['note' => '10 bài đăng nhiều tương tác nhất.']);
     }
 }

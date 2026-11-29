@@ -118,6 +118,17 @@ for (const theme of ['light', 'dark']) {
     await page.screenshot({ path: `${OUT}/${theme}-detail-columns.png` });
     await page.keyboard.press('Escape');
 
+    // Widget dạng bảng/danh sách: trang chi tiết vẫn có biểu đồ
+    for (const [title, name] of [['Biến động bất thường', 'anomalies'], ['Cơ hội SEO', 'opportunities'], ['Bài đăng Facebook nổi bật', 'posts']]) {
+        await page.goto(`${BASE}/?range=1m`);
+        await page.waitForLoadState('networkidle');
+        const w = page.locator('.widget', { hasText: title }).first();
+        await w.scrollIntoViewIfNeeded();
+        await w.hover();
+        await Promise.all([page.waitForNavigation(), w.locator('[data-detail]').click()]);
+        await shoot(page, `${theme}-detail-${name}`);
+    }
+
     await page.goto(`${BASE}/sources`);
     await shoot(page, `${theme}-sources`);
     await page.goto(`${BASE}/admin/users`);

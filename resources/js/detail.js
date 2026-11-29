@@ -61,9 +61,9 @@ export function widgetDetail(config) {
             }
         },
 
-        /** Biểu đồ chỉ vẽ cho loại có hình (bảng/danh sách thì phần bảng bên dưới đã đủ). */
+        /** Widget dạng bảng/danh sách được server đổi sang biểu đồ cột; "empty" vẫn hiện để báo chưa có dữ liệu. */
         hasChart() {
-            return ['line', 'bar', 'heatmap', 'kpis', 'composite'].includes(this.chartKind);
+            return ['line', 'bar', 'heatmap', 'kpis', 'composite', 'empty'].includes(this.chartKind);
         },
 
         renderChart() {

@@ -51,4 +51,13 @@ class GscMovers extends BaseWidget
             'rows' => array_slice($rows, 0, $this->limit($settings, 25)),
         ];
     }
+
+    public function detailChart(Company $company, DateRange $range, array $settings = []): array
+    {
+        $data = $this->data($company, $range, ['detail' => true] + $settings);
+
+        return $data['kind'] === 'table'
+            ? $this->topBars($data['rows'], 'query', ['change' => 'Thay đổi lượt nhấp'], top: 15, extra: ['signed' => true, 'note' => '15 truy vấn tăng/giảm lượt nhấp nhiều nhất so với kỳ trước.'])
+            : $data;
+    }
 }

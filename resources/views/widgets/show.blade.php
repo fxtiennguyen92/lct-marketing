@@ -61,7 +61,7 @@
 
     <div x-show="state === 'ok'" x-cloak class="space-y-5">
         {{-- Biểu đồ --}}
-        <section class="widget" x-show="hasChart()" :style="chartKind === 'composite' ? 'height: 640px' : (chartKind === 'kpis' ? 'height: auto' : 'height: 400px')">
+        <section class="widget" x-show="hasChart()" :style="{ composite: 'height: 640px', kpis: 'height: auto', empty: 'height: 220px' }[chartKind] ?? 'height: 400px'">
             <div class="widget-body pt-4 flex flex-col" x-ref="chart"></div>
         </section>
 

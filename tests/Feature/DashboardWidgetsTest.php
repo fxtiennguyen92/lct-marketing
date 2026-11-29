@@ -87,6 +87,8 @@ class DashboardWidgetsTest extends TestCase
             foreach (['range=1m&compare=previous', 'range=3m&compare=year&group=week', 'range=7d&compare=none', 'range=1y&group=month', 'range=custom&from=2026-01-01&to=2026-01-31&group=day'] as $q) {
                 $res = $this->getJson(route('widgets.data', $id).'?'.$q)->assertOk();
                 $this->assertSame('ok', $res->json('state'), "{$type} ({$q})");
+                // Trang chi tiết luôn có biểu đồ, kể cả widget dạng bảng/danh sách trên dashboard
+                $this->assertContains($res->json('data.kind'), ['line', 'bar', 'heatmap', 'kpis', 'composite'], "{$type} ({$q}) không có biểu đồ");
                 $this->assertNotNull($res->json('data.kind'), "{$type} ({$q}) thiếu kind");
             }
 
@@ -172,6 +174,8 @@ class DashboardWidgetsTest extends TestCase
             foreach (['range=1m', 'range=6m&group=week', 'range=1y&group=month'] as $q) {
                 $res = $this->getJson(route('widgets.detail', $id).'?'.$q)->assertOk();
                 $this->assertSame('ok', $res->json('state'), "{$type} ({$q})");
+                // Trang chi tiết luôn có biểu đồ, kể cả widget dạng bảng/danh sách trên dashboard
+                $this->assertContains($res->json('data.kind'), ['line', 'bar', 'heatmap', 'kpis', 'composite'], "{$type} ({$q}) không có biểu đồ");
                 $tables = $res->json('tables');
                 $this->assertNotEmpty($tables, "{$type} ({$q}) không có bảng");
                 foreach ($tables as $t) {

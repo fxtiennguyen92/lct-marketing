@@ -38,6 +38,42 @@ abstract class BaseWidget
     }
 
     /**
+     * Biểu đồ cho trang chi tiết. Mặc định giống biểu đồ trên dashboard;
+     * widget dạng bảng/danh sách ghi đè để vẽ thành biểu đồ cột.
+     */
+    public function detailChart(Company $company, DateRange $range, array $settings = []): array
+    {
+        return $this->data($company, $range, $settings);
+    }
+
+    /**
+     * Biểu đồ cột ngang cho N dòng đầu của một bảng.
+     *
+     * @param  list<array>  $rows  đã sắp xếp sẵn
+     * @param  array<string, string>  $series  khoá cột => tên chuỗi
+     * @param  array<string, mixed>  $extra  thêm vào payload (note, signed, …)
+     */
+    protected function topBars(array $rows, callable|string $label, array $series, string $format = 'number', int $top = 10, array $extra = []): array
+    {
+        $rows = array_slice(array_values($rows), 0, $top);
+        if (! $rows) {
+            return $this->empty();
+        }
+
+        return [
+            'kind' => 'bar',
+            'horizontal' => true,
+            'format' => $format,
+            'label_width' => 220,
+            'categories' => array_map(fn ($r) => is_callable($label) ? $label($r) : (string) $r[$label], $rows),
+            'series' => array_map(fn ($key, $name) => [
+                'name' => $name,
+                'data' => array_map(fn ($r) => $r[$key] ?? null, $rows),
+            ], array_keys($series), $series),
+        ] + $extra;
+    }
+
+    /**
      * Số liệu theo ngày của nhiều metric, dạng [Y-m-d => [khoá => giá trị]].
      *
      * @param  array<string, string|array{0: string, 1: string, 2: string}>  $map  khoá cột => metric, hoặc [metric, dimension, giá trị dimension]

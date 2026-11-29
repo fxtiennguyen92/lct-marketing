@@ -306,7 +306,7 @@ function renderBar(el, data) {
         inverse: horizontal,
         ...axisStyle(p),
         splitLine: { show: false },
-        axisLabel: { ...axisStyle(p).axisLabel, color: p.text2, width: 96, overflow: 'truncate' },
+        axisLabel: { ...axisStyle(p).axisLabel, color: p.text2, width: data.label_width || 96, overflow: 'truncate' },
     };
     const valAxis = {
         type: 'value',
@@ -335,11 +335,22 @@ function renderBar(el, data) {
         yAxis: horizontal ? catAxis : valAxis,
         series: data.series.map((s) => {
             const color = s.compare ? p.compare : p.series[ci++ % p.series.length];
+            // signed: tăng xanh, giảm đỏ; highlight[i] = false → thanh xám (không đáng chú ý)
+            const barData = data.signed
+                ? s.data.map((v, i) => ({
+                      value: v,
+                      itemStyle: {
+                          color: data.highlight && !data.highlight[i] ? p.text3 : v < 0 ? p.danger : p.success,
+                          opacity: data.highlight && !data.highlight[i] ? 0.45 : 1,
+                          borderRadius: horizontal ? (v < 0 ? [2, 0, 0, 2] : [0, 2, 2, 0]) : [2, 2, 0, 0],
+                      },
+                  }))
+                : s.data;
             return {
                 name: s.name,
                 type: 'bar',
-                data: s.data,
-                color,
+                data: barData,
+                color: data.signed ? p.text2 : color,
                 barMaxWidth: horizontal ? 10 : 22,
                 barGap: '25%',
                 itemStyle: { borderRadius: horizontal ? [0, 2, 2, 0] : [2, 2, 0, 0] },

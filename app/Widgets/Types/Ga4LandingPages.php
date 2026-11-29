@@ -43,4 +43,13 @@ class Ga4LandingPages extends BaseWidget
             'rows' => array_slice($out, 0, $this->limit($settings, 25)),
         ];
     }
+
+    public function detailChart(Company $company, DateRange $range, array $settings = []): array
+    {
+        $data = $this->data($company, $range, ['detail' => true] + $settings);
+
+        return $data['kind'] === 'table'
+            ? $this->topBars($data['rows'], 'page', ['sessions' => 'Phiên', 'conversions' => 'Chuyển đổi'], extra: ['note' => '10 trang đích nhiều phiên nhất.'])
+            : $data;
+    }
 }

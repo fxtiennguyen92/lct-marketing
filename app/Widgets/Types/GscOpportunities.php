@@ -50,4 +50,13 @@ class GscOpportunities extends BaseWidget
             'note' => 'Nhấp tiềm năng: ước lượng thêm nếu truy vấn lên top 3.',
         ];
     }
+
+    public function detailChart(Company $company, DateRange $range, array $settings = []): array
+    {
+        $data = $this->data($company, $range, ['detail' => true] + $settings);
+
+        return $data['kind'] === 'table'
+            ? $this->topBars($data['rows'], 'query', ['clicks' => 'Lượt nhấp hiện tại', 'potential' => 'Nhấp tiềm năng'], extra: ['note' => '10 truy vấn có nhiều lượt nhấp tiềm năng nhất nếu lên top 3.'])
+            : $data;
+    }
 }

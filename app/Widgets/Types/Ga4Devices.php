@@ -35,4 +35,11 @@ class Ga4Devices extends BaseWidget
             ], array_keys($rows), $rows),
         ];
     }
+
+    public function detailChart(Company $company, DateRange $range, array $settings = []): array
+    {
+        $data = $this->data($company, $range, $settings);
+
+        return $data['kind'] === 'table' ? $this->topBars($data['rows'], 'device', ['sessions' => 'Phiên']) : $data;
+    }
 }

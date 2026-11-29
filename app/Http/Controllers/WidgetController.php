@@ -104,7 +104,7 @@ class WidgetController extends Controller
         return response()->json([
             'state' => 'ok',
             'range' => ['from' => $range->fromString(), 'to' => $range->toString(), 'label' => $range->label(), 'group' => $range->group],
-            'data' => $this->chartPayload($company, $widget, $range),
+            'data' => $this->chartPayload($company, $widget, $range, true),
             'tables' => $this->tables($company, $widget, $range),
         ]);
     }
@@ -134,16 +134,21 @@ class WidgetController extends Controller
         ])->deleteFileAfterSend();
     }
 
-    private function chartPayload(Company $company, Widget $widget, DateRange $range): array
+    private function chartPayload(Company $company, Widget $widget, DateRange $range, bool $detail = false): array
     {
         $version = $company->dataSources->max('last_synced_at')?->timestamp ?? 0;
         $annVersion = $company->annotations()->max('updated_at');
-        $key = implode(':', ['w', $widget->id, $widget->type, $range->fromString(), $range->toString(), $range->compare, $range->group, $version, md5((string) $annVersion)]);
+        $key = implode(':', [$detail ? 'wc' : 'w', $widget->id, $widget->type, $range->fromString(), $range->toString(), $range->compare, $range->group, $version, md5((string) $annVersion)]);
 
-        return Cache::remember($key, now()->addMinutes(30), fn () => Bucketizer::apply(
-            WidgetRegistry::make($widget->type)->data($company, $range, $widget->settings ?? []),
-            $range->group,
-        ));
+        return Cache::remember($key, now()->addMinutes(30), function () use ($company, $widget, $range, $detail) {
+            $type = WidgetRegistry::make($widget->type);
+            $settings = $widget->settings ?? [];
+
+            return Bucketizer::apply(
+                $detail ? $type->detailChart($company, $range, $settings) : $type->data($company, $range, $settings),
+                $range->group,
+            );
+        });
     }
 
     private function tables(Company $company, Widget $widget, DateRange $range): array
