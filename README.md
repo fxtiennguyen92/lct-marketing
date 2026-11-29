@@ -121,7 +121,7 @@ Sau lần deploy đầu: `cd ~/limar/app && /usr/bin/php8.3-cli artisan db:seed 
 **Quay lại bản trước:**
 
 ```bash
-cd ~/limar && ls -1t releases/          # chọn bản *-old muốn quay về
+cd ~/limar && ls -1t releases/          # các bản cũ, mới nhất ở trên
 mv app releases/broken-$(date +%s) && mv releases/<bản-cũ> app
 cd app && /usr/bin/php8.3-cli artisan optimize
 ```

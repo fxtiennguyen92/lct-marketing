@@ -159,6 +159,7 @@ jobs:
             mkdir -p "$NEW"
             tar -xzf "$NEW.tar.gz" -C "$NEW"
             rm "$NEW.tar.gz"
+            echo "$RELEASE" > "$NEW/.release"
             ln -sfn "$ROOT/shared/.env" "$NEW/.env"
             rm -rf "$NEW/storage"
             ln -sfn "$ROOT/shared/storage" "$NEW/storage"
@@ -166,13 +167,13 @@ jobs:
             # Cập nhật database trước khi đổi bản
             (cd "$NEW" && $PHP_BIN artisan migrate --force)
 
-            # Đổi bản: app cũ → releases/<...>-old, bản mới → app (hai lần đổi tên, gần như tức thì)
-            if [ -d app ]; then mv app "releases/$RELEASE-old"; fi
+            # Đổi bản: app cũ → releases/<tên bản cũ>, bản mới → app (hai lần đổi tên, gần như tức thì)
+            if [ -d app ]; then mv app "releases/$(cat app/.release 2>/dev/null || echo "truoc-$RELEASE")"; fi
             mv "$NEW" app
             (cd app && $PHP_BIN artisan optimize && $PHP_BIN artisan queue:restart)
 
             # Giữ 3 bản cũ gần nhất
-            (ls -1dt releases/*-old 2>/dev/null || true) | tail -n +4 | xargs -r rm -rf
+            (ls -1dt releases/*/ 2>/dev/null || true) | tail -n +4 | xargs -r rm -rf
             echo "Đã kích hoạt bản $RELEASE tại $ROOT/app"
             echo "Lệnh cho Cron Job (mỗi 5 phút): $PHP_BIN $ROOT/app/artisan schedule:run"
           EOF
