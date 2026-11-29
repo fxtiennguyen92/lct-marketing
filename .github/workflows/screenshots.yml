@@ -1,0 +1,67 @@
+# Chụp màn hình giao diện với dữ liệu mẫu (sáng, tối, mobile) cho mỗi Pull Request.
+# Ảnh được đẩy lên nhánh "ci-screenshots" (thư mục theo tên nhánh PR) để xem trực tiếp trên GitHub.
+name: Screenshots
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, intl, bcmath, zip
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci && npm run build
+
+      - name: Chuẩn bị app với dữ liệu mẫu
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/; s/^DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
+          sed -i 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan migrate --force
+          sed -i 's/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=password/' .env
+          php artisan db:seed --force
+          php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
+          sleep 3
+
+      - name: Chụp màn hình
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node .github/scripts/screenshots.mjs
+
+      - name: Đẩy ảnh lên nhánh ci-screenshots
+        if: always()
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          [ -d screenshots ] || exit 0
+          mkdir -p /tmp/shots && cp -r screenshots/. /tmp/shots/
+          cp /tmp/serve.log /tmp/shots/serve.log || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin ci-screenshots || true
+          if git rev-parse --verify -q origin/ci-screenshots; then git checkout -f -B ci-screenshots origin/ci-screenshots; else git checkout -f --orphan ci-screenshots && git rm -rfq .; fi
+          git clean -fdxq -e node_modules -e vendor
+          rm -rf "$BRANCH" && mkdir -p "$BRANCH" && cp -r /tmp/shots/. "$BRANCH/"
+          git add "$BRANCH" && git commit -qm "Screenshots $BRANCH @ ${GITHUB_SHA::7}" && git push -q origin ci-screenshots

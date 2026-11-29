@@ -1,0 +1,188 @@
+# Test mọi Pull Request vào main. Khi PR được merge (push vào main) → test rồi tự deploy lên IONOS Web Hosting (gói hosting chia sẻ, có SSH).
+#
+# Cấu trúc trên webspace (đường dẫn tính từ thư mục gốc của webspace):
+#   limar/app/            bản đang chạy — tên miền trỏ vào limar/app/public
+#   limar/releases/       3 bản cũ để quay lại khi cần
+#   limar/shared/.env     cấu hình production (tạo tay một lần)
+#   limar/shared/storage  log, cache, logo công ty (dùng chung giữa các bản)
+#
+# Cấu hình trên GitHub: Settings → Secrets and variables → Actions
+#   Secrets:
+#     SSH_HOST          ví dụ: access-5012345678.webspace-host.com
+#     SSH_USER          user SFTP/SSH chính, ví dụ: a1234567
+#     SSH_PRIVATE_KEY   private key (public key nằm trong ~/.ssh/authorized_keys trên webspace)
+#     SSH_PASSWORD      chỉ cần nếu không dùng được SSH key
+#     SSH_KNOWN_HOSTS   kết quả của: ssh-keyscan <SSH_HOST>
+#   Variables:
+#     APP_URL           ví dụ: https://dashboard.tenmien.vn  (dùng cho health check)
+#     APP_DIR           (tuỳ chọn) mặc định: limar
+#     PHP_BIN           (tuỳ chọn) mặc định tự tìm /usr/bin/php8.3-cli hoặc /usr/bin/php8.3
+
+name: Test & Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: testing
+          MYSQL_ROOT_PASSWORD: secret
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, intl, bcmath, zip
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock', 'composer.json') }}
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build assets
+        run: npm ci && npm run build
+
+      - name: Tests (MySQL)
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: Code style (Pint)
+        if: ${{ !cancelled() }}
+        run: vendor/bin/pint --test -v
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, bcmath, zip
+
+      - name: Composer install (production)
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build assets
+        run: npm ci && npm run build
+
+      - name: Package release
+        run: |
+          tar --exclude='./node_modules' --exclude='./.git' --exclude='./tests' \
+              --exclude='./storage' --exclude='./.env' -czf /tmp/release.tar.gz .
+
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+            echo "SSH_CMD=ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes -o ServerAliveInterval=30" >> "$GITHUB_ENV"
+          else
+            sudo apt-get install -y sshpass >/dev/null
+            echo "SSHPASS=$SSH_PASSWORD" >> "$GITHUB_ENV"
+            echo "SSH_CMD=sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ServerAliveInterval=30" >> "$GITHUB_ENV"
+          fi
+
+      - name: Upload & activate release
+        env:
+          TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          APP_DIR: ${{ vars.APP_DIR || 'limar' }}
+          PHP_BIN: ${{ vars.PHP_BIN }}
+        run: |
+          RELEASE=$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}
+          # Tạo thư mục, rồi đẩy gói qua đường ống ssh (không cần scp/rsync trên hosting)
+          $SSH_CMD "$TARGET" "mkdir -p $APP_DIR/releases && cat > $APP_DIR/releases/$RELEASE.tar.gz" < /tmp/release.tar.gz
+          $SSH_CMD "$TARGET" "APP_DIR=$APP_DIR RELEASE=$RELEASE PHP_BIN=$PHP_BIN bash -s" <<'EOF'
+            set -euo pipefail
+            cd ~
+            ROOT="$(pwd)/$APP_DIR"
+            cd "$ROOT"
+            mkdir -p releases shared/storage/app/public shared/storage/framework/cache/data shared/storage/framework/sessions shared/storage/framework/views shared/storage/logs
+            # Trên IONOS, thư mục gốc webspace (htdocs) có thể đang phục vụ web cho tên miền chính.
+            # Chặn truy cập trực tiếp vào limar/ (.env, code). Riêng app/public có RewriteEngine riêng
+            # nên rule này không áp dụng cho dashboard.
+            printf 'RewriteEngine On\nRewriteRule ^ - [F]\n' > .htaccess
+            if [ ! -s shared/.env ]; then echo "!! Chưa có $ROOT/shared/.env — tạo file này trước (xem README)"; exit 1; fi
+
+            # PHP CLI đúng phiên bản (lệnh "php" trần trên IONOS là bản cũ)
+            if [ -z "${PHP_BIN:-}" ]; then
+              for c in /usr/bin/php8.3-cli /usr/bin/php8.3 /usr/bin/php8.4-cli /usr/bin/php8.4; do [ -x "$c" ] && PHP_BIN=$c && break; done
+            fi
+            [ -n "${PHP_BIN:-}" ] || { echo "!! Không tìm thấy PHP 8.3/8.4 CLI"; exit 1; }
+            echo "PHP: $PHP_BIN ($($PHP_BIN -r 'echo PHP_VERSION;'))"
+
+            NEW="releases/$RELEASE"
+            mkdir -p "$NEW"
+            tar -xzf "$NEW.tar.gz" -C "$NEW"
+            rm "$NEW.tar.gz"
+            echo "$RELEASE" > "$NEW/.release"
+            ln -sfn "$ROOT/shared/.env" "$NEW/.env"
+            rm -rf "$NEW/storage"
+            ln -sfn "$ROOT/shared/storage" "$NEW/storage"
+
+            # Cập nhật database trước khi đổi bản
+            (cd "$NEW" && $PHP_BIN artisan migrate --force)
+
+            # Đổi bản: app cũ → releases/<tên bản cũ>, bản mới → app (hai lần đổi tên, gần như tức thì)
+            if [ -d app ]; then mv app "releases/$(cat app/.release 2>/dev/null || echo "truoc-$RELEASE")"; fi
+            mv "$NEW" app
+            (cd app && $PHP_BIN artisan optimize && $PHP_BIN artisan queue:restart)
+
+            # Giữ 3 bản cũ gần nhất
+            (ls -1dt releases/*/ 2>/dev/null || true) | tail -n +4 | xargs -r rm -rf
+            echo "Đã kích hoạt bản $RELEASE tại $ROOT/app"
+            echo "Lệnh cho Cron Job (mỗi 5 phút): $PHP_BIN $ROOT/app/artisan schedule:run"
+          EOF
+
+      - name: Health check
+        run: |
+          sleep 5
+          curl -fsS --retry 3 --retry-delay 5 "${{ vars.APP_URL }}/up" > /dev/null
