@@ -117,5 +117,5 @@ Xong. Việc còn lại:
       DB_DATABASE=$DB_NAME  DB_USERNAME=$DB_USER  DB_PASSWORD=<mật khẩu vừa đặt>
       APP_KEY=   (tạo bằng: php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;")
  3. Merge vào main → GitHub Actions tự deploy.
- 4. Sau lần deploy đầu: cd $APP_PATH/current && php artisan db:seed --force   (tạo tài khoản admin)
+ 4. Sau lần deploy đầu: cd $APP_PATH/current && php artisan db:seed --force   (tạo admin + Công ty Demo)
 DONE

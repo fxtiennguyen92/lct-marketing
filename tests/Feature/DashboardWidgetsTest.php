@@ -60,6 +60,19 @@ class DashboardWidgetsTest extends TestCase
         $this->actingAs($user)->postJson(route('widgets.store'), ['type' => 'nope'])->assertUnprocessable();
     }
 
+    public function test_default_seed_creates_only_admin_and_demo_company(): void
+    {
+        $this->seed();
+
+        $this->assertSame(1, User::count());
+        $this->assertTrue(User::first()->role->isStaff());
+        $this->assertSame(['Công ty Demo'], Company::pluck('name')->all());
+
+        $this->seed(); // chạy lại không nhân đôi
+        $this->assertSame(1, User::count());
+        $this->assertSame(1, Company::count());
+    }
+
     public function test_cannot_read_widget_of_another_company(): void
     {
         $this->seed(DemoSeeder::class);
@@ -76,7 +89,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_every_widget_renders_with_demo_data(): void
     {
         $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $this->actingAs($admin);
@@ -109,7 +122,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_week_and_month_grouping_buckets_line_charts(): void
     {
         $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $widget = $demo->dashboard->widgets()->where('type', 'ga4_traffic')->first();
@@ -159,7 +172,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_every_widget_has_detail_tables_and_excel_export(): void
     {
         $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $this->actingAs($admin);
@@ -203,7 +216,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_weekly_detail_recomputes_rates_instead_of_summing(): void
     {
         $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'licortech@gmail.com')->first();
+        $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $widget = $demo->dashboard->widgets()->where('type', 'ga4_traffic')->first();

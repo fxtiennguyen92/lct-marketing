@@ -51,7 +51,7 @@ cp .env.example .env            # sửa DB_*, có thể dùng DB_CONNECTION=sqli
 php artisan key:generate
 php artisan migrate
 php artisan storage:link         # để hiển thị logo công ty
-php artisan db:seed --class=DemoSeeder   # dữ liệu mẫu: licortech@gmail.com / password
+php artisan db:seed              # admin ADMIN_EMAIL / ADMIN_PASSWORD (trống → in mật khẩu ngẫu nhiên) + Công ty Demo
 npm run dev                     # terminal 1
 php artisan serve --no-reload   # terminal 2 (Windows: --no-reload tránh lỗi "Failed to listen")
 php artisan queue:work          # terminal 3: chạy đồng bộ dữ liệu ở chế độ nền (QUEUE_CONNECTION=database)
@@ -106,7 +106,7 @@ Settings → Environments → `production`:
 | Variable | `APP_PATH` | `/var/www/lct-marketing` |
 | Variable | `APP_URL` | `https://dashboard.lct.vn` |
 
-Sau lần deploy đầu: `cd /var/www/lct-marketing/current && php artisan db:seed --force` để tạo admin từ `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+Sau lần deploy đầu: `cd /var/www/lct-marketing/current && php artisan db:seed --force` để tạo admin từ `ADMIN_EMAIL` / `ADMIN_PASSWORD` và "Công ty Demo" với dữ liệu mẫu. Để trống `ADMIN_PASSWORD` thì lệnh in ra mật khẩu ngẫu nhiên — đăng nhập rồi đổi ở trang Tài khoản.
 
 **Rollback:** `ln -sfn /var/www/lct-marketing/releases/<bản-trước> /var/www/lct-marketing/current && sudo systemctl reload php8.3-fpm && php artisan queue:restart`
 

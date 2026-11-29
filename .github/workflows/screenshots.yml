@@ -39,7 +39,8 @@ jobs:
           touch database/database.sqlite
           php artisan key:generate
           php artisan migrate --force
-          php artisan db:seed --class=DemoSeeder --force
+          sed -i 's/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=password/' .env
+          php artisan db:seed --force
           php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
           sleep 3
 

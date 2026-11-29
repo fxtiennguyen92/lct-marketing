@@ -3,21 +3,18 @@
 namespace Database\Seeders;
 
 use App\Enums\Provider;
-use App\Enums\Role;
 use App\Enums\SourceStatus;
 use App\Models\Company;
 use App\Models\DataSource;
 use App\Models\SocialPost;
-use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Dữ liệu mẫu để xem thử giao diện khi chưa kết nối API thật:
- *   php artisan db:seed --class=DemoSeeder
- * Không chạy trên production.
+ * "Công ty Demo" với 400 ngày dữ liệu mẫu (GA4, Search Console, Facebook, Instagram)
+ * để xem thử giao diện khi chưa kết nối API thật. Không tạo tài khoản người dùng.
  */
 class DemoSeeder extends Seeder
 {
@@ -29,15 +26,6 @@ class DemoSeeder extends Seeder
             'website' => 'https://demo.example.vn',
             'brand_keywords' => ['demo', 'lct'],
             'is_active' => true,
-        ]);
-        Company::updateOrCreate(['name' => 'Nhà hàng Sen'], ['website' => 'https://sen.example.vn', 'is_active' => true]);
-
-        $user = User::updateOrCreate(['email' => 'user@example.com'], [
-            'name' => 'Người dùng demo', 'password' => 'password', 'role' => Role::User, 'is_active' => true,
-        ]);
-        $user->companies()->syncWithoutDetaching(Company::pluck('id'));
-        User::updateOrCreate(['email' => 'licortech@gmail.com'], [
-            'name' => 'Admin', 'password' => 'password', 'role' => Role::Admin, 'is_active' => true,
         ]);
 
         $days = CarbonPeriod::create(CarbonImmutable::today()->subDays(400), CarbonImmutable::today()->subDay());
