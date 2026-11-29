@@ -25,6 +25,13 @@ async function session({ email, theme, viewport, name }) {
     return { ctx, page };
 }
 
+/** Có nhiều công ty thì qua trang chọn công ty; chỉ 1 công ty thì đã vào thẳng dashboard. */
+async function openDemo(page, file = null) {
+    if (await page.locator('.grid-stack').count()) return;
+    if (file) await shoot(page, file, false);
+    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+}
+
 async function shoot(page, file, full = true) {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1500); // chờ animation biểu đồ
@@ -55,10 +62,7 @@ async function shoot(page, file, full = true) {
 for (const theme of ['light', 'dark']) {
     const { ctx, page } = await session({ email: 'fx.tiennguyen92@gmail.com', theme, viewport: { width: 1440, height: 900 }, name: theme });
     // Có nhiều công ty thì qua trang chọn công ty; chỉ 1 công ty thì vào thẳng dashboard
-    if (await page.locator('button:has-text("Công ty Demo")').count() && !(await page.locator('.grid-stack').count())) {
-        await shoot(page, `${theme}-select-company`, false);
-        await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
-    }
+    await openDemo(page, `${theme}-select-company`);
     await shoot(page, `${theme}-dashboard`);
 
     // Menu Widget → Thêm widget
@@ -141,13 +145,13 @@ for (const theme of ['light', 'dark']) {
 // Mobile
 {
     const { ctx, page } = await session({ email: 'fx.tiennguyen92@gmail.com', theme: 'light', viewport: { width: 390, height: 844 }, name: 'mobile' });
-    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    await openDemo(page);
     await shoot(page, 'mobile-dashboard');
     await ctx.close();
 }
 {
     const { ctx, page } = await session({ email: 'fx.tiennguyen92@gmail.com', theme: 'dark', viewport: { width: 390, height: 844 }, name: 'mobile-dark' });
-    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    await openDemo(page);
     await shoot(page, 'mobile-dark-dashboard', false);
     await ctx.close();
 }
