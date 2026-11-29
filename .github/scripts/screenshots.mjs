@@ -17,6 +17,7 @@ async function session({ email, theme, viewport, name }) {
     page.on('pageerror', (e) => errors.push(`[${name}] ${e.message}`));
 
     await page.goto(`${BASE}/login`);
+    await page.waitForTimeout(1200); // chờ các khối màu xuất hiện xong
     await page.screenshot({ path: `${OUT}/${name}-login.png` });
     await page.fill('#email', email);
     await page.fill('#password', 'password');

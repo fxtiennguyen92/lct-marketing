@@ -646,6 +646,10 @@
     padding: 22px 18px;
     animation-delay: 200ms;
 }
+/* Bảng màu B: màu chuỗi 2 trùng màu nhấn → dùng màu mực cho khối đường */
+[data-palette='b'] .tile-d {
+    background: var(--series-1);
+}
 .tile-e {
     grid-area: e;
     background: var(--surface-3);
