@@ -83,4 +83,29 @@ class AuthAndAccessTest extends TestCase
             'name' => 'X', 'email' => 'x@example.com', 'password' => 'password123', 'role' => 'admin', 'is_active' => 1,
         ])->assertSessionHasErrors('role');
     }
+
+    public function test_admin_creates_and_edits_company(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('admin.companies.store'), [
+            'name' => 'Licortech', 'website' => 'https://licortech.vn', 'brand_keywords' => 'licortech, lct', 'is_active' => 1, 'users' => [$customer->id],
+        ])->assertRedirect(route('admin.companies.index'))->assertSessionHasNoErrors();
+
+        $company = Company::where('name', 'Licortech')->firstOrFail();
+        $this->assertSame(['licortech', 'lct'], $company->brand_keywords);
+        $this->assertTrue($company->users->contains($customer));
+
+        $this->actingAs($admin)->get(route('admin.companies.edit', $company))->assertOk();
+        $this->actingAs($admin)->put(route('admin.companies.update', $company), [
+            'name' => 'Licortech Việt Nam', 'website' => '', 'brand_keywords' => '', 'is_active' => 0,
+        ])->assertRedirect(route('admin.companies.index'))->assertSessionHasNoErrors();
+
+        $company->refresh();
+        $this->assertSame('Licortech Việt Nam', $company->name);
+        $this->assertFalse($company->is_active);
+        $this->assertSame([], $company->brand_keywords);
+        $this->assertTrue($company->users->isEmpty());
+    }
 }

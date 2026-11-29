@@ -25,13 +25,12 @@ class DemoSeeder extends Seeder
     {
         mt_srand(42);
 
-        $company = Company::updateOrCreate(['slug' => 'cong-ty-demo'], [
-            'name' => 'Công ty Demo',
+        $company = Company::updateOrCreate(['name' => 'Công ty Demo'], [
             'website' => 'https://demo.example.vn',
             'brand_keywords' => ['demo', 'lct'],
             'is_active' => true,
         ]);
-        Company::updateOrCreate(['slug' => 'nha-hang-sen'], ['name' => 'Nhà hàng Sen', 'website' => 'https://sen.example.vn', 'is_active' => true]);
+        Company::updateOrCreate(['name' => 'Nhà hàng Sen'], ['website' => 'https://sen.example.vn', 'is_active' => true]);
 
         $user = User::updateOrCreate(['email' => 'user@example.com'], [
             'name' => 'Người dùng demo', 'password' => 'password', 'role' => Role::User, 'is_active' => true,

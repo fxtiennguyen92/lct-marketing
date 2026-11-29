@@ -13,7 +13,7 @@ class Company extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'website', 'logo_path', 'brand_keywords', 'is_active'];
+    protected $fillable = ['name', 'website', 'logo_path', 'brand_keywords', 'is_active'];
 
     protected function casts(): array
     {

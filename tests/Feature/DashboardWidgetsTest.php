@@ -63,7 +63,7 @@ class DashboardWidgetsTest extends TestCase
     public function test_cannot_read_widget_of_another_company(): void
     {
         $this->seed(DemoSeeder::class);
-        $demo = Company::where('slug', 'cong-ty-demo')->first();
+        $demo = Company::where('name', 'Công ty Demo')->first();
         $widget = $demo->dashboard->widgets()->first();
 
         $user = User::factory()->create();
@@ -77,7 +77,7 @@ class DashboardWidgetsTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $admin = User::where('email', 'licortech@gmail.com')->first();
-        $demo = Company::where('slug', 'cong-ty-demo')->first();
+        $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $this->actingAs($admin);
 
@@ -99,7 +99,7 @@ class DashboardWidgetsTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $admin = User::where('email', 'licortech@gmail.com')->first();
-        $admin->update(['current_company_id' => Company::where('slug', 'cong-ty-demo')->value('id')]);
+        $admin->update(['current_company_id' => Company::where('name', 'Công ty Demo')->value('id')]);
 
         $this->actingAs($admin)->get(route('report', ['print' => 1]))->assertOk()->assertSee('Báo cáo marketing');
     }
@@ -119,7 +119,7 @@ class DashboardWidgetsTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $admin = User::where('email', 'licortech@gmail.com')->first();
-        $demo = Company::where('slug', 'cong-ty-demo')->first();
+        $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
         $widget = $demo->dashboard->widgets()->where('type', 'ga4_traffic')->first();
         $this->actingAs($admin);

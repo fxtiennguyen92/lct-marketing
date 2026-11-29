@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class CompanyController extends Controller
 {
@@ -39,7 +37,7 @@ class CompanyController extends Controller
 
     public function update(Request $request, Company $company)
     {
-        $company->update($this->validated($request, $company));
+        $company->update($this->validated($request));
         $company->users()->sync($request->input('users', []));
 
         return redirect()->route('admin.companies.index')->with('status', "Đã cập nhật {$company->name}.");
@@ -53,11 +51,10 @@ class CompanyController extends Controller
         return redirect()->route('admin.companies.index')->with('status', 'Đã xoá công ty và toàn bộ dữ liệu.');
     }
 
-    private function validated(Request $request, ?Company $company = null): array
+    private function validated(Request $request): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('companies')->ignore($company)],
             'website' => ['nullable', 'url', 'max:255'],
             'brand_keywords' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['boolean'],
@@ -65,7 +62,6 @@ class CompanyController extends Controller
             'users.*' => ['integer', 'exists:users,id'],
         ]);
 
-        $data['slug'] = $data['slug'] ?: Str::slug($data['name']).($company ? '' : '-'.Str::lower(Str::random(4)));
         $data['brand_keywords'] = collect(explode(',', (string) ($data['brand_keywords'] ?? '')))
             ->map(fn ($k) => trim($k))->filter()->values()->all();
         $data['is_active'] = $request->boolean('is_active');
