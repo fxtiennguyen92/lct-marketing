@@ -50,7 +50,6 @@ npm install
 cp .env.example .env            # sửa DB_*, có thể dùng DB_CONNECTION=sqlite
 php artisan key:generate
 php artisan migrate
-php artisan storage:link         # để hiển thị logo công ty
 php artisan db:seed              # admin ADMIN_EMAIL / ADMIN_PASSWORD (trống → in mật khẩu ngẫu nhiên) + Công ty Demo
 npm run dev                     # terminal 1
 php artisan serve --no-reload   # terminal 2 (Windows: --no-reload tránh lỗi "Failed to listen")
@@ -82,33 +81,50 @@ Danh sách metric nằm trong `config/integrations.php` để sửa nhanh khi AP
 
 - `main`: bản đang chạy trên production. Không commit thẳng.
 - `claude`: nhánh phát triển. Mở Pull Request `claude → main`; GitHub Actions chạy test.
-- Merge PR → Actions test lại rồi **tự deploy lên IONOS VPS** (zero-downtime, giữ 5 bản để rollback).
+- Merge PR → Actions test lại rồi **tự deploy lên IONOS Web Hosting** qua SSH (giữ 3 bản cũ để quay lại).
 
-### Cài server lần đầu (IONOS VPS, Ubuntu 24.04, tối thiểu 2 GB RAM)
+### Chạy trên IONOS Web Hosting (hosting chia sẻ)
 
-```bash
-scp deploy/server-setup.sh root@<ip>:/root/
-ssh root@<ip> "DOMAIN=dashboard.lct.vn EMAIL=admin@lct.vn DB_PASSWORD='...' bash /root/server-setup.sh"
+Hosting chia sẻ không có quyền root, nên app được chỉnh để không cần:
+- **Không cần Supervisor:** Cron Job của IONOS gọi `artisan schedule:run` mỗi 5 phút; scheduler tự chạy `queue:work` tối đa ~4 phút mỗi lần.
+- **Không cần symlink `public/storage`:** logo công ty được trả qua route `companies/{id}/logo`.
+- **Không cần Composer/Node trên hosting:** GitHub Actions build sẵn `vendor` và `public/build` rồi đẩy lên.
+
+Cấu trúc trên webspace:
+
+```
+limar/app/            bản đang chạy — tên miền trỏ vào limar/app/public
+limar/releases/       3 bản cũ
+limar/shared/.env     cấu hình production (tạo tay một lần)
+limar/shared/storage  log, cache, logo (dùng chung giữa các bản)
 ```
 
-Script cài Nginx, PHP 8.3, MySQL 8, Supervisor (2 queue worker), cron scheduler, SSL Let's Encrypt, firewall và backup DB hằng ngày.
+Trên IONOS luôn gọi PHP có số phiên bản (`/usr/bin/php8.3-cli` hoặc `/usr/bin/php8.3` tuỳ ngày ký hợp đồng); lệnh `php` trần là bản rất cũ.
 
 ### Cấu hình GitHub
 
-Settings → Environments → `production`:
+Settings → Secrets and variables → Actions:
 
 | Loại | Tên | Giá trị |
 |---|---|---|
-| Secret | `SSH_HOST` | IP của VPS |
-| Secret | `SSH_USER` | `deploy` |
-| Secret | `SSH_PRIVATE_KEY` | private key ed25519 (public key dán vào `/home/deploy/.ssh/authorized_keys`) |
-| Secret | `SSH_KNOWN_HOSTS` | `ssh-keyscan -t ed25519 <ip>` |
-| Variable | `APP_PATH` | `/var/www/lct-marketing` |
-| Variable | `APP_URL` | `https://dashboard.lct.vn` |
+| Secret | `SSH_HOST` | host SSH của webspace, ví dụ `access-5012345678.webspace-host.com` |
+| Secret | `SSH_USER` | user SFTP/SSH chính, ví dụ `a1234567` |
+| Secret | `SSH_PRIVATE_KEY` | private key; public key nằm trong `~/.ssh/authorized_keys` trên webspace |
+| Secret | `SSH_PASSWORD` | chỉ cần nếu không dùng được SSH key (khi đó bỏ trống `SSH_PRIVATE_KEY`) |
+| Secret | `SSH_KNOWN_HOSTS` | `ssh-keyscan <SSH_HOST>` |
+| Variable | `APP_URL` | `https://dashboard.tenmien.vn` |
+| Variable | `APP_DIR` | (tuỳ chọn) mặc định `limar` |
+| Variable | `PHP_BIN` | (tuỳ chọn) mặc định tự tìm PHP 8.3 |
 
-Sau lần deploy đầu: `cd /var/www/lct-marketing/current && php artisan db:seed --force` để tạo admin từ `ADMIN_EMAIL` / `ADMIN_PASSWORD` và "Công ty Demo" với dữ liệu mẫu. Để trống `ADMIN_PASSWORD` thì lệnh in ra mật khẩu ngẫu nhiên — đăng nhập rồi đổi ở trang Tài khoản.
+Sau lần deploy đầu: `cd ~/limar/app && /usr/bin/php8.3-cli artisan db:seed --force` để tạo admin từ `ADMIN_EMAIL` / `ADMIN_PASSWORD` và "Công ty Demo" với dữ liệu mẫu. Để trống `ADMIN_PASSWORD` thì lệnh in ra mật khẩu ngẫu nhiên.
 
-**Rollback:** `ln -sfn /var/www/lct-marketing/releases/<bản-trước> /var/www/lct-marketing/current && sudo systemctl reload php8.3-fpm && php artisan queue:restart`
+**Quay lại bản trước:**
+
+```bash
+cd ~/limar && ls -1t releases/          # chọn bản *-old muốn quay về
+mv app releases/broken-$(date +%s) && mv releases/<bản-cũ> app
+cd app && /usr/bin/php8.3-cli artisan optimize
+```
 
 **Lưu ý:** không đổi `APP_KEY` trên production — token Google/Meta được mã hoá bằng khoá này.
 

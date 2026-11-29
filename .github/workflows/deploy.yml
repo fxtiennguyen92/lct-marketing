@@ -1,15 +1,22 @@
-# Test mọi Pull Request vào main. Khi PR được merge (push vào main) → test rồi tự deploy lên IONOS VPS.
-# Deploy zero-downtime: mỗi lần là một thư mục releases/<thời-gian>, symlink current trỏ sang bản mới, giữ 5 bản để rollback.
+# Test mọi Pull Request vào main. Khi PR được merge (push vào main) → test rồi tự deploy lên IONOS Web Hosting (gói hosting chia sẻ, có SSH).
 #
-# Cấu hình trên GitHub: Settings → Environments → tạo "production", thêm:
+# Cấu trúc trên webspace (đường dẫn tính từ thư mục gốc của webspace):
+#   limar/app/            bản đang chạy — tên miền trỏ vào limar/app/public
+#   limar/releases/       3 bản cũ để quay lại khi cần
+#   limar/shared/.env     cấu hình production (tạo tay một lần)
+#   limar/shared/storage  log, cache, logo công ty (dùng chung giữa các bản)
+#
+# Cấu hình trên GitHub: Settings → Secrets and variables → Actions
 #   Secrets:
-#     SSH_HOST          IP hoặc domain của VPS
-#     SSH_USER          user deploy (không dùng root), ví dụ: deploy
-#     SSH_PRIVATE_KEY   private key ed25519, public key tương ứng nằm trong ~deploy/.ssh/authorized_keys
-#     SSH_KNOWN_HOSTS   kết quả của: ssh-keyscan -t ed25519 <SSH_HOST>
+#     SSH_HOST          ví dụ: access-5012345678.webspace-host.com
+#     SSH_USER          user SFTP/SSH chính, ví dụ: a1234567
+#     SSH_PRIVATE_KEY   private key (public key nằm trong ~/.ssh/authorized_keys trên webspace)
+#     SSH_PASSWORD      chỉ cần nếu không dùng được SSH key
+#     SSH_KNOWN_HOSTS   kết quả của: ssh-keyscan <SSH_HOST>
 #   Variables:
-#     APP_PATH          ví dụ: /var/www/lct-marketing
-#     APP_URL           ví dụ: https://dashboard.lct.vn  (dùng cho health check)
+#     APP_URL           ví dụ: https://dashboard.tenmien.vn  (dùng cho health check)
+#     APP_DIR           (tuỳ chọn) mặc định: limar
+#     PHP_BIN           (tuỳ chọn) mặc định tự tìm /usr/bin/php8.3-cli hoặc /usr/bin/php8.3
 
 name: Test & Deploy
 
@@ -108,48 +115,66 @@ jobs:
               --exclude='./storage' --exclude='./.env' -czf /tmp/release.tar.gz .
 
       - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+            echo "SSH_CMD=ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes -o ServerAliveInterval=30" >> "$GITHUB_ENV"
+          else
+            sudo apt-get install -y sshpass >/dev/null
+            echo "SSHPASS=$SSH_PASSWORD" >> "$GITHUB_ENV"
+            echo "SSH_CMD=sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ServerAliveInterval=30" >> "$GITHUB_ENV"
+          fi
 
       - name: Upload & activate release
         env:
-          HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          APP_PATH: ${{ vars.APP_PATH }}
+          TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          APP_DIR: ${{ vars.APP_DIR || 'limar' }}
+          PHP_BIN: ${{ vars.PHP_BIN }}
         run: |
           RELEASE=$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}
-          scp /tmp/release.tar.gz "$SSH_USER@$HOST:/tmp/release-$RELEASE.tar.gz"
-          ssh "$SSH_USER@$HOST" "APP_PATH=$APP_PATH RELEASE=$RELEASE bash -s" <<'EOF'
+          # Tạo thư mục, rồi đẩy gói qua đường ống ssh (không cần scp/rsync trên hosting)
+          $SSH_CMD "$TARGET" "mkdir -p $APP_DIR/releases && cat > $APP_DIR/releases/$RELEASE.tar.gz" < /tmp/release.tar.gz
+          $SSH_CMD "$TARGET" "APP_DIR=$APP_DIR RELEASE=$RELEASE PHP_BIN=$PHP_BIN bash -s" <<'EOF'
             set -euo pipefail
-            cd "$APP_PATH"
-            mkdir -p releases "releases/$RELEASE"
-            tar -xzf "/tmp/release-$RELEASE.tar.gz" -C "releases/$RELEASE"
-            rm "/tmp/release-$RELEASE.tar.gz"
+            cd ~
+            ROOT="$(pwd)/$APP_DIR"
+            cd "$ROOT"
+            mkdir -p releases shared/storage/app/public shared/storage/framework/cache/data shared/storage/framework/sessions shared/storage/framework/views shared/storage/logs
+            if [ ! -s shared/.env ]; then echo "!! Chưa có $ROOT/shared/.env — tạo file này trước (xem README)"; exit 1; fi
 
-            # File và thư mục dùng chung giữa các bản
-            ln -sfn "$APP_PATH/shared/.env" "releases/$RELEASE/.env"
-            rm -rf "releases/$RELEASE/storage"
-            ln -sfn "$APP_PATH/shared/storage" "releases/$RELEASE/storage"
+            # PHP CLI đúng phiên bản (lệnh "php" trần trên IONOS là bản cũ)
+            if [ -z "${PHP_BIN:-}" ]; then
+              for c in /usr/bin/php8.3-cli /usr/bin/php8.3 /usr/bin/php8.4-cli /usr/bin/php8.4; do [ -x "$c" ] && PHP_BIN=$c && break; done
+            fi
+            [ -n "${PHP_BIN:-}" ] || { echo "!! Không tìm thấy PHP 8.3/8.4 CLI"; exit 1; }
+            echo "PHP: $PHP_BIN ($($PHP_BIN -r 'echo PHP_VERSION;'))"
 
-            cd "releases/$RELEASE"
-            php artisan migrate --force
-            php artisan storage:link --force   # public/storage → logo công ty
-            php artisan optimize
+            NEW="releases/$RELEASE"
+            mkdir -p "$NEW"
+            tar -xzf "$NEW.tar.gz" -C "$NEW"
+            rm "$NEW.tar.gz"
+            ln -sfn "$ROOT/shared/.env" "$NEW/.env"
+            rm -rf "$NEW/storage"
+            ln -sfn "$ROOT/shared/storage" "$NEW/storage"
 
-            # Chuyển symlink current sang bản mới (atomic)
-            ln -sfn "$APP_PATH/releases/$RELEASE" "$APP_PATH/current_tmp"
-            mv -Tf "$APP_PATH/current_tmp" "$APP_PATH/current"
+            # Cập nhật database trước khi đổi bản
+            (cd "$NEW" && $PHP_BIN artisan migrate --force)
 
-            # Xoá opcache và cho queue worker nạp code mới (Supervisor tự khởi động lại)
-            sudo /usr/bin/systemctl reload php8.3-fpm
-            php artisan queue:restart
+            # Đổi bản: app cũ → releases/<...>-old, bản mới → app (hai lần đổi tên, gần như tức thì)
+            if [ -d app ]; then mv app "releases/$RELEASE-old"; fi
+            mv "$NEW" app
+            (cd app && $PHP_BIN artisan optimize && $PHP_BIN artisan queue:restart)
 
-            # Giữ 5 bản gần nhất
-            cd "$APP_PATH/releases" && ls -1t | tail -n +6 | xargs -r rm -rf
-            echo "Đã kích hoạt bản $RELEASE"
+            # Giữ 3 bản cũ gần nhất
+            (ls -1dt releases/*-old 2>/dev/null || true) | tail -n +4 | xargs -r rm -rf
+            echo "Đã kích hoạt bản $RELEASE tại $ROOT/app"
+            echo "Lệnh cho Cron Job (mỗi 5 phút): $PHP_BIN $ROOT/app/artisan schedule:run"
           EOF
 
       - name: Health check

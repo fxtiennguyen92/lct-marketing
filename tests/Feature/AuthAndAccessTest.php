@@ -124,7 +124,10 @@ class AuthAndAccessTest extends TestCase
         $path = $company->fresh()->logo_path;
         $this->assertNotNull($path);
         Storage::disk('public')->assertExists($path);
-        $this->actingAs($admin)->get(route('admin.companies.index'))->assertSee($company->fresh()->logoUrl(), false);
+        $this->actingAs($admin)->get(route('admin.companies.index'))->assertSee(e($company->fresh()->logoUrl()), false);
+        $this->actingAs($admin)->get($company->fresh()->logoUrl())->assertOk()->assertHeader('Content-Type', 'image/png');
+        // Khách hàng không thuộc công ty này thì không xem được logo
+        $this->actingAs(User::factory()->create())->get($company->fresh()->logoUrl())->assertNotFound();
 
         // SVG bị từ chối
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>');

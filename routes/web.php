@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AnnotationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CompanyLogoController;
 use App\Http\Controllers\CompanySwitchController;
 use App\Http\Controllers\ConnectionController;
 use App\Http\Controllers\DashboardController;
@@ -34,6 +35,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('companies/select', [CompanySwitchController::class, 'index'])->name('companies.select');
     Route::post('companies/{company}/switch', [CompanySwitchController::class, 'switch'])->name('companies.switch');
+    Route::get('companies/{company}/logo', CompanyLogoController::class)->name('companies.logo');
 
     // Mọi thứ bên dưới gắn với công ty đang chọn
     Route::middleware('company')->group(function () {

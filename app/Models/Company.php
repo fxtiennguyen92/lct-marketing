@@ -26,7 +26,8 @@ class Company extends Model
 
     public function logoUrl(): ?string
     {
-        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+        // Phục vụ qua route (không cần symlink public/storage); ?v= để trình duyệt tải lại khi đổi logo
+        return $this->logo_path ? route('companies.logo', ['company' => $this, 'v' => substr(md5($this->logo_path), 0, 8)]) : null;
     }
 
     public function deleteLogo(): void

@@ -21,6 +21,16 @@ Schedule::call(function () {
 
 Schedule::command('queue:prune-failed --hours=168')->daily();
 
+/*
+| Hosting chia sẻ (IONOS Web Hosting) không có Supervisor để giữ queue:work chạy liên tục.
+| Cron gọi schedule:run mỗi 5 phút → mỗi lần chạy một worker tối đa ~4 phút rồi dừng.
+| Khóa chống chạy chồng hết hạn sau 40 phút, để worker bị hosting dừng giữa chừng không chặn queue mãi.
+*/
+Schedule::command('queue:work --stop-when-empty --max-time=230 --tries=2 --timeout=1800')
+    ->name('queue-worker')
+    ->everyMinute()
+    ->withoutOverlapping(40);
+
 Artisan::command('sources:sync {id? : ID nguồn dữ liệu, bỏ trống để đồng bộ tất cả} {--from=} {--to=}', function (SyncService $sync) {
     $query = DataSource::query()->whereNotNull('external_id');
     if ($this->argument('id')) {
