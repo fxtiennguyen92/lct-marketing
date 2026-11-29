@@ -5,7 +5,7 @@
 @php($user = auth()->user())
 <header class="sticky top-0 z-40 bg-bg/85 backdrop-blur-md border-b border-line no-print" x-data="{ nav: false, company: false, account: false }">
     <div class="max-w-[1480px] mx-auto px-4 lg:px-6 h-14 flex items-center gap-3">
-        <a href="{{ route('dashboard') }}" class="shrink-0" aria-label="Trang chủ"><x-logo compact /></a>
+        <a href="{{ route('dashboard') }}" class="shrink-0 flex items-center h-9" aria-label="Trang chủ"><x-logo compact /></a>
 
         @isset($currentCompany)
             <span class="hidden sm:block h-5 w-px bg-line"></span>
