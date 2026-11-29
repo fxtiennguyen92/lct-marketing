@@ -146,6 +146,10 @@ jobs:
             ROOT="$(pwd)/$APP_DIR"
             cd "$ROOT"
             mkdir -p releases shared/storage/app/public shared/storage/framework/cache/data shared/storage/framework/sessions shared/storage/framework/views shared/storage/logs
+            # Trên IONOS, thư mục gốc webspace (htdocs) có thể đang phục vụ web cho tên miền chính.
+            # Chặn truy cập trực tiếp vào limar/ (.env, code). Riêng app/public có RewriteEngine riêng
+            # nên rule này không áp dụng cho dashboard.
+            printf 'RewriteEngine On\nRewriteRule ^ - [F]\n' > .htaccess
             if [ ! -s shared/.env ]; then echo "!! Chưa có $ROOT/shared/.env — tạo file này trước (xem README)"; exit 1; fi
 
             # PHP CLI đúng phiên bản (lệnh "php" trần trên IONOS là bản cũ)
