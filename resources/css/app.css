@@ -620,7 +620,11 @@
     -webkit-touch-callout: none;
 }
 
-/* Chế độ chỉnh sửa: rung nhẹ như màn hình chính iOS */
+/* Chế độ chỉnh sửa: tắt tương tác với biểu đồ/bảng để kéo thả dễ, rung nhẹ như màn hình chính iOS */
+.editing .widget-body {
+    pointer-events: none;
+    user-select: none;
+}
 .editing .widget {
     animation: jiggle 0.32s ease-in-out infinite alternate;
     transform-origin: 50% 50%;

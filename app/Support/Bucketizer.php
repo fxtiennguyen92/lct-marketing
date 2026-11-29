@@ -62,6 +62,18 @@ class Bucketizer
 
         $payload['x'] = $buckets;
 
+        // Nhóm đầu tiên thiếu ngày (khoảng bắt đầu giữa tuần/tháng) làm biểu đồ tụt giả ở đầu → bỏ khỏi biểu đồ.
+        // Số tổng ở KPI và phần tóm tắt không bị ảnh hưởng vì được tính riêng.
+        $firstDays = count(array_filter($keys, fn ($k) => $k === $buckets[0]));
+        $fullDays = $group === 'week' ? 7 : CarbonImmutable::parse($buckets[0])->daysInMonth;
+        if (count($buckets) > 2 && $firstDays < $fullDays) {
+            $payload['x'] = array_slice($payload['x'], 1);
+            foreach ($payload['series'] as &$series) {
+                $series['data'] = array_slice($series['data'], 1);
+            }
+            unset($series);
+        }
+
         return $payload;
     }
 
