@@ -45,6 +45,10 @@
     --series-6: #3fa37a;
     --focus: 0 0 0 3px rgb(8 145 178 / 0.25);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --lift-1: 0 1px 2px rgb(10 16 34 / 0.06), 0 8px 20px -8px rgb(10 16 34 / 0.18);
+    --lift-2: 0 2px 4px rgb(10 16 34 / 0.07), 0 14px 32px -10px rgb(10 16 34 / 0.26);
+    --lift-drag: 0 4px 8px rgb(10 16 34 / 0.08), 0 24px 48px -12px rgb(10 16 34 / 0.35);
+    --lift-surface: var(--surface);
     color-scheme: light;
 }
 
@@ -76,6 +80,11 @@
     --series-5: #5b6788;
     --series-6: #6fd3a6;
     --focus: 0 0 0 3px rgb(34 211 238 / 0.3);
+    --lift-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -8px rgb(0 0 0 / 0.55);
+    --lift-2: 0 2px 4px rgb(0 0 0 / 0.45), 0 16px 36px -10px rgb(0 0 0 / 0.7);
+    --lift-drag: 0 4px 10px rgb(0 0 0 / 0.5), 0 28px 56px -12px rgb(0 0 0 / 0.8);
+    /* Nền tối: vật "nổi" lên thì sáng hơn một bậc, vì bóng đổ khó thấy trên nền tối */
+    --lift-surface: var(--surface-2);
     color-scheme: dark;
 }
 
@@ -549,14 +558,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow: hidden;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.editing .widget {
-    border-style: dashed;
-    border-color: var(--border-strong);
-}
-.editing .widget:hover {
-    border-color: var(--accent);
+    transition: border-color 0.25s var(--ease-out), box-shadow 0.35s var(--ease-out), background-color 0.25s var(--ease-out);
 }
 .widget-head {
     display: flex;
@@ -620,31 +622,37 @@
     -webkit-touch-callout: none;
 }
 
-/* Chế độ chỉnh sửa: tắt tương tác với biểu đồ/bảng để kéo thả dễ.
-   Rung rất nhẹ bằng dịch chuyển đúng 1px (không xoay, không làm mờ chữ). */
+/* Chế độ chỉnh sửa: widget "nổi" lên bằng bóng đổ, bóng thở rất chậm.
+   Không dịch chuyển hay xoay nên chữ và biểu đồ đứng yên, sắc nét. */
 .editing .widget-body {
     pointer-events: none;
     user-select: none;
 }
 .editing .widget {
-    animation: bob 1.6s steps(1, end) infinite;
+    background: var(--lift-surface);
+    border-color: var(--border-strong);
+    box-shadow: var(--lift-1);
+    animation: lift 3.2s ease-in-out infinite;
 }
 .editing .grid-stack-item:nth-child(2n) .widget {
-    animation-delay: -0.8s;
+    animation-delay: -1.6s;
 }
-.editing .grid-stack-item:nth-child(3n) .widget {
-    animation-delay: -0.4s;
+.editing .widget:hover {
+    border-color: var(--accent);
 }
 .editing .grid-stack-item.ui-draggable-dragging .widget,
 .editing .grid-stack-item.ui-resizable-resizing .widget {
     animation: none;
+    border-color: var(--accent);
+    box-shadow: var(--lift-drag);
 }
-@keyframes bob {
-    0% {
-        transform: translate(0, 0);
+@keyframes lift {
+    0%,
+    100% {
+        box-shadow: var(--lift-1);
     }
     50% {
-        transform: translate(0, -1px);
+        box-shadow: var(--lift-2);
     }
 }
 
