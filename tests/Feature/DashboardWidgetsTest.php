@@ -174,8 +174,6 @@ class DashboardWidgetsTest extends TestCase
                 $this->assertSame('ok', $res->json('state'), "{$type} ({$q})");
                 // Trang chi tiết luôn có biểu đồ, kể cả widget dạng bảng/danh sách trên dashboard
                 $this->assertContains($res->json('data.kind'), ['line', 'bar', 'heatmap', 'kpis', 'composite'], "{$type} ({$q}) không có biểu đồ");
-                // Trang chi tiết luôn có biểu đồ, kể cả widget dạng bảng/danh sách trên dashboard
-                $this->assertContains($res->json('data.kind'), ['line', 'bar', 'heatmap', 'kpis', 'composite'], "{$type} ({$q}) không có biểu đồ");
                 $tables = $res->json('tables');
                 $this->assertNotEmpty($tables, "{$type} ({$q}) không có bảng");
                 foreach ($tables as $t) {
