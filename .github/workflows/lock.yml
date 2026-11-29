@@ -1,5 +1,8 @@
 name: Regenerate composer.lock
-on: workflow_dispatch
+on:
+  push:
+    branches: [claude]
+    paths: ['.github/workflows/lock.yml']
 permissions:
   contents: write
 jobs:
