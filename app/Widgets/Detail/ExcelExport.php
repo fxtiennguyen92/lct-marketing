@@ -8,31 +8,23 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 
 /**
- * Ghi các bảng chi tiết ra file .xlsx (mỗi bảng một sheet).
+ * Ghi các bảng chi tiết ra file .xlsx (mỗi bảng một sheet, dòng 1 là tiêu đề cột, còn lại là dữ liệu).
  * Số giữ nguyên kiểu số để Excel tính toán được; tỷ lệ đổi sang % (3,12 thay vì 0,0312).
  */
 class ExcelExport
 {
     /** @param  list<array>  $tables */
-    public static function write(array $tables, string $path, array $meta = []): void
+    public static function write(array $tables, string $path): void
     {
         $writer = new Writer;
         $writer->openToFile($path);
         $bold = (new Style)->setFontBold();
-        $muted = (new Style)->setFontItalic()->setFontColor('6B7280');
 
         foreach (array_values($tables) as $i => $table) {
             if ($i > 0) {
                 $writer->addNewSheetAndMakeItCurrent();
             }
             $writer->getCurrentSheet()->setName(self::sheetName($table['title'] ?? 'Dữ liệu', $i));
-
-            if ($meta) {
-                foreach ($meta as $line) {
-                    $writer->addRow(Row::fromValues([$line], $muted));
-                }
-                $writer->addRow(Row::fromValues([]));
-            }
 
             $columns = $table['columns'];
             $writer->addRow(Row::fromValues(array_map(fn ($c) => self::header($c), $columns), $bold));

@@ -118,14 +118,11 @@ class WidgetController extends Controller
 
         $range = DateRange::fromRequest($request);
         $def = $widget->definition();
-        $groupLabel = ['day' => 'theo ngày', 'week' => 'theo tuần', 'month' => 'theo tháng'][$range->group];
-        $path = tempnam(sys_get_temp_dir(), 'limar').'.xlsx';
+        $tmp = tempnam(sys_get_temp_dir(), 'limar');
+        @unlink($tmp);
+        $path = $tmp.'.xlsx';
 
-        ExcelExport::write($this->tables($company, $widget, $range), $path, [
-            "{$company->name} · {$def['title']}",
-            "Khoảng thời gian: {$range->label()} ({$groupLabel})",
-            'Xuất lúc '.now()->format('d/m/Y H:i').' từ LicorMarketing',
-        ]);
+        ExcelExport::write($this->tables($company, $widget, $range), $path);
 
         $filename = Str::slug($company->name.' '.$def['title']).'-'.$range->fromString().'_'.$range->toString().'.xlsx';
 

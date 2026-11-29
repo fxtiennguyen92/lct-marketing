@@ -191,6 +191,12 @@ class DashboardWidgetsTest extends TestCase
             $this->assertStringContainsString('spreadsheetml', $download->headers->get('Content-Type'));
             $this->assertStringContainsString('.xlsx', (string) $download->headers->get('Content-Disposition'));
             $this->assertSame('PK', substr(file_get_contents($download->getFile()->getPathname()), 0, 2), "{$type}: file không phải xlsx");
+            // Chỉ có dữ liệu: không có dòng thông tin/thương hiệu ở đầu sheet
+            $zip = new \ZipArchive;
+            $zip->open($download->getFile()->getPathname());
+            $strings = (string) $zip->getFromName('xl/sharedStrings.xml').(string) $zip->getFromName('xl/worksheets/sheet1.xml');
+            $zip->close();
+            $this->assertStringNotContainsString('LicorMarketing', $strings, "{$type}: file Excel còn dòng thông tin");
         }
     }
 
