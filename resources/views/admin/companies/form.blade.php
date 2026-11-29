@@ -18,9 +18,9 @@
             </div>
         </div>
         <div>
-            <label class="label" for="brand_keywords">Từ khóa thương hiệu</label>
+            <label class="label" for="brand_keywords">Từ khóa thương hiệu <span class="font-normal text-ink-3">· tuỳ chọn</span></label>
             <input class="input" id="brand_keywords" name="brand_keywords" value="{{ old('brand_keywords', implode(', ', $company->brand_keywords ?? [])) }}" placeholder="licortech, lct">
-            <p class="help">Phân cách bằng dấu phẩy. Dùng để tách lượt nhấp từ truy vấn thương hiệu trong Search Console.</p>
+            <p class="help">Tên thương hiệu và các cách viết khác, phân cách bằng dấu phẩy. Chỉ dùng cho widget "Thương hiệu và không thương hiệu": tách lượt nhấp Google của người tìm đúng tên công ty (độ nhận diện) với người tìm theo nhu cầu (hiệu quả SEO thật). Để trống nếu không dùng widget này.</p>
         </div>
         <div>
             <span class="label">Người dùng được xem dashboard</span>

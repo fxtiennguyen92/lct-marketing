@@ -54,7 +54,7 @@ php artisan migrate
 php artisan db:seed --class=DemoSeeder   # dữ liệu mẫu: licortech@gmail.com / password
 npm run dev                     # terminal 1
 php artisan serve --no-reload   # terminal 2 (Windows: --no-reload tránh lỗi "Failed to listen")
-php artisan queue:work          # cửa sổ khác, để đồng bộ chạy nền
+php artisan queue:work          # terminal 3: chạy đồng bộ dữ liệu ở chế độ nền (QUEUE_CONNECTION=database)
 ```
 
 Test: `php artisan test` · Định dạng code: `vendor/bin/pint`

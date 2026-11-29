@@ -2,9 +2,9 @@
 
 namespace App\Integrations\Google;
 
+use App\Integrations\HttpClient;
 use App\Integrations\IntegrationException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Gọi REST API của Google Analytics Data/Admin và Search Console bằng Service Account chung.
@@ -57,12 +57,16 @@ class GoogleApi
 
     private function get(string $url, array $query = []): Response
     {
-        return $this->handle(Http::withToken($this->serviceAccount->accessToken())->timeout(60)->retry(2, 1000, throw: false)->get($url, $query));
+        $token = $this->serviceAccount->accessToken();
+
+        return $this->handle(HttpClient::send(fn ($http) => $http->withToken($token)->get($url, $query), parse_url($url, PHP_URL_HOST)));
     }
 
     private function post(string $url, array $body): Response
     {
-        return $this->handle(Http::withToken($this->serviceAccount->accessToken())->timeout(120)->retry(2, 1000, throw: false)->post($url, $body));
+        $token = $this->serviceAccount->accessToken();
+
+        return $this->handle(HttpClient::send(fn ($http) => $http->withToken($token)->post($url, $body), parse_url($url, PHP_URL_HOST)));
     }
 
     private function handle(Response $res): Response

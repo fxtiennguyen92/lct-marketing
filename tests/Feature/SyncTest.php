@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\DataSource;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -116,6 +117,18 @@ class SyncTest extends TestCase
         $this->assertTrue(app(ConnectionTester::class)->test($source)['ok']);
 
         Http::assertSentCount(3); // 1 lần xin token + 2 lần gọi GA4
+    }
+
+    public function test_network_timeout_gives_clear_message_instead_of_hanging(): void
+    {
+        $source = $this->googleSource();
+        Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out after 10001 milliseconds'));
+
+        $result = app(ConnectionTester::class)->test($source);
+
+        $this->assertFalse($result['ok']);
+        $this->assertStringContainsString('Không kết nối được tới Google', $result['message']);
+        $this->assertStringContainsString('quá thời gian chờ', $result['message']);
     }
 
     public function test_missing_service_account_needs_setup(): void

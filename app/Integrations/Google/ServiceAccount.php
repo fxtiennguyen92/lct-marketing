@@ -2,10 +2,10 @@
 
 namespace App\Integrations\Google;
 
+use App\Integrations\HttpClient;
 use App\Integrations\IntegrationException;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Xác thực Google bằng Service Account: không cần đăng nhập, không hết hạn.
@@ -79,10 +79,10 @@ class ServiceAccount
                 throw new IntegrationException('Không ký được yêu cầu bằng khoá của Service Account.');
             }
 
-            $res = Http::asForm()->post(self::TOKEN_URL, [
+            $res = HttpClient::send(fn ($http) => $http->asForm()->post(self::TOKEN_URL, [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
                 'assertion' => "{$header}.{$claims}.".$this->b64($signature),
-            ]);
+            ]), 'Google (oauth2.googleapis.com)');
             if ($res->failed()) {
                 throw IntegrationException::reauth('Google từ chối Service Account: '.$res->json('error_description', $res->body()).'. Có thể khoá đã bị xoá trên Google Cloud.');
             }

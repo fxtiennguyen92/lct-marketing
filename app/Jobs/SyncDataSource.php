@@ -31,6 +31,8 @@ class SyncDataSource implements ShouldBeUnique, ShouldQueue
         if (! $this->source->external_id || $this->source->status === SourceStatus::NeedsAuth) {
             return;
         }
+        // Lần đầu lấy 90 ngày có thể lâu; không để giới hạn 30 giây của PHP cắt ngang
+        @set_time_limit(0);
         $sync->run($this->source);
     }
 }

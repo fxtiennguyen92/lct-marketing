@@ -19,6 +19,9 @@ return [
 
     'backfill_days' => (int) env('SYNC_BACKFILL_DAYS', 90),
 
+    // Bật nếu mạng có IPv6 lỗi làm kết nối tới Google/Meta bị treo (hay gặp trên máy Windows)
+    'force_ipv4' => (bool) env('INTEGRATIONS_FORCE_IPV4', false),
+
     'ga4' => [
         'final_after_days' => 3,
         'totals' => [

@@ -84,6 +84,9 @@ class SettingsController extends Controller
     /** Gọi thử API bằng thông tin chung, trả về số tài khoản truy cập được. */
     public function test(string $key)
     {
+        // Gọi tối đa 3 API, mỗi cái tự hết hạn sau 20 giây → nới giới hạn 30 giây mặc định của PHP
+        @set_time_limit(120);
+
         try {
             if ($key === 'google') {
                 $properties = $this->google->ga4Properties();

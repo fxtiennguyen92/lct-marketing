@@ -12,6 +12,7 @@ use App\Integrations\Meta\MetaApi;
 use App\Integrations\Meta\MetaCredentials;
 use App\Jobs\SyncDataSource;
 use App\Models\Company;
+use App\Models\DataSource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,9 @@ class DataSourceController extends Controller
 
     public function index(Request $request, Company $company)
     {
+        // Lấy danh sách property/site/Page từ Google và Meta có thể mất vài chục giây lần đầu
+        @set_time_limit(120);
+
         $facebook = $company->connection('facebook');
 
         $options = [];
@@ -56,6 +60,8 @@ class DataSourceController extends Controller
     /** Chọn property / site / Page cho nguồn dữ liệu. */
     public function update(Request $request, Company $company, string $provider)
     {
+        @set_time_limit(120);
+
         $provider = Provider::from($provider);
         abort_if($provider === Provider::Instagram, 422, 'Instagram được nhận tự động từ Facebook Page.');
         $request->validate(['external_id' => ['required', 'string', 'max:255']]);
@@ -87,7 +93,7 @@ class DataSourceController extends Controller
 
         $result = $this->tester->test($source);
         if ($result['ok']) {
-            SyncDataSource::dispatch($source->fresh());
+            $this->queueSync($source->fresh());
         }
 
         return back()->with('status', $result['ok']
@@ -109,7 +115,7 @@ class DataSourceController extends Controller
     {
         $source = $company->source(Provider::from($provider));
         abort_unless($source?->external_id, 404);
-        SyncDataSource::dispatch($source);
+        $this->queueSync($source);
 
         return back()->with('status', 'Đã xếp lịch đồng bộ '.$source->provider->label().'. Dữ liệu sẽ cập nhật sau ít phút.');
     }
@@ -119,6 +125,19 @@ class DataSourceController extends Controller
         $company->source(Provider::from($provider))?->delete();
 
         return back()->with('status', 'Đã xoá nguồn dữ liệu và toàn bộ số liệu đã lưu của nguồn này.');
+    }
+
+    /**
+     * Đưa việc đồng bộ vào hàng đợi. Nếu chưa chạy queue worker (QUEUE_CONNECTION=sync, hay gặp ở máy local)
+     * thì chạy sau khi trả trang về, để người dùng không phải chờ lấy dữ liệu 90 ngày.
+     */
+    private function queueSync(DataSource $source): void
+    {
+        if (config('queue.default') === 'sync' && ! app()->runningUnitTests()) {
+            SyncDataSource::dispatchAfterResponse($source);
+        } else {
+            SyncDataSource::dispatch($source);
+        }
     }
 
     /** Danh sách tài khoản có thể chọn cho từng nguồn (cache 10 phút). */
@@ -185,7 +204,7 @@ class DataSourceController extends Controller
                 'status' => SourceStatus::Pending,
             ])->save();
             if ($this->tester->test($ig)['ok']) {
-                SyncDataSource::dispatch($ig->fresh());
+                $this->queueSync($ig->fresh());
             }
         } else {
             $ig->fill([

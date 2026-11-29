@@ -2,9 +2,9 @@
 
 namespace App\Integrations\Meta;
 
+use App\Integrations\HttpClient;
 use App\Integrations\IntegrationException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Graph API cho Facebook Page và Instagram Business.
@@ -54,13 +54,13 @@ class MetaApi
             if (! $next || ++$pages >= $maxPages) {
                 break;
             }
-            $res = $this->handle(Http::timeout(60)->retry(2, 1000, throw: false)->get($next));
+            $res = $this->handle(HttpClient::send(fn ($http) => $http->get($next), 'Meta (graph.facebook.com)'));
         }
     }
 
     private function call(string $method, string $path, array $params): array
     {
-        return $this->handle(Http::timeout(60)->retry(2, 1000, throw: false)->{$method}($this->base().$path, $params));
+        return $this->handle(HttpClient::send(fn ($http) => $http->{$method}($this->base().$path, $params), 'Meta (graph.facebook.com)'));
     }
 
     private function handle(Response $res): array
