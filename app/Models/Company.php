@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Company extends Model
 {
@@ -21,6 +22,27 @@ class Company extends Model
             'brand_keywords' => 'array',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+    }
+
+    public function deleteLogo(): void
+    {
+        if ($this->logo_path) {
+            Storage::disk('public')->delete($this->logo_path);
+        }
+    }
+
+    /** Chữ cái đầu dùng khi chưa có logo, ví dụ "Nhà hàng Sen" → "NS". */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim($this->name)) ?: [];
+        $letters = array_map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice($words, 0, 2));
+
+        return implode('', $letters) ?: '?';
     }
 
     public function users(): BelongsToMany

@@ -9,7 +9,7 @@
                 <p class="text-[28px] leading-9 font-semibold tracking-tight">GA4, Search Console, Facebook và Instagram trên cùng một màn hình.</p>
                 <p class="mt-3 text-ink-2">Dữ liệu được lưu lại mỗi ngày nên luôn xem lại được quá khứ, kể cả khi API thay đổi.</p>
             </div>
-            <p class="text-xs text-ink-3">© {{ date('Y') }} LCT</p>
+            <p class="text-xs text-ink-3">© {{ date('Y') }} LicorMarketing · LiMar</p>
         </aside>
         <main class="flex flex-col">
             <div class="flex items-center justify-between p-4 lg:justify-end">
@@ -23,5 +23,6 @@
             </div>
         </main>
     </div>
+@include('partials.toasts')
 </body>
 </html>

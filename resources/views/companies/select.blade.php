@@ -7,7 +7,7 @@
             <li class="reveal" style="animation-delay: {{ $i * 40 }}ms">
                 <form method="POST" action="{{ route('companies.switch', $c) }}">@csrf
                     <button class="w-full card px-4 py-3 flex items-center gap-3 text-left hover:border-line-strong hover:bg-surface-2 transition-colors">
-                        <span class="w-9 h-9 rounded-md bg-surface-3 flex items-center justify-center text-ink-2"><i class="ti ti-building text-lg"></i></span>
+                        <x-company-logo :company="$c" :size="36" />
                         <span class="min-w-0 flex-1">
                             <span class="block font-medium truncate">{{ $c->name }}</span>
                             <span class="block text-xs text-ink-3 truncate">{{ $c->website ?: 'Chưa có website' }} · {{ $c->data_sources_count }} nguồn dữ liệu</span>

@@ -95,15 +95,6 @@ class DashboardWidgetsTest extends TestCase
         }
     }
 
-    public function test_report_page_renders(): void
-    {
-        $this->seed(DemoSeeder::class);
-        $admin = User::where('email', 'licortech@gmail.com')->first();
-        $admin->update(['current_company_id' => Company::where('name', 'Công ty Demo')->value('id')]);
-
-        $this->actingAs($admin)->get(route('report', ['print' => 1]))->assertOk()->assertSee('Báo cáo marketing');
-    }
-
     public function test_annotations_crud(): void
     {
         $user = User::factory()->admin()->create();

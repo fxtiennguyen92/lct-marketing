@@ -1,4 +1,4 @@
-# LCT Marketing Dashboard
+# LicorMarketing (LiMar)
 
 Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **Google Search Console**, **Facebook Page** và **Instagram** của từng công ty vào một màn hình, lưu lại theo ngày để xem lịch sử.
 
@@ -16,7 +16,6 @@ Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **
 | Khoảng thời gian | 7 ngày, 1/3/6 tháng, 1 năm hoặc tuỳ chọn; xem theo ngày, tuần, tháng; so với kỳ trước hoặc cùng kỳ năm trước. |
 | Kiểm tra kết nối | Nút "Kiểm tra kết nối" gọi thử API. Widget của nguồn chưa sẵn sàng hiện lý do và nút kết nối. |
 | Instagram | Tự phát hiện tài khoản Instagram Business/Creator liên kết với Page. Không có → widget báo "không khả dụng". |
-| Xuất | PDF cho từng widget hoặc cả báo cáo (chọn widget cần đưa vào). |
 | Ghi chú sự kiện | Đánh dấu mốc (ra mắt web, chạy campaign…) hiện trên mọi biểu đồ theo ngày. |
 
 ### Widget có sẵn
@@ -51,6 +50,7 @@ npm install
 cp .env.example .env            # sửa DB_*, có thể dùng DB_CONNECTION=sqlite
 php artisan key:generate
 php artisan migrate
+php artisan storage:link         # để hiển thị logo công ty
 php artisan db:seed --class=DemoSeeder   # dữ liệu mẫu: licortech@gmail.com / password
 npm run dev                     # terminal 1
 php artisan serve --no-reload   # terminal 2 (Windows: --no-reload tránh lỗi "Failed to listen")

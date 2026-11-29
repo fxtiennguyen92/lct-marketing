@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AuthAndAccessTest extends TestCase
@@ -107,5 +109,30 @@ class AuthAndAccessTest extends TestCase
         $this->assertFalse($company->is_active);
         $this->assertSame([], $company->brand_keywords);
         $this->assertTrue($company->users->isEmpty());
+    }
+
+    public function test_company_logo_upload_and_remove(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $company = Company::factory()->create();
+        // PNG 1x1 thật (không cần extension GD)
+        $png = UploadedFile::fake()->createWithContent('logo.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+
+        $this->actingAs($admin)->put(route('admin.companies.update', $company), ['name' => $company->name, 'is_active' => 1, 'logo' => $png])
+            ->assertSessionHasNoErrors();
+        $path = $company->fresh()->logo_path;
+        $this->assertNotNull($path);
+        Storage::disk('public')->assertExists($path);
+        $this->actingAs($admin)->get(route('admin.companies.index'))->assertSee($company->fresh()->logoUrl(), false);
+
+        // SVG bị từ chối
+        $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+        $this->actingAs($admin)->put(route('admin.companies.update', $company), ['name' => $company->name, 'logo' => $svg])->assertSessionHasErrors('logo');
+
+        $this->actingAs($admin)->put(route('admin.companies.update', $company), ['name' => $company->name, 'is_active' => 1, 'remove_logo' => 1])
+            ->assertSessionHasNoErrors();
+        $this->assertNull($company->fresh()->logo_path);
+        Storage::disk('public')->assertMissing($path);
     }
 }

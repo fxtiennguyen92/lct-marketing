@@ -14,7 +14,7 @@
         <tbody>
         @forelse ($companies as $c)
             <tr>
-                <td class="font-medium">{{ $c->name }}</td>
+                <td class="font-medium"><span class="inline-flex items-center gap-2.5"><x-company-logo :company="$c" :size="24" />{{ $c->name }}</span></td>
                 <td class="text-ink-2 max-w-[220px] truncate">{{ $c->website ?: '—' }}</td>
                 <td>
                     <div class="flex gap-1">

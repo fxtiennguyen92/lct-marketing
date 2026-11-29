@@ -8,7 +8,7 @@
 <script>
     (function () {
         var t = null;
-        try { t = localStorage.getItem('lct-theme'); } catch (e) {}
+        try { t = localStorage.getItem('limar-theme'); } catch (e) {}
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
     })();

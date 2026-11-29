@@ -13,7 +13,6 @@ use App\Http\Controllers\DataSourceController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WidgetController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,8 +44,6 @@ Route::middleware('auth')->group(function () {
         Route::get('widgets/{widget}/data', [WidgetController::class, 'data'])->name('widgets.data');
         Route::delete('widgets/{widget}', [WidgetController::class, 'destroy'])->name('widgets.destroy');
         Route::post('widgets/reset', [WidgetController::class, 'reset'])->name('widgets.reset');
-
-        Route::get('report', [ReportController::class, 'show'])->name('report');
 
         Route::get('annotations', [AnnotationController::class, 'index'])->name('annotations.index');
         Route::post('annotations', [AnnotationController::class, 'store'])->name('annotations.store');

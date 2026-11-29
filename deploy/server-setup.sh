@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cài đặt VPS IONOS (Ubuntu 24.04) cho LCT Marketing. Chạy MỘT LẦN bằng root:
+# Cài đặt VPS IONOS (Ubuntu 24.04) cho LicorMarketing (LiMar). Chạy MỘT LẦN bằng root:
 #   sudo DOMAIN=dashboard.lct.vn EMAIL=admin@lct.vn DB_PASSWORD='mat-khau-manh' bash server-setup.sh
 #
 # Cài: Nginx, PHP 8.3-FPM, MySQL 8, Supervisor (queue worker), cron (scheduler), Certbot (SSL), UFW.

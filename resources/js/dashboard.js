@@ -21,7 +21,7 @@ async function api(url, { method = 'GET', body } = {}) {
 }
 
 /**
- * Bộ điều khiển dashboard: lưới widget, khoảng thời gian, chế độ chỉnh sửa, xuất ảnh/PDF.
+ * Bộ điều khiển dashboard: lưới widget, khoảng thời gian, chế độ chỉnh sửa.
  */
 export function dashboard(config) {
     return {
@@ -36,9 +36,6 @@ export function dashboard(config) {
         draft: { from: '', to: '' },
         popoverStyle: '',
         justLongPressed: false,
-        exportOpen: false,
-        exportSelection: [],
-        toast: null,
         grid: null,
         instances: new Map(), // id → { charts, data }
         changed: new Set(), // widget vừa được kéo/đổi kích thước trong lần chỉnh sửa này
@@ -108,7 +105,6 @@ export function dashboard(config) {
                     <span class="ml-auto hidden sm:inline text-[11px] text-ink-3 truncate" data-meta></span>
                     <div class="widget-actions ml-auto sm:ml-0 flex items-center">
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-edit title="Chỉnh sửa bố cục" aria-label="Chỉnh sửa bố cục"><i class="ti ti-layout-grid"></i></button>
-                        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-pdf title="Xuất PDF widget này" aria-label="Xuất PDF widget này"><i class="ti ti-file-type-pdf"></i></button>
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-remove title="Gỡ widget" aria-label="Gỡ widget"><i class="ti ti-trash"></i></button>
                         <button type="button" class="btn btn-primary btn-icon btn-sm ml-1" data-save title="Lưu và xong" aria-label="Lưu bố cục và thoát chỉnh sửa" style="display:none"><i class="ti ti-check"></i></button>
                     </div>
@@ -125,7 +121,6 @@ export function dashboard(config) {
                 this.grid.makeWidget(el, { id: String(w.id), x: w.x, y: w.y, w: w.w, h: w.h, minW: w.minW, minH: w.minH });
             }
             el.querySelector('[data-edit]').addEventListener('click', () => this.enterEdit());
-            el.querySelector('[data-pdf]').addEventListener('click', () => this.exportWidgetPdf(w.id));
             el.querySelector('[data-remove]').addEventListener('click', () => {
                 // Ngoài chế độ chỉnh sửa thì hỏi lại để tránh bấm nhầm
                 if (this.editing || confirm(`Gỡ widget "${w.title}" khỏi dashboard?`)) this.remove(w.id);
@@ -213,7 +208,7 @@ export function dashboard(config) {
             const dirty = this.changed.size > 0;
             this.changed.clear();
             this.$refs.grid.querySelectorAll('.grid-stack-item').forEach((el) => this.syncEditingUi(el));
-            if (dirty) this.saveLayout().then((ok) => ok && this.notify('Đã lưu bố cục.'));
+            if (dirty) this.saveLayout().then((ok) => ok && this.notify('Đã lưu bố cục.', 'success'));
         },
 
         markChanged(id) {
@@ -226,7 +221,6 @@ export function dashboard(config) {
             // Trên điện thoại không kéo thả được nên không hiện tay nắm
             el.querySelector('.widget-drag').style.display = this.editing && !this.mobile ? '' : 'none';
             el.querySelector('[data-edit]').style.display = this.editing ? 'none' : '';
-            el.querySelector('[data-pdf]').style.display = this.editing ? 'none' : '';
             el.querySelector('[data-save]').style.display = this.editing && this.changed.has(+el.getAttribute('gs-id')) ? '' : 'none';
         },
 
@@ -273,7 +267,7 @@ export function dashboard(config) {
                 await api(config.urls.layout, { method: 'PUT', body: { items } });
                 return true;
             } catch {
-                this.notify('Không lưu được bố cục. Thử lại sau.');
+                this.notify('Không lưu được bố cục. Thử lại sau.', 'error');
                 return false;
             }
         },
@@ -287,7 +281,7 @@ export function dashboard(config) {
                 if (res.source && !res.source.ready) this.notify(`Đã thêm widget. Nguồn dữ liệu: ${res.source.status}.`);
                 requestAnimationFrame(() => this.section(res.widget.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
             } catch {
-                this.notify('Không thêm được widget.');
+                this.notify('Không thêm được widget.', 'error');
             }
         },
 
@@ -302,7 +296,7 @@ export function dashboard(config) {
             try {
                 await api(w.deleteUrl, { method: 'DELETE' });
             } catch {
-                this.notify('Không gỡ được widget.');
+                this.notify('Không gỡ được widget.', 'error');
             }
         },
 
@@ -390,35 +384,8 @@ export function dashboard(config) {
         },
 
         /* ---------- Xuất ---------- */
-        /** Xuất PDF chỉ một widget. */
-        exportWidgetPdf(id) {
-            const p = new URLSearchParams(this.query());
-            p.set('widgets', String(id));
-            p.set('print', '1');
-            window.open(`${config.urls.report}?${p.toString()}`, '_blank');
-        },
-
-        openExport() {
-            this.exportSelection = this.widgets.map((w) => w.id);
-            this.exportOpen = true;
-        },
-
-        exportPdf() {
-            if (!this.exportSelection.length) {
-                this.notify('Chọn ít nhất một widget.');
-                return;
-            }
-            const p = new URLSearchParams(this.query());
-            p.set('widgets', this.exportSelection.join(','));
-            p.set('print', '1');
-            window.open(`${config.urls.report}?${p.toString()}`, '_blank');
-            this.exportOpen = false;
-        },
-
-        notify(message) {
-            this.toast = message;
-            clearTimeout(this._toastTimer);
-            this._toastTimer = setTimeout(() => (this.toast = null), 3500);
+        notify(message, tone = 'info') {
+            window.toast?.(message, tone);
         },
 
         theme: currentTheme(),
@@ -455,35 +422,4 @@ function notConnected(res) {
         ${res.message ? `<p class="text-xs text-ink-2 max-w-[300px]">${esc(res.message)}</p>` : ''}
         ${res.connectUrl ? `<a href="${esc(res.connectUrl)}" class="btn btn-sm mt-1"><i class="ti ti-plug"></i>Kết nối ${esc(res.providerLabel)}</a>` : '<p class="text-xs text-ink-3">Liên hệ quản lý để kết nối nguồn này.</p>'}
     </div>`;
-}
-
-/**
- * Trang báo cáo in: vẽ widget theo thứ tự, 1 cột, rồi mở hộp thoại in.
- */
-export function report(config) {
-    return {
-        async init() {
-            const query = new URLSearchParams(window.location.search);
-            query.delete('widgets');
-            query.delete('print');
-            query.delete('theme');
-            await Promise.all(
-                config.widgets.map(async (w) => {
-                    const body = this.$root.querySelector(`[data-report-widget="${w.id}"]`);
-                    try {
-                        const res = await api(`${w.dataUrl}?${query}`);
-                        if (res.state !== 'ok') {
-                            body.innerHTML = `<p class="text-[13px] text-ink-2">${esc(res.providerLabel)}: ${esc(res.status)}</p>`;
-                            return;
-                        }
-                        // Tắt animation để ảnh in đầy đủ
-                        renderWidget(body, res.data).forEach((c) => c.setOption({ animation: false }));
-                    } catch {
-                        body.innerHTML = '<p class="text-[13px] text-ink-2">Không tải được dữ liệu.</p>';
-                    }
-                }),
-            );
-            if (config.autoPrint) setTimeout(() => window.print(), 500);
-        },
-    };
 }

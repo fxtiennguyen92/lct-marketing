@@ -11,7 +11,7 @@ const browser = await chromium.launch();
 
 async function session({ email, theme, viewport, name }) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: 'vi-VN' });
-    await ctx.addInitScript((t) => localStorage.setItem('lct-theme', t), theme);
+    await ctx.addInitScript((t) => localStorage.setItem('limar-theme', t), theme);
     const page = await ctx.newPage();
     page.on('console', (m) => m.type() === 'error' && errors.push(`[${name}] ${m.text()}`));
     page.on('pageerror', (e) => errors.push(`[${name}] ${e.message}`));
@@ -109,8 +109,6 @@ for (const theme of ['light', 'dark']) {
     await shoot(page, `${theme}-sources`);
     await page.goto(`${BASE}/admin/users`);
     await shoot(page, `${theme}-users`, false);
-    await page.goto(`${BASE}/report?range=28d`);
-    await shoot(page, `${theme}-report`);
     await ctx.close();
 }
 

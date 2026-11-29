@@ -136,6 +136,7 @@ jobs:
 
             cd "releases/$RELEASE"
             php artisan migrate --force
+            php artisan storage:link --force   # public/storage → logo công ty
             php artisan optimize
 
             # Chuyển symlink current sang bản mới (atomic)

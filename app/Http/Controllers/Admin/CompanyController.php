@@ -24,6 +24,7 @@ class CompanyController extends Controller
     public function store(Request $request)
     {
         $company = Company::create($this->validated($request));
+        $this->saveLogo($request, $company);
         $company->users()->sync($request->input('users', []));
         $company->getOrCreateDashboard();
 
@@ -38,6 +39,7 @@ class CompanyController extends Controller
     public function update(Request $request, Company $company)
     {
         $company->update($this->validated($request));
+        $this->saveLogo($request, $company);
         $company->users()->sync($request->input('users', []));
 
         return redirect()->route('admin.companies.index')->with('status', "Đã cập nhật {$company->name}.");
@@ -46,6 +48,7 @@ class CompanyController extends Controller
     public function destroy(Request $request, Company $company)
     {
         abort_unless($request->user()->isAdmin(), 403, 'Chỉ quản trị viên được xoá công ty.');
+        $company->deleteLogo();
         $company->delete();
 
         return redirect()->route('admin.companies.index')->with('status', 'Đã xoá công ty và toàn bộ dữ liệu.');
@@ -58,6 +61,9 @@ class CompanyController extends Controller
             'website' => ['nullable', 'url', 'max:255'],
             'brand_keywords' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['boolean'],
+            // Không nhận SVG: file SVG có thể chứa mã chạy được khi mở trực tiếp
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'remove_logo' => ['boolean'],
             'users' => ['array'],
             'users.*' => ['integer', 'exists:users,id'],
         ]);
@@ -65,9 +71,21 @@ class CompanyController extends Controller
         $data['brand_keywords'] = collect(explode(',', (string) ($data['brand_keywords'] ?? '')))
             ->map(fn ($k) => trim($k))->filter()->values()->all();
         $data['is_active'] = $request->boolean('is_active');
-        unset($data['users']);
+        unset($data['users'], $data['logo'], $data['remove_logo']);
 
         return $data;
+    }
+
+    /** Lưu logo mới (thay logo cũ) hoặc xoá logo nếu được yêu cầu. */
+    private function saveLogo(Request $request, Company $company): void
+    {
+        if ($request->hasFile('logo')) {
+            $company->deleteLogo();
+            $company->update(['logo_path' => $request->file('logo')->store('logos', 'public')]);
+        } elseif ($request->boolean('remove_logo')) {
+            $company->deleteLogo();
+            $company->update(['logo_path' => null]);
+        }
     }
 
     private function users()

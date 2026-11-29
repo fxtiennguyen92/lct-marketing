@@ -21,7 +21,6 @@
         'urls' => [
             'store' => route('widgets.store'),
             'layout' => route('widgets.layout'),
-            'report' => route('report'),
         ],
     ];
 @endphp
@@ -29,7 +28,10 @@
     {{-- Tiêu đề + menu Widget --}}
     <div class="flex items-start gap-3 mb-4">
         <div class="min-w-0">
-            <h1 class="text-xl font-semibold tracking-tight truncate">{{ $company->name }}</h1>
+            <h1 class="text-xl font-semibold tracking-tight flex items-center gap-2.5 min-w-0">
+                <x-company-logo :company="$company" :size="30" />
+                <span class="truncate">{{ $company->name }}</span>
+            </h1>
             <p class="text-[13px] text-ink-2 mt-0.5 num">
                 <span x-text="rangeLabel()"></span>
                 <span class="text-ink-3" x-show="range.compare !== 'none'"> · so với <span x-text="range.compare === 'year' ? 'cùng kỳ năm trước' : 'kỳ trước'"></span></span>
@@ -46,7 +48,6 @@
                     <button type="button" class="menu-item" @click="menu = false; addOpen = true"><i class="ti ti-plus"></i>Thêm widget</button>
                     <button type="button" class="menu-item" @click="menu = false; toggleEdit()"><i class="ti ti-layout-grid"></i>Chỉnh sửa bố cục</button>
                     <div class="h-px bg-line my-1"></div>
-                    <button type="button" class="menu-item" @click="menu = false; openExport()"><i class="ti ti-file-type-pdf"></i>Xuất báo cáo PDF</button>
                     <button type="button" class="menu-item" @click="menu = false; $dispatch('open-annotations')"><i class="ti ti-flag"></i>Ghi chú sự kiện</button>
                     <form method="POST" action="{{ route('widgets.reset') }}" onsubmit="return confirm('Khôi phục bố cục mặc định? Các widget hiện tại sẽ bị thay thế.')">@csrf
                         <button class="menu-item"><i class="ti ti-restore"></i>Khôi phục bố cục mặc định</button>
@@ -158,38 +159,7 @@
         </div>
     </div>
 
-    {{-- Hộp thoại xuất PDF --}}
-    <div x-show="exportOpen" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6" @keydown.escape.window="exportOpen = false" role="dialog" aria-modal="true" aria-labelledby="export-title">
-        <div class="absolute inset-0 bg-black/40" @click="exportOpen = false" x-show="exportOpen" x-transition.opacity></div>
-        <div class="relative card w-full sm:max-w-md max-h-[85vh] flex flex-col rounded-b-none sm:rounded-lg shadow-2xl" x-show="exportOpen" x-transition>
-            <div class="flex items-center px-5 h-14 border-b border-line shrink-0">
-                <h2 id="export-title" class="font-semibold">Xuất báo cáo PDF</h2>
-                <button type="button" class="btn btn-ghost btn-icon ml-auto" @click="exportOpen = false" aria-label="Đóng"><i class="ti ti-x"></i></button>
-            </div>
-            <div class="overflow-auto p-5">
-                <p class="text-[13px] text-ink-2 mb-3">Chọn widget cần đưa vào báo cáo. Trình duyệt sẽ mở bản in, chọn "Lưu thành PDF".</p>
-                <div class="flex gap-3 mb-2 text-xs">
-                    <button type="button" class="text-accent" @click="exportSelection = widgets.map(w => w.id)">Chọn tất cả</button>
-                    <button type="button" class="text-ink-2" @click="exportSelection = []">Bỏ chọn</button>
-                </div>
-                <ul class="space-y-1">
-                    <template x-for="w in widgets" :key="w.id">
-                        <li><label class="flex items-center gap-2.5 py-1.5 text-[13px] cursor-pointer">
-                            <input type="checkbox" :value="w.id" x-model.number="exportSelection" class="accent-[var(--accent)]">
-                            <span x-text="w.title"></span>
-                        </label></li>
-                    </template>
-                </ul>
-            </div>
-            <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
-                <button type="button" class="btn" @click="exportOpen = false">Huỷ</button>
-                <button type="button" class="btn btn-primary" @click="exportPdf()"><i class="ti ti-file-type-pdf"></i>Mở bản in</button>
-            </div>
-        </div>
-    </div>
-
     @include('dashboard.annotations')
 
-    <div x-show="toast" x-cloak x-transition.opacity class="toast" role="status" x-text="toast"></div>
 </div>
 @endsection

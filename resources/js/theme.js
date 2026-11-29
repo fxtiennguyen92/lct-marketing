@@ -1,4 +1,4 @@
-const KEY = 'lct-theme';
+const KEY = 'limar-theme';
 
 export function currentTheme() {
     return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';

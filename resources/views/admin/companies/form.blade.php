@@ -4,7 +4,7 @@
     <a href="{{ route('admin.companies.index') }}" class="text-[13px] text-ink-2 hover:text-ink inline-flex items-center gap-1 mb-3"><i class="ti ti-arrow-left"></i>Công ty</a>
     <h1 class="text-xl font-semibold tracking-tight mb-5">{{ $company->exists ? $company->name : 'Thêm công ty' }}</h1>
     @include('partials.flash')
-    <form method="POST" action="{{ $company->exists ? route('admin.companies.update', $company) : route('admin.companies.store') }}" class="card p-5 space-y-5">
+    <form method="POST" action="{{ $company->exists ? route('admin.companies.update', $company) : route('admin.companies.store') }}" class="card p-5 space-y-5" enctype="multipart/form-data">
         @csrf
         @if ($company->exists) @method('PUT') @endif
         <div class="grid sm:grid-cols-2 gap-4">
@@ -15,6 +15,34 @@
             <div>
                 <label class="label" for="website">Website</label>
                 <input class="input" id="website" name="website" type="url" value="{{ old('website', $company->website) }}" placeholder="https://congty.vn">
+            </div>
+        </div>
+        <div x-data="{ preview: @js($company->logoUrl()), remove: false, pick(e) { const f = e.target.files[0]; if (f) { this.preview = URL.createObjectURL(f); this.remove = false; } } }">
+            <span class="label">Logo <span class="font-normal text-ink-3">· tuỳ chọn</span></span>
+            <div class="flex items-center gap-4">
+                {{-- Xem trước trên nền sáng và nền tối để kiểm tra logo dễ nhìn ở cả hai giao diện --}}
+                <div class="flex gap-2 shrink-0" aria-hidden="true">
+                    <template x-for="bg in ['#ffffff', '#0e1428']">
+                        <div class="w-16 h-16 rounded-md flex items-center justify-center" :style="`background:${bg}`">
+                            <template x-if="preview && !remove">
+                                <img :src="preview" alt="" class="company-logo w-11 h-11" :style="bg !== '#ffffff' && 'box-shadow: 0 0 0 1px rgb(255 255 255 / .3)'">
+                            </template>
+                            <template x-if="!preview || remove">
+                                <span class="company-logo company-logo-initials w-11 h-11 text-base">{{ $company->exists ? $company->initials() : '?' }}</span>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+                <div class="min-w-0 space-y-2">
+                    <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="text-[13px] max-w-full" @change="pick($event)">
+                    <p class="help mt-0">PNG, JPG hoặc WebP, tối đa 1 MB. Nên dùng ảnh vuông, nền trong suốt.</p>
+                    @if ($company->logoUrl())
+                        <label class="flex items-center gap-2 text-[13px] text-ink-2">
+                            <input type="hidden" name="remove_logo" value="0">
+                            <input type="checkbox" name="remove_logo" value="1" x-model="remove" class="accent-[var(--accent)]"> Xoá logo hiện tại
+                        </label>
+                    @endif
+                </div>
             </div>
         </div>
         <div>

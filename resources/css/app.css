@@ -527,19 +527,61 @@
         box-shadow: 0 1px 2px rgb(10 16 34 / 0.08);
     }
 
-    .toast {
-        position: fixed;
-        z-index: 60;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 10px 14px;
+    .toast-item {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+        max-width: 380px;
+        padding: 11px 14px 12px;
         border-radius: 8px;
-        background: var(--text);
-        color: var(--bg);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
         font-size: 13px;
-        box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+        line-height: 1.45;
+        box-shadow: var(--lift-2);
     }
+    /* Vạch thời gian chạy ngược ở đáy thông báo: cho biết sẽ tự ẩn */
+    .toast-progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: 100%;
+        background: var(--accent);
+        opacity: 0.5;
+        transform-origin: left;
+        animation: toast-progress linear forwards;
+    }
+    @keyframes toast-progress {
+        to {
+            transform: scaleX(0);
+        }
+    }
+}
+
+/* ---------- Logo công ty ---------- */
+.company-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--border);
+}
+/* Bản tối: viền sáng mảnh để logo có nền tối không bị chìm */
+[data-theme='dark'] .company-logo {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+.company-logo-initials {
+    background: var(--surface-3);
+    color: var(--text-2);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
 }
 
 /* ---------- Thanh cuộn ----------

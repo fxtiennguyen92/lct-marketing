@@ -11,16 +11,18 @@
             <span class="hidden sm:block h-5 w-px bg-line"></span>
             <div class="relative min-w-0 shrink" @click.outside="company = false">
                 <button type="button" @click="company = !company" class="btn btn-ghost max-w-full sm:max-w-[260px] text-ink" aria-haspopup="true" :aria-expanded="company">
+                    <x-company-logo :company="$currentCompany" :size="20" />
                     <span class="truncate">{{ $currentCompany->name }}</span>
                     <i class="ti ti-selector text-ink-3"></i>
                 </button>
                 <div x-show="company" x-cloak x-transition.opacity.duration.150ms class="menu left-0 top-10 w-72 max-h-[60vh] overflow-auto">
                     <div class="px-2.5 pt-1.5 pb-1 text-[11px] text-ink-3">Chuyển công ty</div>
-                    @foreach ($user->accessibleCompanies()->get(['id', 'name']) as $c)
+                    @foreach ($user->accessibleCompanies()->get(['id', 'name', 'logo_path']) as $c)
                         <form method="POST" action="{{ route('companies.switch', $c) }}">@csrf
                             <button class="menu-item">
-                                <i class="ti {{ $c->id === $currentCompany->id ? 'ti-check' : 'ti-building' }}"></i>
-                                <span class="truncate">{{ $c->name }}</span>
+                                <x-company-logo :company="$c" :size="20" />
+                                <span class="truncate flex-1">{{ $c->name }}</span>
+                                @if ($c->id === $currentCompany->id)<i class="ti ti-check text-accent"></i>@endif
                             </button>
                         </form>
                     @endforeach
@@ -81,5 +83,6 @@
 <main class="max-w-[1480px] mx-auto px-4 lg:px-6 py-5 lg:py-6">
     @yield('content')
 </main>
+@include('partials.toasts')
 </body>
 </html>
