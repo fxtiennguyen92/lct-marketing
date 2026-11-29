@@ -54,9 +54,11 @@ async function shoot(page, file, full = true) {
 
 for (const theme of ['light', 'dark']) {
     const { ctx, page } = await session({ email: 'fx.tiennguyen92@gmail.com', theme, viewport: { width: 1440, height: 900 }, name: theme });
-    // admin xem mọi công ty → trang chọn công ty
-    await shoot(page, `${theme}-select-company`, false);
-    await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    // Có nhiều công ty thì qua trang chọn công ty; chỉ 1 công ty thì vào thẳng dashboard
+    if (await page.locator('button:has-text("Công ty Demo")').count() && !(await page.locator('.grid-stack').count())) {
+        await shoot(page, `${theme}-select-company`, false);
+        await Promise.all([page.waitForNavigation(), page.click('button:has-text("Công ty Demo")')]);
+    }
     await shoot(page, `${theme}-dashboard`);
 
     // Menu Widget → Thêm widget
