@@ -107,6 +107,8 @@ for (const theme of ['light', 'dark']) {
     await page.goto(`${BASE}/guide`);
     await shoot(page, `${theme}-guide`);
     // Trang chi tiết widget "Lưu lượng truy cập"
+    await page.goto(`${BASE}/?range=1m`);
+    await page.waitForLoadState('networkidle');
     const traffic = page.locator('.widget', { hasText: 'Lưu lượng truy cập' }).first();
     await traffic.hover();
     await Promise.all([page.waitForNavigation(), traffic.locator('[data-detail]').click()]);
@@ -115,8 +117,6 @@ for (const theme of ['light', 'dark']) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/${theme}-detail-columns.png` });
     await page.keyboard.press('Escape');
-    await page.goBack();
-    await page.waitForLoadState('networkidle');
 
     await page.goto(`${BASE}/sources`);
     await shoot(page, `${theme}-sources`);

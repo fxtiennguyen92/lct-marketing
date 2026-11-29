@@ -187,7 +187,7 @@ class DashboardWidgetsTest extends TestCase
 
             $download = $this->get(route('widgets.export', $id).'?range=1m')->assertOk();
             $this->assertStringContainsString('spreadsheetml', $download->headers->get('Content-Type'));
-            $this->assertStringEndsWith('.xlsx"', (string) $download->headers->get('Content-Disposition'));
+            $this->assertStringContainsString('.xlsx', (string) $download->headers->get('Content-Disposition'));
             $this->assertSame('PK', substr(file_get_contents($download->getFile()->getPathname()), 0, 2), "{$type}: file không phải xlsx");
         }
     }

@@ -54,6 +54,7 @@ class Ga4Traffic extends BaseWidget
             'sessions' => 'sessions', 'users' => 'totalUsers', 'new_users' => 'newUsers', 'engaged' => 'engagedSessions',
             'views' => 'screenPageViews', 'conversions' => 'keyEvents', 'duration' => 'userEngagementDuration',
         ], $range);
+
         // Tỷ lệ tương tác, thời gian TB/phiên, tỷ lệ chuyển đổi được tính lại từ tổng khi gom tuần/tháng
         return [DetailTables::byDate('Lưu lượng theo thời gian', [
             ['key' => 'sessions', 'label' => 'Phiên', 'format' => 'number'],
