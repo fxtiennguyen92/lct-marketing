@@ -60,14 +60,19 @@
     @include('partials.range-filter')
 
     {{-- Thanh trạng thái khi đang chỉnh sửa (nhấn giữ một widget hoặc Widget → Chỉnh sửa bố cục) --}}
-    <div x-show="editing" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
-         data-edit-keep class="fixed z-40 bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl card shadow-2xl px-4 py-3 flex items-center gap-3 no-print">
-        <i class="ti ti-arrows-move text-accent text-lg shrink-0"></i>
-        <p class="text-[13px] text-ink-2 flex-1 min-w-0">
-            <span class="hidden md:inline">Kéo widget để di chuyển, kéo góc dưới phải để đổi kích thước. Bấm <i class="ti ti-check"></i> trên widget, bấm Xong hoặc bấm ra ngoài để lưu.</span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. Bấm ra ngoài để xong.</span>
-        </p>
-        <button type="button" class="btn btn-sm shrink-0" @click="addOpen = true"><i class="ti ti-plus"></i><span class="hidden sm:inline">Thêm</span></button>
-        <button type="button" class="btn btn-sm btn-primary shrink-0" @click="toggleEdit()">Xong</button>
+    <div x-show="editing" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+         data-edit-keep class="fixed z-40 top-[4.25rem] right-4 left-4 sm:left-auto sm:w-[360px] card shadow-2xl px-4 py-3 no-print">
+        {{-- Góc trên phải, dưới thanh menu: không che các widget cuối trang --}}
+        <div class="flex items-start gap-3">
+            <i class="ti ti-arrows-move text-accent text-lg shrink-0 mt-0.5"></i>
+            <p class="text-[13px] text-ink-2 flex-1 min-w-0">
+                <span class="hidden md:inline">Kéo widget để di chuyển, kéo góc dưới phải để đổi kích thước. Bấm <i class="ti ti-check"></i> trên widget, bấm Xong hoặc bấm ra ngoài để lưu.</span><span class="md:hidden">Trên điện thoại chỉ gỡ được widget; sắp xếp trên máy tính. Bấm ra ngoài để xong.</span>
+            </p>
+        </div>
+        <div class="flex justify-end gap-2 mt-2.5">
+            <button type="button" class="btn btn-sm" @click="addOpen = true"><i class="ti ti-plus"></i>Thêm widget</button>
+            <button type="button" class="btn btn-sm btn-primary" @click="toggleEdit()">Xong</button>
+        </div>
     </div>
 
     <template x-if="!widgets.length">
