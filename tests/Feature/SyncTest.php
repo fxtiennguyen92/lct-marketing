@@ -255,6 +255,20 @@ class SyncTest extends TestCase
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'sessions', 'dimension' => 'sessionDefaultChannelGroup', 'is_final' => true]);
     }
 
+    public function test_demo_sources_are_never_synced_or_marked_as_error(): void
+    {
+        Http::fake();
+        $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Ga4, 'external_id' => 'demo-ga4', 'status' => SourceStatus::Connected]);
+
+        $this->artisan('sources:sync')->assertSuccessful();
+        $run = app(SyncService::class)->run($source);
+        app(ConnectionTester::class)->test($source);
+
+        $this->assertSame('skipped', $run->status);
+        $this->assertSame(SourceStatus::Connected, $source->fresh()->status);
+        Http::assertNothingSent();
+    }
+
     public function test_instagram_is_unavailable_without_linked_account(): void
     {
         $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Instagram, 'status' => SourceStatus::Pending]);

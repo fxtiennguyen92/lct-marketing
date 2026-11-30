@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::call(function () {
     DataSource::query()
         ->whereIn('status', [SourceStatus::Connected, SourceStatus::Error])
-        ->whereNotNull('external_id')
+        ->syncable()
         ->each(fn (DataSource $s) => SyncDataSource::dispatch($s));
 })->name('sync-all-sources')->cron('15 2,8,11,14,17,20 * * *')->withoutOverlapping();
 
@@ -35,7 +35,7 @@ Schedule::command('queue:work --stop-when-empty --max-time=230 --tries=2 --timeo
     ->when(fn () => app()->runningInConsole());
 
 Artisan::command('sources:sync {id? : ID nguồn dữ liệu, bỏ trống để đồng bộ tất cả} {--from=} {--to=}', function (SyncService $sync) {
-    $query = DataSource::query()->whereNotNull('external_id');
+    $query = DataSource::query()->syncable();
     if ($this->argument('id')) {
         $query->whereKey($this->argument('id'));
     }

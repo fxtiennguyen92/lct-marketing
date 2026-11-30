@@ -54,6 +54,18 @@ class DataSource extends Model
         return $this->hasMany(SocialPost::class);
     }
 
+    /** Nguồn dữ liệu mẫu (Công ty Demo): không gọi API thật, không đồng bộ, không kiểm tra kết nối. */
+    public function isDemo(): bool
+    {
+        return str_starts_with((string) $this->external_id, 'demo-');
+    }
+
+    /** Bỏ nguồn dữ liệu mẫu khỏi các lượt đồng bộ. */
+    public function scopeSyncable($query)
+    {
+        return $query->whereNotNull('external_id')->where('external_id', 'not like', 'demo-%');
+    }
+
     public function isReady(): bool
     {
         return $this->status === SourceStatus::Connected && $this->external_id;
