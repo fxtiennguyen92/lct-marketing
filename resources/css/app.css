@@ -454,6 +454,29 @@
     .table tbody tr:last-child td {
         border-bottom: 0;
     }
+    /* Cột đầu tiên luôn cố định khi bảng cuộn ngang */
+    .table th:first-child,
+    .table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--surface);
+    }
+    .table th:first-child {
+        z-index: 2;
+    }
+    .table tbody tr:hover td:first-child {
+        background: var(--surface-2);
+    }
+    /* Bóng mờ ở mép cột cố định khi đã cuộn sang phải (class do app.js gắn) */
+    .scrolled-x .table th:first-child,
+    .scrolled-x .table td:first-child {
+        box-shadow: 8px 0 8px -8px rgb(0 0 0 / 0.25);
+    }
+    [data-theme='dark'] .scrolled-x .table th:first-child,
+    [data-theme='dark'] .scrolled-x .table td:first-child {
+        box-shadow: 8px 0 8px -8px rgb(0 0 0 / 0.7);
+    }
 
     .skeleton {
         background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%);

@@ -335,7 +335,8 @@ function renderBar(el, data) {
         xAxis: horizontal ? valAxis : catAxis,
         yAxis: horizontal ? catAxis : valAxis,
         series: data.series.map((s) => {
-            const color = s.compare ? p.compare : p.series[ci++ % p.series.length];
+            const color = s.compare ? p.compare : s.tone === 'neutral' ? p.series[4] : s.tone === 'muted' ? p.text3 : p.series[ci++ % p.series.length];
+            const stacked = !!s.stack;
             // signed: tăng xanh, giảm đỏ; highlight[i] = false → thanh xám (không đáng chú ý)
             const barData = data.signed
                 ? s.data.map((v, i) => ({
@@ -352,9 +353,13 @@ function renderBar(el, data) {
                 type: 'bar',
                 data: barData,
                 color: data.signed ? p.text2 : color,
-                barMaxWidth: horizontal ? 10 : 22,
+                barMaxWidth: horizontal ? (stacked ? 14 : 10) : 22,
                 barGap: '25%',
-                itemStyle: { borderRadius: horizontal ? [0, 2, 2, 0] : [2, 2, 0, 0] },
+                stack: s.stack,
+                itemStyle: {
+                    borderRadius: stacked ? 0 : horizontal ? [0, 2, 2, 0] : [2, 2, 0, 0],
+                    opacity: s.soft ? 0.55 : s.tone === 'muted' ? 0.4 : 1,
+                },
             };
         }),
     });

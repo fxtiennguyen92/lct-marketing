@@ -157,6 +157,20 @@ class FacebookSyncer implements Syncer
                 $warnings[] = "FB post insights {$p['id']}: {$e->getMessage()}";
             }
 
+            // Lượt xem của bài tách người đã theo dõi / chưa theo dõi
+            $split = ['1' => null, '0' => null];
+            try {
+                $res = $this->meta->get("/{$p['id']}/insights", ['metric' => 'post_media_view', 'breakdown' => 'is_from_followers', 'access_token' => $token]);
+                foreach ((array) ($res['data'][0]['values'][0]['value'] ?? []) as $key => $n) {
+                    $split[$this->normalizeKey((string) $key)] = (int) $n;
+                }
+            } catch (IntegrationException $e) {
+                if ($e->needsReauth) {
+                    throw $e;
+                }
+                $warnings[] = "FB post followers {$p['id']}: {$e->getMessage()}";
+            }
+
             if ($this->isVideo($p)) {
                 $this->collectVideo60s($p['id'], CarbonImmutable::parse($post->published_at)->startOfDay()->max($from), $to, $token, $cfg, $warnings, $video60);
             }
@@ -165,6 +179,8 @@ class FacebookSyncer implements Syncer
                 'social_post_id' => $post->id,
                 'date' => $today,
                 'views' => $m['views'],
+                'views_followers' => $split['1'] ?? ($split['0'] !== null ? 0 : null),
+                'views_non_followers' => $split['0'] ?? ($split['1'] !== null ? 0 : null),
                 'reach' => $m['reach'],
                 'clicks' => $m['clicks'],
                 'reactions' => (int) ($p['reactions']['summary']['total_count'] ?? 0),
@@ -172,7 +188,7 @@ class FacebookSyncer implements Syncer
                 'shares' => (int) ($p['shares']['count'] ?? 0),
                 'saves' => 0,
                 'fetched_at' => now(),
-            ]], ['social_post_id', 'date'], ['views', 'reach', 'clicks', 'reactions', 'comments', 'shares', 'fetched_at']);
+            ]], ['social_post_id', 'date'], ['views', 'views_followers', 'views_non_followers', 'reach', 'clicks', 'reactions', 'comments', 'shares', 'fetched_at']);
             $rows++;
         }
 

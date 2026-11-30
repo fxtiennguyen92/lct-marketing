@@ -239,6 +239,8 @@ export function dashboard(config) {
             };
             section.addEventListener('pointerdown', (e) => {
                 if (this.editing || e.button > 0 || e.target.closest('button, a, input, select, th')) return;
+                // Bấm vào thanh cuộn (ngang/dọc) trong card để cuộn thì không tính là nhấn giữ
+                if (onScrollbar(e, section)) return;
                 start = { x: e.clientX, y: e.clientY };
                 timer = setTimeout(() => {
                     timer = null;
@@ -252,6 +254,8 @@ export function dashboard(config) {
                 if (timer && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel();
             });
             ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => section.addEventListener(ev, cancel));
+            // Đang cuộn nội dung trong card (kéo thanh cuộn, vuốt trên điện thoại) → huỷ nhấn giữ
+            section.addEventListener('scroll', cancel, { capture: true, passive: true });
             window.addEventListener('scroll', cancel, { passive: true });
             // Chặn menu ngữ cảnh của trình duyệt mobile sau khi nhấn giữ
             section.addEventListener('contextmenu', (e) => {
@@ -357,4 +361,17 @@ function notConnected(res) {
         ${res.message ? `<p class="text-xs text-ink-2 max-w-[300px]">${esc(res.message)}</p>` : ''}
         ${res.connectUrl ? `<a href="${esc(res.connectUrl)}" class="btn btn-sm mt-1"><i class="ti ti-plug"></i>Kết nối ${esc(res.providerLabel)}</a>` : '<p class="text-xs text-ink-3">Liên hệ quản lý để kết nối nguồn này.</p>'}
     </div>`;
+}
+
+/** Con trỏ đang nằm trên thanh cuộn của một phần tử cuộn được (giữa target và card) không. */
+function onScrollbar(e, root) {
+    for (let el = e.target; el && el !== root.parentElement; el = el.parentElement) {
+        if (!(el instanceof HTMLElement)) continue;
+        const r = el.getBoundingClientRect();
+        const hasY = el.scrollHeight > el.clientHeight && el.offsetWidth > el.clientWidth;
+        const hasX = el.scrollWidth > el.clientWidth && el.offsetHeight > el.clientHeight;
+        if (hasY && e.clientX > r.left + el.clientLeft + el.clientWidth) return true;
+        if (hasX && e.clientY > r.top + el.clientTop + el.clientHeight) return true;
+    }
+    return false;
 }

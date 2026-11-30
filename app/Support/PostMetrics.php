@@ -27,7 +27,7 @@ class PostMetrics
             ->orderByDesc('p.published_at')
             ->limit(500)
             ->get(['p.id', 'p.type', 'p.message', 'p.permalink', 'p.thumbnail_url', 'p.published_at',
-                'm.views', 'm.reach', 'm.reactions', 'm.comments', 'm.shares', 'm.clicks', 'm.saves']);
+                'm.views', 'm.views_followers', 'm.views_non_followers', 'm.reach', 'm.reactions', 'm.comments', 'm.shares', 'm.clicks', 'm.saves']);
 
         return $rows->map(function ($r) {
             $interactions = (int) $r->reactions + (int) $r->comments + (int) $r->shares + (int) $r->saves;
@@ -41,6 +41,8 @@ class PostMetrics
                 'thumbnail' => $r->thumbnail_url,
                 'published_at' => $r->published_at ? CarbonImmutable::parse($r->published_at)->toIso8601String() : null,
                 'views' => (int) $r->views,
+                'views_followers' => $r->views_followers !== null ? (int) $r->views_followers : null,
+                'views_non_followers' => $r->views_non_followers !== null ? (int) $r->views_non_followers : null,
                 'reach' => (int) $r->reach,
                 'reactions' => (int) $r->reactions,
                 'comments' => (int) $r->comments,
