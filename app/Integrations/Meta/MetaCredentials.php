@@ -55,7 +55,7 @@ class MetaCredentials
     /**
      * Thông tin token qua /debug_token: loại (USER, SYSTEM_USER, PAGE), hạn dùng, quyền.
      *
-     * @return array{type: ?string, expires_at: ?CarbonImmutable, scopes: list<string>}|null  null nếu Meta không trả thông tin
+     * @return array{type: ?string, expires_at: ?CarbonImmutable, scopes: list<string>}|null null nếu Meta không trả thông tin
      */
     public function inspect(string $token): ?array
     {
