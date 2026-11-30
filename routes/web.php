@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function () {
             Route::get('settings', [SettingsController::class, 'edit'])->name('settings');
             Route::post('settings/google', [SettingsController::class, 'updateGoogle'])->name('settings.google');
             Route::post('settings/meta', [SettingsController::class, 'updateMeta'])->name('settings.meta');
+            Route::post('settings/meta-app', [SettingsController::class, 'updateMetaApp'])->name('settings.meta-app');
             Route::post('settings/{key}/test', [SettingsController::class, 'test'])->name('settings.test');
             Route::delete('settings/{key}', [SettingsController::class, 'destroy'])->name('settings.destroy');
         });
