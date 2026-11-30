@@ -158,7 +158,7 @@ class FacebookSyncer implements Syncer
             }
 
             if ($this->isVideo($p)) {
-                $this->collectVideo60s($p['id'], $post->published_at->max($from), $to, $token, $cfg, $warnings, $video60);
+                $this->collectVideo60s($p['id'], CarbonImmutable::parse($post->published_at)->startOfDay()->max($from), $to, $token, $cfg, $warnings, $video60);
             }
 
             DB::table('social_post_metrics_daily')->upsert([[
