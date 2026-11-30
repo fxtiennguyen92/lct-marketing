@@ -9,6 +9,26 @@ Alpine.data('dashboard', dashboard);
 Alpine.data('widgetDetail', widgetDetail);
 
 // Nút đổi theme dùng chung cho mọi trang
+/**
+ * Form đang gửi: khoá các ô nhập (readonly, vì ô "disabled" sẽ không được gửi đi), chặn bấm lần hai,
+ * nút chuyển sang biểu tượng đang tải. Quay lại trang bằng nút Back thì mở khoá lại.
+ */
+Alpine.data('busyForm', () => ({
+    busy: false,
+    submit(event) {
+        if (this.busy) {
+            event.preventDefault();
+            return;
+        }
+        this.busy = true;
+        this.$root.querySelectorAll('input:not([type=hidden]), textarea').forEach((el) => (el.readOnly = true));
+    },
+    reset() {
+        this.busy = false;
+        this.$root.querySelectorAll('input, textarea').forEach((el) => (el.readOnly = false));
+    },
+}));
+
 Alpine.data('themeToggle', () => ({
     theme: currentTheme(),
     toggle() {

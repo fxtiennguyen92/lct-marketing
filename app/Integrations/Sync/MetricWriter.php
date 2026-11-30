@@ -14,6 +14,15 @@ use Illuminate\Support\Facades\DB;
  */
 class MetricWriter
 {
+    /**
+     * Ảnh chụp các ô đã chốt, lấy MỘT lần cho cả lượt đồng bộ (mỗi lượt dùng một MetricWriter mới).
+     * Nếu tính lại sau mỗi lần ghi thì chỉ số ghi đầu tiên của một ngày cũ sẽ "chốt" ngày đó
+     * và các chỉ số/breakdown ghi sau của cùng ngày bị bỏ qua khi lấy lùi dữ liệu.
+     *
+     * @var array<string, array<string, true>>
+     */
+    private array $lockCache = [];
+
     public function __construct(private int $finalAfterDays) {}
 
     public function finalCutoff(): CarbonImmutable
@@ -31,13 +40,14 @@ class MetricWriter
      */
     public function writeMetrics(DataSource $source, iterable $rows): int
     {
-        $locked = $this->lockedDates($source, 'metrics_daily');
+        // Khoá theo (ngày, chỉ số, chiều): ô đã chốt thì bỏ qua; chỉ số/breakdown mới thêm vẫn điền được ngày cũ
+        $locked = $this->lockCache["metrics:{$source->id}"] ??= $this->lockedMetricDates($source);
         $now = now();
         $batch = [];
         $count = 0;
 
         foreach ($rows as $r) {
-            if (isset($locked[$r['date']])) {
+            if (isset($locked[$r['date'].'|'.$r['metric'].'|'.($r['dimension'] ?? '')])) {
                 continue;
             }
             $dv = (string) ($r['dimension_value'] ?? '');
@@ -67,7 +77,7 @@ class MetricWriter
      */
     public function writeGscQueries(DataSource $source, iterable $rows): int
     {
-        $locked = $this->lockedDates($source, 'gsc_queries_daily');
+        $locked = $this->lockCache["gsc:{$source->id}"] ??= $this->lockedDates($source, 'gsc_queries_daily');
         $now = now();
         $batch = [];
         $count = 0;
@@ -109,6 +119,18 @@ class MetricWriter
             ->where('is_final', false)
             ->where($where)
             ->delete();
+    }
+
+    private function lockedMetricDates(DataSource $source): array
+    {
+        return DB::table('metrics_daily')
+            ->where('data_source_id', $source->id)
+            ->where('is_final', true)
+            ->where('date', '>=', CarbonImmutable::today()->subDays(800)->format('Y-m-d'))
+            ->distinct()
+            ->get(['date', 'metric', 'dimension'])
+            ->mapWithKeys(fn ($r) => [substr((string) $r->date, 0, 10).'|'.$r->metric.'|'.$r->dimension => true])
+            ->all();
     }
 
     private function lockedDates(DataSource $source, string $table): array

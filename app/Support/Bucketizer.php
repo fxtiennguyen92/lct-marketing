@@ -7,7 +7,8 @@ use Carbon\CarbonImmutable;
 /**
  * Gom dữ liệu biểu đồ theo ngày thành theo tuần hoặc theo tháng.
  * Áp dụng cho mọi khối "line" (kể cả bên trong "composite"), để widget không phải tự xử lý.
- * Mặc định cộng dồn; series có 'agg' => 'avg' thì lấy trung bình, 'last' thì lấy giá trị cuối.
+ * Mặc định cộng dồn; series có 'agg' => 'avg' thì lấy trung bình, 'last' thì lấy giá trị cuối,
+ * 'ratio' => ['num' => [...], 'den' => [...]] thì tính lại tỷ lệ từ tổng các series khác trong nhóm.
  */
 class Bucketizer
 {
@@ -50,6 +51,21 @@ class Bucketizer
                     default => array_sum($vals),
                 };
             }, $groups);
+        }
+        unset($series);
+
+        // Series tỷ lệ ('ratio' => ['num' => [chỉ số series], 'den' => [...]]) tính lại từ tổng của nhóm, không cộng tỷ lệ từng ngày
+        foreach ($payload['series'] as &$series) {
+            if (! isset($series['ratio'])) {
+                continue;
+            }
+            $all = $payload['series'];
+            $series['data'] = array_map(function ($i) use ($all, $series) {
+                $sum = fn (array $idx) => array_sum(array_map(fn ($k) => (float) ($all[$k]['data'][$i] ?? 0), $idx));
+                $den = $sum($series['ratio']['den']);
+
+                return $den > 0 ? round($sum($series['ratio']['num']) / $den, 4) : null;
+            }, array_keys($buckets));
         }
         unset($series);
 

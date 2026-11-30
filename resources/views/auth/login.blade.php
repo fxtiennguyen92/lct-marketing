@@ -3,7 +3,7 @@
     <h1 class="text-xl font-semibold tracking-tight">Đăng nhập</h1>
     <p class="text-ink-2 mt-1 mb-6">Dùng tài khoản do quản trị viên cấp.</p>
     @include('partials.flash')
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login') }}" class="space-y-4" x-data="busyForm" @submit="submit($event)" @pageshow.window="reset()" :class="busy && 'is-busy'">
         @csrf
         <div>
             <label class="label" for="email">Email</label>
@@ -19,7 +19,7 @@
                 <input type="checkbox" name="remember" class="accent-[var(--accent)]"> Ghi nhớ đăng nhập
             </label>
         </div>
-        <button class="btn btn-primary w-full justify-center h-9">Đăng nhập</button>
+        <x-submit-button class="w-full justify-center h-9" busy-label="Đang đăng nhập…">Đăng nhập</x-submit-button>
         <p class="text-center"><a href="{{ route('password.request') }}" class="text-[13px] text-ink-2 hover:text-accent">Quên mật khẩu?</a></p>
     </form>
 @endsection

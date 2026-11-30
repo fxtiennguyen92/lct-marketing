@@ -58,7 +58,12 @@ return [
             'page_daily_follows_unique',
             'page_daily_unfollows_unique',
             'page_follows',
+            // Video: lượt xem ≥ 3 giây và tổng thời gian xem (mili giây) → thời gian xem trung bình
+            'page_video_views',
+            'page_video_view_time',
         ],
+        // Lượt xem ≥ 1 phút: Meta chỉ có ở cấp bài (video dài ≥ 60 giây) → cộng theo ngày trên các video đang theo dõi
+        'video_60s_metric' => 'post_video_views_60s_excludes_shorter',
         'post_metrics' => [
             'post_media_view',
             'post_total_media_view_unique',

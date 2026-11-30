@@ -69,7 +69,7 @@ Admin cấu hình **một lần** ở *Quản trị → Cài đặt*, sau đó m
 4. Vào *Nguồn dữ liệu* của công ty, chọn property và site.
 
 **Meta — System User token (khuyên dùng):**
-1. Tạo app Meta (loại Business), xin quyền `pages_show_list`, `pages_read_engagement`, `read_insights`, `instagram_basic`, `instagram_manage_insights` (App Review + Business Verification).
+1. Tạo app Meta (loại Business), xin quyền `pages_show_list`, `pages_read_engagement`, `read_insights`, `instagram_basic`, `instagram_manage_insights` (chỉ đọc Page đã chia sẻ với doanh nghiệp của bạn nên không cần App Review).
 2. Business Settings → System users → tạo System User → Add assets: gán các Page của khách → Generate token (hạn *Never*). Dán token vào trang *Cài đặt*.
 3. Khách hàng mới: gán Page của khách cho System User. Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business/Creator.
 

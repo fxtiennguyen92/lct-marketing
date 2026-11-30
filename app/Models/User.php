@@ -15,6 +15,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'email', 'password', 'role', 'palette', 'is_active', 'current_company_id', 'last_login_at',
+        'must_change_password', 'credentials_sent_at',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -27,6 +28,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'is_active' => 'boolean',
+            'must_change_password' => 'boolean',
+            'credentials_sent_at' => 'datetime',
         ];
     }
 
@@ -73,5 +76,25 @@ class User extends Authenticatable
         }
 
         return $this->isStaff() || $this->companies()->whereKey($company->id)->exists();
+    }
+
+    /** Chưa đăng nhập lần nào → được gửi lại email thông tin đăng nhập. */
+    public function hasNeverLoggedIn(): bool
+    {
+        return $this->last_login_at === null;
+    }
+
+    /** Mật khẩu tạm dễ đọc (bỏ các ký tự dễ nhầm như 0/O, 1/l/I), dùng khi tạo tài khoản hoặc gửi lại thông tin. */
+    public static function generatePassword(int $length = 12): string
+    {
+        $chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        do {
+            $password = '';
+            for ($i = 0; $i < $length; $i++) {
+                $password .= $chars[random_int(0, strlen($chars) - 1)];
+            }
+        } while (! preg_match('/[a-z]/', $password) || ! preg_match('/[A-Z]/', $password) || ! preg_match('/\d/', $password));
+
+        return $password;
     }
 }

@@ -38,15 +38,28 @@ class FacebookSyncer implements Syncer
                 }
             }
 
-            // Tách lượt xem tự nhiên / từ quảng cáo
-            try {
-                $rows += $writer->writeMetrics($source, $this->insights($source->external_id, 'page_media_view', $start, $end, $token, 'is_from_ads'));
-            } catch (IntegrationException $e) {
-                $warnings[] = "FB page_media_view (is_from_ads): {$e->getMessage()}";
+            // Tách lượt xem: tự nhiên / từ quảng cáo, và từ người theo dõi / chưa theo dõi
+            foreach (['is_from_ads', 'is_from_followers'] as $breakdown) {
+                try {
+                    $rows += $writer->writeMetrics($source, $this->insights($source->external_id, 'page_media_view', $start, $end, $token, $breakdown));
+                } catch (IntegrationException $e) {
+                    $warnings[] = "FB page_media_view ({$breakdown}): {$e->getMessage()}";
+                }
             }
         }
 
-        $rows += $this->syncPosts($source, $from, $cfg, $warnings);
+        $video60 = [];
+        $rows += $this->syncPosts($source, $from, $to, $cfg, $warnings, $video60);
+
+        // Lượt xem ≥ 1 phút theo ngày (cộng từ các video), ghi như một chỉ số của Page
+        if ($video60 !== []) {
+            $rows += $writer->writeMetrics($source, (function () use ($from, $to, $video60) {
+                for ($d = $from; $d->lte($to); $d = $d->addDay()) {
+                    $date = $d->format('Y-m-d');
+                    yield ['date' => $date, 'metric' => 'fb_video_views_60s', 'value' => $video60[$date] ?? 0];
+                }
+            })());
+        }
 
         return $rows;
     }
@@ -82,13 +95,16 @@ class FacebookSyncer implements Syncer
     private function normalizeKey(string $key): string
     {
         return match (strtolower($key)) {
-            'true', '1', 'paid', 'is_from_ads' => '1',
-            'false', '0', 'organic', 'unpaid' => '0',
+            'true', '1', 'paid', 'is_from_ads', 'followers', 'follower', 'is_from_followers' => '1',
+            'false', '0', 'organic', 'unpaid', 'non_followers', 'non-followers', 'nonfollowers' => '0',
             default => $key,
         };
     }
 
-    private function syncPosts(DataSource $source, CarbonImmutable $from, array $cfg, array &$warnings): int
+    /**
+     * @param  array<string, float>  $video60  ngày → tổng lượt xem ≥ 1 phút của các video (điền vào khi có video)
+     */
+    private function syncPosts(DataSource $source, CarbonImmutable $from, CarbonImmutable $to, array $cfg, array &$warnings, array &$video60): int
     {
         $token = $source->page_token;
         $trackSince = CarbonImmutable::today()->subDays($cfg['post_tracking_days']);
@@ -141,6 +157,10 @@ class FacebookSyncer implements Syncer
                 $warnings[] = "FB post insights {$p['id']}: {$e->getMessage()}";
             }
 
+            if ($this->isVideo($p)) {
+                $this->collectVideo60s($p['id'], CarbonImmutable::parse($post->published_at)->startOfDay()->max($from), $to, $token, $cfg, $warnings, $video60);
+            }
+
             DB::table('social_post_metrics_daily')->upsert([[
                 'social_post_id' => $post->id,
                 'date' => $today,
@@ -157,5 +177,42 @@ class FacebookSyncer implements Syncer
         }
 
         return $rows;
+    }
+
+    private function isVideo(array $post): bool
+    {
+        $type = (string) ($post['status_type'] ?? '');
+        $url = (string) ($post['permalink_url'] ?? '');
+
+        return str_contains($type, 'video') || str_contains($url, '/videos/') || str_contains($url, '/reel/');
+    }
+
+    /** Lượt xem ≥ 1 phút theo ngày của một video (chỉ tính video dài từ 60 giây). */
+    private function collectVideo60s(string $postId, CarbonImmutable $from, CarbonImmutable $to, string $token, array $cfg, array &$warnings, array &$video60): void
+    {
+        if ($from->gt($to)) {
+            return;
+        }
+        try {
+            $res = $this->meta->get("/{$postId}/insights", [
+                'metric' => $cfg['video_60s_metric'],
+                'period' => 'day',
+                'since' => $from->format('Y-m-d'),
+                'until' => $to->addDay()->format('Y-m-d'),
+                'access_token' => $token,
+            ]);
+            foreach ($res['data'] ?? [] as $series) {
+                foreach ($series['values'] ?? [] as $v) {
+                    $date = CarbonImmutable::parse($v['end_time'])->subDay()->format('Y-m-d');
+                    $val = $v['value'] ?? 0;
+                    $video60[$date] = ($video60[$date] ?? 0) + (float) (is_array($val) ? array_sum($val) : $val);
+                }
+            }
+        } catch (IntegrationException $e) {
+            if ($e->needsReauth) {
+                throw $e;
+            }
+            $warnings[] = "FB video 60s {$postId}: {$e->getMessage()}";
+        }
     }
 }

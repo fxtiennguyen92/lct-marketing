@@ -61,6 +61,17 @@ class MetricRepository
         return $v === null ? null : (float) $v;
     }
 
+    /** Chỉ số này có số liệu trong kỳ không (phân biệt "0" với "chưa có dữ liệu"). */
+    public function has(DataSource $source, string $metric, DateRange $range, string $dimension = ''): bool
+    {
+        return DB::table('metrics_daily')
+            ->where('data_source_id', $source->id)
+            ->where('metric', $metric)
+            ->where('dimension', $dimension)
+            ->whereBetween('date', [$range->fromString(), $range->toString()])
+            ->exists();
+    }
+
     public function hasData(DataSource $source, DateRange $range): bool
     {
         return DB::table('metrics_daily')

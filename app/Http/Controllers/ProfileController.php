@@ -19,7 +19,7 @@ class ProfileController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $request->user()->update(['password' => $validated['password']]);
+        $request->user()->forceFill(['password' => $validated['password'], 'must_change_password' => false])->save();
 
         return back()->with('status', 'Đã đổi mật khẩu.');
     }
