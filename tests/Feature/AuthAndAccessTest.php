@@ -91,7 +91,7 @@ class AuthAndAccessTest extends TestCase
         $manager = User::factory()->manager()->create();
 
         $this->actingAs($manager)->post(route('admin.users.store'), [
-            'name' => 'X', 'email' => 'x@example.com', 'password' => 'password123', 'role' => 'admin', 'is_active' => 1,
+            'name' => 'X', 'email' => 'x@example.com', 'password_mode' => 'manual', 'password' => 'password123', 'role' => 'admin', 'is_active' => 1,
         ])->assertSessionHasErrors('role');
     }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureCompanySelected;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [EnsureActiveUser::class]);
+        $middleware->web(append: [EnsureActiveUser::class, EnsurePasswordChanged::class]);
         $middleware->alias([
             'company' => EnsureCompanySelected::class,
             'staff' => EnsureStaff::class,

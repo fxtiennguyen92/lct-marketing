@@ -246,6 +246,15 @@
         outline: none;
         box-shadow: var(--focus);
     }
+    /* Form đang gửi (busyForm) */
+    form.is-busy input:not([type='hidden']),
+    form.is-busy textarea,
+    form.is-busy label,
+    form.is-busy .relative > button {
+        pointer-events: none;
+        opacity: 0.65;
+    }
+
     [x-cloak] {
         display: none !important;
     }

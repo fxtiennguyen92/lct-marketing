@@ -13,6 +13,7 @@ use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataSourceController;
 use App\Http\Controllers\GuideController;
+use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WidgetController;
@@ -32,6 +33,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // Đặt mật khẩu mới bắt buộc (tài khoản do quản trị viên tạo / gửi lại thông tin)
+    Route::get('password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile/password', [ProfileController::class, 'password'])->name('profile.password');
@@ -76,6 +81,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('staff')->group(function () {
         Route::resource('companies', CompanyController::class)->except('show');
         Route::resource('users', UserController::class)->except('show');
+        Route::post('users/{user}/credentials', [UserController::class, 'resendCredentials'])->middleware('throttle:10,1')->name('users.credentials');
 
         // Kết nối dùng chung cho mọi khách hàng: chỉ quản trị viên
         Route::middleware('staff:admin')->group(function () {
