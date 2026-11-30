@@ -25,9 +25,10 @@ class FbFollowers extends BaseWidget
             'kind' => 'line',
             'x' => $range->dates(),
             'series' => [
-                ['name' => 'Theo dõi mới', 'data' => array_values($follows), 'type' => 'bar', 'axis' => 0, 'tone' => 'success'],
-                ['name' => 'Bỏ theo dõi', 'data' => array_map(fn ($v) => $v === null ? null : -$v, array_values($unfollows)), 'type' => 'bar', 'axis' => 0, 'tone' => 'danger'],
-                ['name' => 'Tăng ròng', 'data' => array_values($net), 'type' => 'line', 'axis' => 0],
+                ['name' => 'Theo dõi mới', 'data' => array_values($follows), 'type' => 'bar', 'axis' => 0, 'tone' => 'success', 'soft' => true],
+                ['name' => 'Bỏ theo dõi', 'data' => array_map(fn ($v) => $v === null ? null : -$v, array_values($unfollows)), 'type' => 'bar', 'axis' => 0, 'tone' => 'danger', 'soft' => true],
+                // Cột xanh/đỏ nhạt, đường tăng ròng màu chữ chính để nổi bật trên cột
+                ['name' => 'Tăng ròng', 'data' => array_values($net), 'type' => 'line', 'axis' => 0, 'tone' => 'ink'],
             ],
             'stacked' => true,
             'axes' => [['format' => 'number']],

@@ -4,6 +4,25 @@
 <meta name="color-scheme" content="light dark">
 <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+{{-- Thông tin xem trước khi chia sẻ link (WhatsApp, Facebook, Zalo, Messenger, LinkedIn, X) --}}
+@php($shareDescription = 'Dashboard tổng hợp số liệu marketing: website, tìm kiếm Google và mạng xã hội của từng khách hàng, cập nhật mỗi ngày.')
+<meta name="description" content="{{ $shareDescription }}">
+<meta name="theme-color" content="#070b18">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ config('app.name') }}">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="{{ url('/') }}">
+<meta property="og:title" content="{{ config('app.name') }} · Kết quả marketing trên một màn hình">
+<meta property="og:description" content="{{ $shareDescription }}">
+<meta property="og:image" content="{{ asset('og-image.jpg') }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LicorMarketing: dashboard số liệu marketing với biểu đồ cột, biểu đồ đường và biểu đồ tròn">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ config('app.name') }} · Kết quả marketing trên một màn hình">
+<meta name="twitter:description" content="{{ $shareDescription }}">
+<meta name="twitter:image" content="{{ asset('og-image.jpg') }}">
 {{-- Đặt theme trước khi vẽ trang để không bị nháy màu --}}
 <script>
     (function () {

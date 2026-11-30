@@ -18,7 +18,7 @@
             </div>
             <div>
                 <label class="label" for="password">Mật khẩu</label>
-                <input class="input" id="password" name="password" type="password" autocomplete="new-password" {{ $user->exists ? '' : 'required' }}>
+                <x-password-input id="password" name="password" autocomplete="new-password" :required="! $user->exists" />
                 <p class="help">{{ $user->exists ? 'Bỏ trống nếu không đổi.' : 'Tối thiểu 8 ký tự.' }}</p>
             </div>
             <div>

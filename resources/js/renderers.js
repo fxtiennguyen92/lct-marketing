@@ -190,6 +190,7 @@ function renderLine(el, data) {
         if (s.tone === 'success') return p.success;
         if (s.tone === 'danger') return p.danger;
         if (s.tone === 'neutral') return p.series[4];
+        if (s.tone === 'ink') return p.text; // màu chữ chính: tương phản tối đa trên cả nền sáng và tối
         return p.series[colorIdx++ % p.series.length];
     };
     const axes = data.axes?.length ? data.axes : [{ format: 'number' }];
@@ -204,12 +205,12 @@ function renderLine(el, data) {
             yAxisIndex: Math.min(s.axis || 0, axes.length - 1),
             color,
             emphasis: { focus: 'none' },
-            z: s.compare ? 1 : 3,
+            z: s.compare ? 1 : s.tone === 'ink' ? 5 : 3,
         };
         if (isBar) {
             Object.assign(out, {
                 barMaxWidth: 14,
-                itemStyle: { color, opacity: s.muted ? 0.45 : s.axis ? 0.55 : 0.9, borderRadius: data.stacked || s.stack ? 0 : [2, 2, 0, 0] },
+                itemStyle: { color, opacity: s.muted ? 0.45 : s.soft ? 0.5 : s.axis ? 0.55 : 0.9, borderRadius: data.stacked || s.stack ? 0 : [2, 2, 0, 0] },
                 stack: data.stacked ? 'all' : s.stack,
             });
         } else {
@@ -217,7 +218,7 @@ function renderLine(el, data) {
                 showSymbol: false,
                 symbolSize: 6,
                 smooth: 0.2,
-                lineStyle: { width: s.compare ? 1.5 : 2, type: s.compare ? [4, 4] : 'solid', opacity: s.muted ? 0.55 : 1 },
+                lineStyle: { width: s.compare ? 1.5 : s.tone === 'ink' ? 2.5 : 2, type: s.compare ? [4, 4] : 'solid', opacity: s.muted ? 0.55 : 1 },
                 areaStyle: i === 0 && !s.compare && !data.stacked ? { color, opacity: 0.07 } : undefined,
             });
         }

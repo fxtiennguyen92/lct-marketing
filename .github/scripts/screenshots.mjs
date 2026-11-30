@@ -21,6 +21,11 @@ async function session({ email, theme, viewport, name }) {
     await page.screenshot({ path: `${OUT}/${name}-login.png` });
     await page.fill('#email', email);
     await page.fill('#password', 'password');
+    if (name === 'light') {
+        await page.click('[aria-label="Hiện mật khẩu"]');
+        await page.screenshot({ path: `${OUT}/${name}-login-show-password.png`, clip: { x: 0, y: 0, width: 1440, height: 900 } });
+        await page.click('[aria-label="Ẩn mật khẩu"]');
+    }
     await Promise.all([page.waitForNavigation(), page.click('button:has-text("Đăng nhập")')]);
     return { ctx, page };
 }
@@ -125,7 +130,7 @@ for (const theme of ['light', 'dark']) {
     await page.keyboard.press('Escape');
 
     // Widget dạng bảng/danh sách: trang chi tiết vẫn có biểu đồ
-    for (const [title, name] of [['Biến động bất thường', 'anomalies'], ['Cơ hội SEO', 'opportunities'], ['Bài đăng Facebook nổi bật', 'posts']]) {
+    for (const [title, name] of [['Biến động bất thường', 'anomalies'], ['Cơ hội SEO', 'opportunities'], ['Bài đăng Facebook nổi bật', 'posts'], ['Người theo dõi Facebook', 'followers']]) {
         await page.goto(`${BASE}/?range=1m`);
         await page.waitForLoadState('networkidle');
         const w = page.locator('.widget', { hasText: title }).first();

@@ -11,12 +11,12 @@
         </div>
         <div>
             <label class="label" for="password">Mật khẩu mới</label>
-            <input class="input" id="password" type="password" name="password" required autocomplete="new-password">
+            <x-password-input id="password" name="password" required autocomplete="new-password" />
             <p class="help">Tối thiểu 8 ký tự.</p>
         </div>
         <div>
             <label class="label" for="password_confirmation">Nhập lại mật khẩu</label>
-            <input class="input" id="password_confirmation" type="password" name="password_confirmation" required>
+            <x-password-input id="password_confirmation" name="password_confirmation" required />
         </div>
         <button class="btn btn-primary w-full justify-center h-9">Đặt lại mật khẩu</button>
     </form>
