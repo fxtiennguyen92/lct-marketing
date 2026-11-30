@@ -137,15 +137,24 @@ class WidgetController extends Controller
         $annVersion = $company->annotations()->max('updated_at');
         $key = implode(':', [$detail ? 'wc' : 'w', $widget->id, $widget->type, $range->fromString(), $range->toString(), $range->compare, $range->group, $version, md5((string) $annVersion)]);
 
-        return Cache::remember($key, now()->addMinutes(30), function () use ($company, $widget, $range, $detail) {
-            $type = WidgetRegistry::make($widget->type);
-            $settings = $widget->settings ?? [];
+        if (($cached = Cache::get($key)) !== null) {
+            return $cached;
+        }
 
-            return Bucketizer::apply(
-                $detail ? $type->detailChart($company, $range, $settings) : $type->data($company, $range, $settings),
-                $range->group,
-            );
-        });
+        $type = WidgetRegistry::make($widget->type);
+        $settings = $widget->settings ?? [];
+        $payload = Bucketizer::apply(
+            $detail ? $type->detailChart($company, $range, $settings) : $type->data($company, $range, $settings),
+            $range->group,
+        );
+
+        // Không lưu tạm kết quả "chưa có dữ liệu": lần đồng bộ đầu đang chạy thì dữ liệu về dần,
+        // tải lại trang là thấy ngay thay vì chờ hết 30 phút
+        if (($payload['kind'] ?? null) !== 'empty') {
+            Cache::put($key, $payload, now()->addMinutes(30));
+        }
+
+        return $payload;
     }
 
     private function tables(Company $company, Widget $widget, DateRange $range): array

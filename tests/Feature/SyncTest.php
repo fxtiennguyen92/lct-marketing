@@ -180,17 +180,19 @@ class SyncTest extends TestCase
 
         Http::fake([
             'graph.facebook.com/*/PAGE1/insights*' => function (Request $request) use ($endTime) {
-                $value = match ($request['breakdown'] ?? null) {
-                    'is_from_followers' => ['true' => 300, 'false' => 700],
-                    'is_from_ads' => ['false' => 900, 'true' => 100],
-                    default => match ($request['metric']) {
+                // Dạng Meta trả thực tế: mỗi nhóm của breakdown là một dòng riêng
+                $values = match ($breakdown = $request['breakdown'] ?? null) {
+                    'is_from_followers' => [['value' => 300, $breakdown => '1'], ['value' => 700, $breakdown => '0']],
+                    // Dạng cũ (gộp) vẫn đọc được
+                    'is_from_ads' => [['value' => ['false' => 900, 'true' => 100]]],
+                    default => [['value' => match ($request['metric']) {
                         'page_video_views' => 250,
                         'page_video_view_time' => 2500000,
                         default => 1000,
-                    },
+                    }]],
                 };
 
-                return Http::response(['data' => [['name' => $request['metric'], 'values' => [['value' => $value, 'end_time' => $endTime]]]]]);
+                return Http::response(['data' => [['name' => $request['metric'], 'values' => array_map(fn ($v) => $v + ['end_time' => $endTime], $values)]]]);
             },
             'graph.facebook.com/*/PAGE1/posts*' => Http::response(['data' => [[
                 'id' => 'PAGE1_V1', 'message' => 'Video', 'created_time' => CarbonImmutable::today()->subDays(6)->toIso8601String(),
@@ -198,7 +200,7 @@ class SyncTest extends TestCase
             ]]]),
             'graph.facebook.com/*/PAGE1_V1/insights*' => function (Request $request) use ($endTime) {
                 if (($request['breakdown'] ?? '') === 'is_from_followers') {
-                    return Http::response(['data' => [['name' => 'post_media_view', 'values' => [['value' => ['true' => 120, 'false' => 380]]]]]]);
+                    return Http::response(['data' => [['name' => 'post_media_view', 'period' => 'lifetime', 'values' => [['value' => 120, 'is_from_followers' => '1'], ['value' => 380, 'is_from_followers' => '0']]]]]);
                 }
                 if (($request['metric'] ?? '') === 'post_video_views_60s_excludes_shorter') {
                     return Http::response(['data' => [['name' => 'post_video_views_60s_excludes_shorter', 'values' => [['value' => 42, 'end_time' => $endTime]]]]]);
@@ -217,6 +219,7 @@ class SyncTest extends TestCase
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'fb_video_views_60s', 'date' => $date, 'value' => 42]);
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_followers', 'dimension_value' => '1', 'value' => 300]);
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_followers', 'dimension_value' => '0', 'value' => 700]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_ads', 'dimension_value' => '1', 'value' => 100]);
         $this->assertDatabaseHas('social_post_metrics_daily', ['views' => 500, 'views_followers' => 120, 'views_non_followers' => 380]);
     }
 

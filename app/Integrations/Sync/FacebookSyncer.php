@@ -81,7 +81,11 @@ class FacebookSyncer implements Syncer
                 // end_time là thời điểm kết thúc ngày → ngày của số liệu là ngày trước đó
                 $date = CarbonImmutable::parse($v['end_time'])->subDay()->format('Y-m-d');
                 $value = $v['value'] ?? 0;
-                if (is_array($value)) {
+                if ($breakdown !== null && array_key_exists($breakdown, $v)) {
+                    // Dạng hiện tại: mỗi nhóm một dòng {"value": 115, "is_from_followers": "1"}
+                    yield ['date' => $date, 'metric' => $series['name'], 'value' => (float) $value, 'dimension' => $breakdown, 'dimension_value' => $this->normalizeKey((string) $v[$breakdown])];
+                } elseif (is_array($value)) {
+                    // Dạng cũ: gộp trong một dòng {"value": {"true": 115, "false": 320}}
                     foreach ($value as $key => $n) {
                         yield ['date' => $date, 'metric' => $series['name'], 'value' => (float) $n, 'dimension' => $breakdown ?? 'breakdown', 'dimension_value' => $this->normalizeKey((string) $key)];
                     }
@@ -161,8 +165,17 @@ class FacebookSyncer implements Syncer
             $split = ['1' => null, '0' => null];
             try {
                 $res = $this->meta->get("/{$p['id']}/insights", ['metric' => 'post_media_view', 'breakdown' => 'is_from_followers', 'access_token' => $token]);
-                foreach ((array) ($res['data'][0]['values'][0]['value'] ?? []) as $key => $n) {
-                    $split[$this->normalizeKey((string) $key)] = (int) $n;
+                foreach ($res['data'][0]['values'] ?? [] as $v) {
+                    if (array_key_exists('is_from_followers', $v)) {
+                        // Dạng hiện tại: [{"value": 20, "is_from_followers": "1"}, {"value": 13, "is_from_followers": "0"}]
+                        $k = $this->normalizeKey((string) $v['is_from_followers']);
+                        $split[$k] = ($split[$k] ?? 0) + (int) ($v['value'] ?? 0);
+                    } elseif (is_array($v['value'] ?? null)) {
+                        // Dạng cũ: {"value": {"true": 20, "false": 13}}
+                        foreach ($v['value'] as $key => $n) {
+                            $split[$this->normalizeKey((string) $key)] = (int) $n;
+                        }
+                    }
                 }
             } catch (IntegrationException $e) {
                 if ($e->needsReauth) {
