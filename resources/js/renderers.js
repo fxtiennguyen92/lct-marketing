@@ -296,7 +296,7 @@ function renderLine(el, data) {
 /* ---------------- Cột theo danh mục ---------------- */
 function renderBar(el, data) {
     const p = palette();
-    el.innerHTML = '<div class="flex-1 min-h-[120px]" data-chart></div>';
+    el.innerHTML = summaryHtml(data.summary) + '<div class="flex-1 min-h-[120px]" data-chart></div>';
     const chart = echarts.init(el.querySelector('[data-chart]'), null, { renderer: 'canvas' });
     const horizontal = !!data.horizontal;
     let ci = 0;

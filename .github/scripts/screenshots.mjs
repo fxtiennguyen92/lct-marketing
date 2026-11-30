@@ -133,7 +133,8 @@ for (const theme of ['light', 'dark']) {
     for (const [title, name] of [['Biến động bất thường', 'anomalies'], ['Cơ hội SEO', 'opportunities'], ['Bài đăng Facebook nổi bật', 'posts'], ['Người theo dõi Facebook', 'followers'], ['Lượt xem Facebook', 'fbviews'], ['Lượt xem theo loại nội dung', 'contenttypes'], ['Người theo dõi và chưa theo dõi', 'audience']]) {
         await page.goto(`${BASE}/?range=1m`);
         await page.waitForLoadState('networkidle');
-        const w = page.locator('.widget', { hasText: title }).first();
+        // Khớp đúng tiêu đề widget (tránh widget khác có chữ trùng trong nội dung)
+        const w = page.locator('.widget').filter({ has: page.getByText(title, { exact: true }) }).first();
         await w.scrollIntoViewIfNeeded();
         await w.hover();
         await Promise.all([page.waitForNavigation(), w.locator('[data-detail]').click()]);
@@ -144,6 +145,8 @@ for (const theme of ['light', 'dark']) {
     await shoot(page, `${theme}-sources`);
     await page.goto(`${BASE}/admin/users`);
     await shoot(page, `${theme}-users`, false);
+    await page.goto(`${BASE}/admin/users/create`);
+    await shoot(page, `${theme}-users-create`);
     await ctx.close();
 }
 
