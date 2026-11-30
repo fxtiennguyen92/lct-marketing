@@ -94,6 +94,9 @@ class DashboardWidgetsTest extends TestCase
         $types = $this->getJson(route('widgets.data', $widget('fb_content_types')).'?range=3m')->json('data');
         $this->assertSame('bar', $types['kind']);
         $this->assertNotEmpty($types['categories']);
+        // Mỗi cột chia 2 màu: đã theo dõi / chưa theo dõi
+        $this->assertSame(['Người đã theo dõi', 'Người chưa theo dõi'], array_column($types['series'], 'name'));
+        $this->assertSame('views', $types['series'][0]['stack']);
 
         // Theo tuần: đường % tính lại từ tổng tuần nên luôn trong [0, 1]
         $split = $this->getJson(route('widgets.data', $widget('fb_audience_split')).'?range=6m&group=week')->json('data');

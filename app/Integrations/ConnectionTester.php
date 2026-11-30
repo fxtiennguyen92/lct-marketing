@@ -21,6 +21,10 @@ class ConnectionTester
     /** @return array{ok: bool, status: string, message: string} */
     public function test(DataSource $source): array
     {
+        if ($source->isDemo()) {
+            return ['ok' => true, 'status' => $source->status->value, 'label' => $source->status->label(), 'message' => 'Nguồn dữ liệu mẫu.'];
+        }
+
         $source->loadMissing('connection');
 
         $isGoogle = $source->provider->connectionProvider() === 'google';

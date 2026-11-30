@@ -197,6 +197,9 @@ class SyncTest extends TestCase
                 'status_type' => 'added_video', 'permalink_url' => 'https://facebook.com/x/videos/1',
             ]]]),
             'graph.facebook.com/*/PAGE1_V1/insights*' => function (Request $request) use ($endTime) {
+                if (($request['breakdown'] ?? '') === 'is_from_followers') {
+                    return Http::response(['data' => [['name' => 'post_media_view', 'values' => [['value' => ['true' => 120, 'false' => 380]]]]]]);
+                }
                 if (($request['metric'] ?? '') === 'post_video_views_60s_excludes_shorter') {
                     return Http::response(['data' => [['name' => 'post_video_views_60s_excludes_shorter', 'values' => [['value' => 42, 'end_time' => $endTime]]]]]);
                 }
@@ -214,6 +217,7 @@ class SyncTest extends TestCase
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'fb_video_views_60s', 'date' => $date, 'value' => 42]);
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_followers', 'dimension_value' => '1', 'value' => 300]);
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_followers', 'dimension_value' => '0', 'value' => 700]);
+        $this->assertDatabaseHas('social_post_metrics_daily', ['views' => 500, 'views_followers' => 120, 'views_non_followers' => 380]);
     }
 
     public function test_new_metric_can_fill_days_already_final_for_other_metrics(): void
@@ -253,6 +257,20 @@ class SyncTest extends TestCase
         // Ngày đã chốt: tổng ghi trước, các breakdown ghi sau vẫn phải có
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'sessions', 'dimension' => '', 'is_final' => true]);
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'sessions', 'dimension' => 'sessionDefaultChannelGroup', 'is_final' => true]);
+    }
+
+    public function test_demo_sources_are_never_synced_or_marked_as_error(): void
+    {
+        Http::fake();
+        $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Ga4, 'external_id' => 'demo-ga4', 'status' => SourceStatus::Connected]);
+
+        $this->artisan('sources:sync')->assertSuccessful();
+        $run = app(SyncService::class)->run($source);
+        app(ConnectionTester::class)->test($source);
+
+        $this->assertSame('skipped', $run->status);
+        $this->assertSame(SourceStatus::Connected, $source->fresh()->status);
+        Http::assertNothingSent();
     }
 
     public function test_instagram_is_unavailable_without_linked_account(): void

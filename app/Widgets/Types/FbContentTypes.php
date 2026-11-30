@@ -42,13 +42,20 @@ class FbContentTypes extends BaseWidget
             'format' => 'number',
             'label_width' => 130,
             'categories' => array_map(fn ($g) => "{$g['label']} ({$g['posts']} bài)", $groups),
-            'series' => [['name' => 'Lượt xem', 'data' => array_column($groups, 'views')]],
+            'series' => $this->hasSplit($groups)
+                // Mỗi cột chia 2 màu: lượt xem từ người đã theo dõi và người chưa theo dõi
+                ? [
+                    ['name' => 'Người đã theo dõi', 'data' => array_column($groups, 'views_followers'), 'stack' => 'views'],
+                    ['name' => 'Người chưa theo dõi', 'data' => array_column($groups, 'views_non_followers'), 'stack' => 'views', 'tone' => 'neutral', 'soft' => true],
+                    ...($this->hasUnsplit($groups) ? [['name' => 'Chưa tách được', 'data' => array_column($groups, 'views_unknown'), 'stack' => 'views', 'tone' => 'muted']] : []),
+                ]
+                : [['name' => 'Lượt xem', 'data' => array_column($groups, 'views')]],
             'summary' => [
                 ['label' => 'Bài đăng', 'value' => $posts, 'format' => 'number'],
                 ['label' => 'Lượt xem TB mỗi bài', 'value' => $posts ? $views / $posts : null, 'format' => 'number'],
                 ['label' => 'Hiệu quả nhất: '.$best['label'], 'value' => $best['avg_views'], 'format' => 'number'],
             ],
-            'note' => 'Tính trên các bài đăng trong kỳ, theo số liệu mới nhất của từng bài. "Hiệu quả nhất" là loại có lượt xem trung bình mỗi bài cao nhất.',
+            'note' => 'Tính trên các bài đăng trong kỳ, theo số liệu mới nhất của từng bài. Mỗi cột chia lượt xem từ người đã theo dõi và chưa theo dõi Page. "Hiệu quả nhất" là loại có lượt xem trung bình mỗi bài cao nhất.',
         ];
     }
 
@@ -63,7 +70,10 @@ class FbContentTypes extends BaseWidget
                 ['key' => 'label', 'label' => 'Loại nội dung', 'format' => 'text'],
                 ['key' => 'posts', 'label' => 'Số bài', 'format' => 'number', 'align' => 'right'],
                 ['key' => 'views', 'label' => 'Lượt xem', 'format' => 'number', 'align' => 'right'],
-                ['key' => 'share', 'label' => 'Tỷ trọng lượt xem', 'format' => 'percent', 'align' => 'right'],
+                ['key' => 'views_followers', 'label' => 'Từ người đã theo dõi', 'format' => 'number', 'align' => 'right'],
+                ['key' => 'views_non_followers', 'label' => 'Từ người chưa theo dõi', 'format' => 'number', 'align' => 'right'],
+                ['key' => 'non_follower_share', 'label' => '% chưa theo dõi', 'format' => 'percent', 'align' => 'right'],
+                ['key' => 'share', 'label' => 'Tỷ trọng lượt xem', 'format' => 'percent', 'align' => 'right', 'hidden' => true],
                 ['key' => 'avg_views', 'label' => 'Lượt xem TB mỗi bài', 'format' => 'number', 'align' => 'right'],
                 ['key' => 'reach', 'label' => 'Người xem', 'format' => 'number', 'align' => 'right', 'hidden' => true],
                 ['key' => 'interactions', 'label' => 'Tương tác', 'format' => 'number', 'align' => 'right'],
@@ -84,9 +94,17 @@ class FbContentTypes extends BaseWidget
         $acc = [];
         foreach (app(PostMetrics::class)->latest($src, $range) as $p) {
             $type = self::classify($p['type'], $p['permalink']);
-            $acc[$type] ??= ['type' => $type, 'label' => self::TYPES[$type], 'posts' => 0, 'views' => 0, 'reach' => 0, 'interactions' => 0];
+            $acc[$type] ??= ['type' => $type, 'label' => self::TYPES[$type], 'posts' => 0, 'views' => 0,
+                'views_followers' => 0, 'views_non_followers' => 0, 'views_unknown' => 0, 'reach' => 0, 'interactions' => 0];
             $acc[$type]['posts']++;
             $acc[$type]['views'] += $p['views'];
+            if ($p['views_followers'] !== null || $p['views_non_followers'] !== null) {
+                $acc[$type]['views_followers'] += (int) $p['views_followers'];
+                $acc[$type]['views_non_followers'] += (int) $p['views_non_followers'];
+            } else {
+                // Bài đồng bộ trước khi có số liệu tách người theo dõi
+                $acc[$type]['views_unknown'] += $p['views'];
+            }
             $acc[$type]['reach'] += $p['reach'];
             $acc[$type]['interactions'] += $p['interactions'];
         }
@@ -94,10 +112,22 @@ class FbContentTypes extends BaseWidget
         $groups = array_map(fn ($g) => $g + [
             'avg_views' => $g['posts'] ? round($g['views'] / $g['posts']) : null,
             'rate' => $g['views'] > 0 ? round($g['interactions'] / $g['views'], 4) : null,
+            'non_follower_share' => ($g['views_followers'] + $g['views_non_followers']) > 0
+                ? round($g['views_non_followers'] / ($g['views_followers'] + $g['views_non_followers']), 4) : null,
         ], array_values($acc));
         usort($groups, fn ($a, $b) => $b['views'] <=> $a['views']);
 
         return $groups;
+    }
+
+    private function hasSplit(array $groups): bool
+    {
+        return array_sum(array_column($groups, 'views_followers')) + array_sum(array_column($groups, 'views_non_followers')) > 0;
+    }
+
+    private function hasUnsplit(array $groups): bool
+    {
+        return array_sum(array_column($groups, 'views_unknown')) > 0;
     }
 
     /** status_type của Graph API (added_video, added_photos, shared_story…) → nhóm hiển thị. */

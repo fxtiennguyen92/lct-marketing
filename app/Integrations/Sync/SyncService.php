@@ -57,6 +57,11 @@ class SyncService
 
     public function run(DataSource $source, ?CarbonImmutable $from = null, ?CarbonImmutable $to = null): SyncRun
     {
+        // Dữ liệu mẫu không có tài khoản thật: gọi API sẽ lỗi và làm nguồn chuyển sang "lỗi" → bỏ qua, giữ nguyên trạng thái
+        if ($source->isDemo()) {
+            return new SyncRun(['data_source_id' => $source->id, 'status' => 'skipped', 'rows' => 0, 'error' => 'Nguồn dữ liệu mẫu, không đồng bộ.']);
+        }
+
         $source->loadMissing('connection');
         [$defaultFrom, $defaultTo] = $this->rangeFor($source);
         $from ??= $defaultFrom;

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Bổ sung số liệu mẫu cho "Công ty Demo" (không xoá hay sửa dữ liệu đang có):
  *   - Video: lượt xem ≥ 3 giây, ≥ 1 phút, tổng thời gian xem
- *   - Lượt xem tách theo người đã theo dõi / chưa theo dõi
+ *   - Lượt xem tách theo người đã theo dõi / chưa theo dõi (của Page theo ngày, và của từng bài đăng)
  * Dựa trên lượt xem page_media_view đã có của từng ngày. Chạy lại an toàn (ghi đè đúng các chỉ số này).
  *
  *   php artisan db:seed --class=DemoFacebookVideoSeeder --force
@@ -67,6 +67,24 @@ class DemoFacebookVideoSeeder extends Seeder
                 ['dimension_value', 'value', 'is_final', 'fetched_at']);
         }
 
-        $this->command?->info('Đã bổ sung '.count($rows).' dòng số liệu video và người theo dõi cho Công ty Demo.');
+        // Từng bài đăng: Reels/video tiếp cận người mới nhiều hơn ảnh/liên kết
+        $posts = 0;
+        foreach (DB::table('social_posts')->where('data_source_id', $fb->id)->get(['id', 'type']) as $post) {
+            $base = match (true) {
+                str_contains((string) $post->type, 'reel') => 0.28,
+                str_contains((string) $post->type, 'video') => 0.36,
+                str_contains((string) $post->type, 'photo') => 0.47,
+                default => 0.55,
+            };
+            $share = min(0.85, max(0.1, $base + (mt_rand(-1000, 1000) / 1000) * 0.08));
+            foreach (DB::table('social_post_metrics_daily')->where('social_post_id', $post->id)->get(['id', 'views']) as $m) {
+                $followers = (int) round($m->views * $share);
+                DB::table('social_post_metrics_daily')->where('id', $m->id)
+                    ->update(['views_followers' => $followers, 'views_non_followers' => (int) $m->views - $followers]);
+            }
+            $posts++;
+        }
+
+        $this->command?->info('Đã bổ sung '.count($rows)." dòng số liệu video, người theo dõi và tách lượt xem cho {$posts} bài đăng của Công ty Demo.");
     }
 }

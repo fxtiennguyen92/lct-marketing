@@ -13,6 +13,16 @@ Alpine.data('widgetDetail', widgetDetail);
  * Form đang gửi: khoá các ô nhập (readonly, vì ô "disabled" sẽ không được gửi đi), chặn bấm lần hai,
  * nút chuyển sang biểu tượng đang tải. Quay lại trang bằng nút Back thì mở khoá lại.
  */
+// Bảng cuộn ngang: gắn class để hiện bóng mờ ở cột đầu (cột cố định) khi đã cuộn
+document.addEventListener(
+    'scroll',
+    (e) => {
+        const el = e.target;
+        if (el instanceof HTMLElement && el.querySelector('table.table')) el.classList.toggle('scrolled-x', el.scrollLeft > 0);
+    },
+    { capture: true, passive: true },
+);
+
 Alpine.data('busyForm', () => ({
     busy: false,
     submit(event) {
