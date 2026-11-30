@@ -168,6 +168,69 @@ class SyncTest extends TestCase
         $this->assertDatabaseHas('gsc_queries_daily', ['date' => CarbonImmutable::today()->subDays(2)->format('Y-m-d'), 'is_final' => false]);
     }
 
+    public function test_facebook_sync_writes_video_metrics_and_follower_split(): void
+    {
+        $source = DataSource::create([
+            'company_id' => Company::factory()->create()->id, 'provider' => Provider::Facebook,
+            'external_id' => 'PAGE1', 'page_token' => 'page-token', 'status' => SourceStatus::Connected,
+        ]);
+        $day = CarbonImmutable::today()->subDays(5);
+        $endTime = $day->addDay()->format('Y-m-d').'T08:00:00+0000';
+
+        Http::fake([
+            'graph.facebook.com/*/PAGE1/insights*' => function (Request $request) use ($endTime) {
+                $value = match ($request['breakdown'] ?? null) {
+                    'is_from_followers' => ['true' => 300, 'false' => 700],
+                    'is_from_ads' => ['false' => 900, 'true' => 100],
+                    default => match ($request['metric']) {
+                        'page_video_views' => 250,
+                        'page_video_view_time' => 2500000,
+                        default => 1000,
+                    },
+                };
+
+                return Http::response(['data' => [['name' => $request['metric'], 'values' => [['value' => $value, 'end_time' => $endTime]]]]]);
+            },
+            'graph.facebook.com/*/PAGE1/posts*' => Http::response(['data' => [[
+                'id' => 'PAGE1_V1', 'message' => 'Video', 'created_time' => CarbonImmutable::today()->subDays(6)->toIso8601String(),
+                'status_type' => 'added_video', 'permalink_url' => 'https://facebook.com/x/videos/1',
+            ]]]),
+            'graph.facebook.com/*/PAGE1_V1/insights*' => function (Request $request) use ($endTime) {
+                if (($request['metric'] ?? '') === 'post_video_views_60s_excludes_shorter') {
+                    return Http::response(['data' => [['name' => 'post_video_views_60s_excludes_shorter', 'values' => [['value' => 42, 'end_time' => $endTime]]]]]);
+                }
+
+                return Http::response(['data' => [['name' => 'post_media_view', 'values' => [['value' => 500]]]]]);
+            },
+        ]);
+
+        $run = app(SyncService::class)->run($source, $day, $day);
+        $this->assertSame('success', $run->status, (string) $run->error);
+
+        $date = $day->format('Y-m-d');
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_video_views', 'date' => $date, 'value' => 250]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_video_view_time', 'date' => $date, 'value' => 2500000]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'fb_video_views_60s', 'date' => $date, 'value' => 42]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_followers', 'dimension_value' => '1', 'value' => 300]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'dimension' => 'is_from_followers', 'dimension_value' => '0', 'value' => 700]);
+    }
+
+    public function test_new_metric_can_fill_days_already_final_for_other_metrics(): void
+    {
+        $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Facebook, 'external_id' => 'P', 'status' => SourceStatus::Connected]);
+        $old = CarbonImmutable::today()->subDays(30)->format('Y-m-d');
+        $writer = new MetricWriter(3);
+
+        $writer->writeMetrics($source, [['date' => $old, 'metric' => 'page_media_view', 'value' => 10]]);
+        $writer->writeMetrics($source, [
+            ['date' => $old, 'metric' => 'page_media_view', 'value' => 99],   // đã chốt → giữ 10
+            ['date' => $old, 'metric' => 'page_video_views', 'value' => 5],   // chỉ số mới → được ghi
+        ]);
+
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'date' => $old, 'value' => 10]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_video_views', 'date' => $old, 'value' => 5]);
+    }
+
     public function test_instagram_is_unavailable_without_linked_account(): void
     {
         $source = DataSource::create(['company_id' => Company::factory()->create()->id, 'provider' => Provider::Instagram, 'status' => SourceStatus::Pending]);

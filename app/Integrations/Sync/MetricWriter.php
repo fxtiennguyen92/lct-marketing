@@ -31,13 +31,14 @@ class MetricWriter
      */
     public function writeMetrics(DataSource $source, iterable $rows): int
     {
-        $locked = $this->lockedDates($source, 'metrics_daily');
+        // Khoá theo (ngày, chỉ số): ngày đã chốt của chỉ số này thì bỏ qua, chỉ số mới thêm vẫn điền được ngày cũ
+        $locked = $this->lockedMetricDates($source);
         $now = now();
         $batch = [];
         $count = 0;
 
         foreach ($rows as $r) {
-            if (isset($locked[$r['date']])) {
+            if (isset($locked[$r['date'].'|'.$r['metric']])) {
                 continue;
             }
             $dv = (string) ($r['dimension_value'] ?? '');
@@ -109,6 +110,18 @@ class MetricWriter
             ->where('is_final', false)
             ->where($where)
             ->delete();
+    }
+
+    private function lockedMetricDates(DataSource $source): array
+    {
+        return DB::table('metrics_daily')
+            ->where('data_source_id', $source->id)
+            ->where('is_final', true)
+            ->where('date', '>=', CarbonImmutable::today()->subDays(800)->format('Y-m-d'))
+            ->distinct()
+            ->get(['date', 'metric'])
+            ->mapWithKeys(fn ($r) => [substr((string) $r->date, 0, 10).'|'.$r->metric => true])
+            ->all();
     }
 
     private function lockedDates(DataSource $source, string $table): array

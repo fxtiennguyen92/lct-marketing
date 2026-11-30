@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\User;
 use App\Widgets\WidgetRegistry;
 use Carbon\CarbonImmutable;
+use Database\Seeders\DemoFacebookVideoSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -73,9 +74,41 @@ class DashboardWidgetsTest extends TestCase
         $this->assertSame(1, Company::count());
     }
 
+    public function test_facebook_video_and_audience_widgets(): void
+    {
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
+        $admin = User::factory()->admin()->create();
+        $demo = Company::where('name', 'Công ty Demo')->first();
+        $admin->update(['current_company_id' => $demo->id]);
+        $this->actingAs($admin);
+        $widget = fn (string $type) => $this->postJson(route('widgets.store'), ['type' => $type])->json('widget.id');
+
+        $views = $this->getJson(route('widgets.data', $widget('fb_views')).'?range=3m')->json('data');
+        $labels = array_column($views['summary'], 'label');
+        $this->assertContains('Xem video ≥ 3 giây', $labels);
+        $this->assertContains('Xem video ≥ 1 phút', $labels);
+        $avg = collect($views['summary'])->firstWhere('label', 'Thời gian xem TB')['value'];
+        $this->assertGreaterThan(5, $avg);
+        $this->assertLessThan(60, $avg);
+
+        $types = $this->getJson(route('widgets.data', $widget('fb_content_types')).'?range=3m')->json('data');
+        $this->assertSame('bar', $types['kind']);
+        $this->assertNotEmpty($types['categories']);
+
+        // Theo tuần: đường % tính lại từ tổng tuần nên luôn trong [0, 1]
+        $split = $this->getJson(route('widgets.data', $widget('fb_audience_split')).'?range=6m&group=week')->json('data');
+        $this->assertSame('line', $split['kind']);
+        foreach (array_filter($split['series'][2]['data'], fn ($v) => $v !== null) as $v) {
+            $this->assertGreaterThan(0, $v);
+            $this->assertLessThan(1, $v);
+        }
+        $shares = array_column($split['summary'], 'value');
+        $this->assertEqualsWithDelta(1, $shares[0] + $shares[1], 0.0001);
+    }
+
     public function test_cannot_read_widget_of_another_company(): void
     {
-        $this->seed(DemoSeeder::class);
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
         $demo = Company::where('name', 'Công ty Demo')->first();
         $widget = $demo->dashboard->widgets()->first();
 
@@ -88,7 +121,7 @@ class DashboardWidgetsTest extends TestCase
     /** Mọi loại widget đều trả được dữ liệu với bộ dữ liệu mẫu, cho mọi kiểu so sánh. */
     public function test_every_widget_renders_with_demo_data(): void
     {
-        $this->seed(DemoSeeder::class);
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
         $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
@@ -121,7 +154,7 @@ class DashboardWidgetsTest extends TestCase
 
     public function test_week_and_month_grouping_buckets_line_charts(): void
     {
-        $this->seed(DemoSeeder::class);
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
         $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
@@ -171,7 +204,7 @@ class DashboardWidgetsTest extends TestCase
 
     public function test_every_widget_has_detail_tables_and_excel_export(): void
     {
-        $this->seed(DemoSeeder::class);
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
         $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);
@@ -215,7 +248,7 @@ class DashboardWidgetsTest extends TestCase
 
     public function test_weekly_detail_recomputes_rates_instead_of_summing(): void
     {
-        $this->seed(DemoSeeder::class);
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
         $admin = User::factory()->admin()->create();
         $demo = Company::where('name', 'Công ty Demo')->first();
         $admin->update(['current_company_id' => $demo->id]);

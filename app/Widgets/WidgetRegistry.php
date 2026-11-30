@@ -135,6 +135,22 @@ class WidgetRegistry
                 'class' => Types\FbHeatmap::class,
                 'w' => 6, 'h' => 5, 'min_w' => 4, 'min_h' => 4,
             ],
+            'fb_content_types' => [
+                'title' => 'Lượt xem theo loại nội dung',
+                'description' => 'Reels, video, ảnh, liên kết: loại nào được xem nhiều và hiệu quả nhất.',
+                'provider' => Provider::Facebook,
+                'group' => 'Facebook',
+                'class' => Types\FbContentTypes::class,
+                'w' => 6, 'h' => 5, 'min_w' => 4, 'min_h' => 4,
+            ],
+            'fb_audience_split' => [
+                'title' => 'Người theo dõi và chưa theo dõi',
+                'description' => 'Lượt xem từ người đã theo dõi Page so với người chưa theo dõi.',
+                'provider' => Provider::Facebook,
+                'group' => 'Facebook',
+                'class' => Types\FbAudienceSplit::class,
+                'w' => 6, 'h' => 5, 'min_w' => 4, 'min_h' => 4,
+            ],
             'ig_overview' => [
                 'title' => 'Instagram',
                 'description' => 'Lượt xem, tiếp cận, người theo dõi và bài nổi bật.',
@@ -178,6 +194,8 @@ class WidgetRegistry
             ['type' => 'fb_followers', 'x' => 8, 'y' => 18, 'w' => 4, 'h' => 5],
             ['type' => 'fb_top_posts', 'x' => 0, 'y' => 23, 'w' => 6, 'h' => 6],
             ['type' => 'fb_heatmap', 'x' => 6, 'y' => 23, 'w' => 6, 'h' => 6],
+            ['type' => 'fb_content_types', 'x' => 0, 'y' => 29, 'w' => 6, 'h' => 5],
+            ['type' => 'fb_audience_split', 'x' => 6, 'y' => 29, 'w' => 6, 'h' => 5],
         ];
     }
 

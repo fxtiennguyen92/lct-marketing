@@ -130,7 +130,7 @@ for (const theme of ['light', 'dark']) {
     await page.keyboard.press('Escape');
 
     // Widget dạng bảng/danh sách: trang chi tiết vẫn có biểu đồ
-    for (const [title, name] of [['Biến động bất thường', 'anomalies'], ['Cơ hội SEO', 'opportunities'], ['Bài đăng Facebook nổi bật', 'posts'], ['Người theo dõi Facebook', 'followers']]) {
+    for (const [title, name] of [['Biến động bất thường', 'anomalies'], ['Cơ hội SEO', 'opportunities'], ['Bài đăng Facebook nổi bật', 'posts'], ['Người theo dõi Facebook', 'followers'], ['Lượt xem Facebook', 'fbviews'], ['Lượt xem theo loại nội dung', 'contenttypes'], ['Người theo dõi và chưa theo dõi', 'audience']]) {
         await page.goto(`${BASE}/?range=1m`);
         await page.waitForLoadState('networkidle');
         const w = page.locator('.widget', { hasText: title }).first();

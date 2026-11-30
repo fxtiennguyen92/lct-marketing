@@ -150,7 +150,7 @@ function summaryHtml(summary) {
         .map(
             (s) => `<div>
             <div class="text-[11px] text-ink-3">${esc(s.label)}</div>
-            <div class="flex items-baseline gap-2"><span class="text-[15px] font-semibold num">${fmt(s.value, s.format)}</span>${s.delta !== undefined ? deltaHtml(s.delta, '%', s.invert) : ''}</div>
+            <div class="flex items-baseline gap-2"><span class="text-[15px] font-semibold num">${fmt(s.value, s.format)}</span>${s.delta !== undefined ? deltaHtml(s.delta, s.delta_unit ?? '%', s.invert) : ''}</div>
         </div>`,
         )
         .join('')}</div>`;
