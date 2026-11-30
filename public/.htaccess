@@ -1,9 +1,8 @@
 <IfModule mod_rewrite.c>
-    <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
-    </IfModule>
-
+    # IONOS Web Hosting: không dùng "Options" trong .htaccess và bắt buộc có RewriteBase,
+    # nếu không Apache báo 500 (vòng lặp chuyển hướng).
     RewriteEngine On
+    RewriteBase /
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
