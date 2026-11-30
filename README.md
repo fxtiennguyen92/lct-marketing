@@ -86,7 +86,9 @@ Danh sách metric nằm trong `config/integrations.php` để sửa nhanh khi AP
 ### Chạy trên IONOS Web Hosting (hosting chia sẻ)
 
 Hosting chia sẻ không có quyền root, nên app được chỉnh để không cần:
-- **Không cần Supervisor:** Cron Job của IONOS gọi `artisan schedule:run` mỗi 5 phút; scheduler tự chạy `queue:work` tối đa ~4 phút mỗi lần.
+- **Không cần Supervisor:** cứ 5 phút một lần, có thứ gì đó gọi scheduler; scheduler xếp việc đồng bộ vào hàng chờ và xử lý hàng chờ.
+  - Gói có Cron Job dạng lệnh: `/usr/bin/php8.3-cli ~/limar/app/artisan schedule:run` mỗi 5 phút.
+  - Gói chỉ có cron dạng HTTP (như IONOS Web Hosting): đặt `CRON_TOKEN` trong `.env`, rồi dùng dịch vụ cron miễn phí bên ngoài (vd cron-job.org) gọi `https://<APP_URL>/cron/<CRON_TOKEN>` mỗi 5 phút.
 - **Không cần symlink `public/storage`:** logo công ty được trả qua route `companies/{id}/logo`.
 - **Không cần Composer/Node trên hosting:** GitHub Actions build sẵn `vendor` và `public/build` rồi đẩy lên.
 
