@@ -126,6 +126,36 @@
                     <button class="btn btn-primary">Lưu token</button>
                 </form>
             </details>
+
+            {{-- App ID / Secret: tuỳ chọn, để tự gia hạn token cá nhân --}}
+            <details class="border-t border-line pt-4" @if ($errors->has('meta_app')) open @endif>
+                <summary class="text-[13px] font-medium cursor-pointer select-none">
+                    App ID / App Secret (tuỳ chọn)
+                    <span class="badge ml-1 {{ $hasMetaApp ? 'badge-success' : '' }}">{{ $hasMetaApp ? 'Đã cấu hình' : 'Chưa cấu hình' }}</span>
+                </summary>
+                <div class="mt-3 space-y-3 text-[13px]">
+                    <p class="text-ink-2">Chỉ cần khi dùng <b class="text-ink font-medium">token cá nhân</b> cho khách không duyệt được yêu cầu từ doanh nghiệp. Có App Secret, hệ thống tự đổi token ngắn hạn (1–2 giờ) sang dài hạn, nên bạn dán thẳng token từ Graph API Explorer được.
+                        Lấy ở <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener" class="text-accent hover:underline">developers.facebook.com/apps</a> → app LicorMarketing → <b class="text-ink font-medium">Cài đặt ứng dụng → Thông tin cơ bản</b>.</p>
+                    <form method="POST" action="{{ route('admin.settings.meta-app') }}" class="grid sm:grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                        @csrf
+                        <div>
+                            <label class="label" for="app_id">App ID</label>
+                            <input class="input font-mono text-xs" id="app_id" name="app_id" value="{{ old('app_id', $metaAppId) }}" inputmode="numeric" required>
+                        </div>
+                        <div>
+                            <label class="label" for="app_secret">App Secret</label>
+                            <x-password-input id="app_secret" name="app_secret" class="font-mono text-xs" required autocomplete="off" placeholder="{{ $hasMetaApp ? '•••••••• (đã lưu, nhập lại để thay)' : '' }}" />
+                        </div>
+                        <button class="btn">Lưu</button>
+                    </form>
+                    @if ($hasMetaApp)
+                        <form method="POST" action="{{ route('admin.settings.destroy', 'meta-app') }}" onsubmit="return confirm('Xoá App ID / App Secret?')">
+                            @csrf @method('DELETE')
+                            <button class="btn btn-ghost btn-danger btn-sm"><i class="ti ti-trash"></i>Xoá App ID / App Secret</button>
+                        </form>
+                    @endif
+                </div>
+            </details>
         </div>
     </section>
 </div>

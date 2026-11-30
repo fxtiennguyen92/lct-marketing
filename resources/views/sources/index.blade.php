@@ -144,21 +144,39 @@
                 <details class="border-t border-line px-5 py-3" @if ($conn) open @endif>
                     <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Token Meta riêng cho công ty này (tuỳ chọn)</summary>
                     <div class="mt-3 space-y-3 text-[13px]">
-                        <p class="text-ink-2">Chỉ dùng khi Page của khách nằm ở Business Manager khác, không gán được cho System User chung. Token riêng được ưu tiên hơn token chung.</p>
+                        <p class="text-ink-2">Dùng khi Page của khách không gán được cho System User chung. Token riêng được ưu tiên hơn token chung. Có hai trường hợp:</p>
+                        <ul class="list-disc pl-5 text-ink-2 space-y-1">
+                            <li><b class="text-ink font-medium">Page nằm ở Business Manager khác</b> mà bạn có quyền: dán System User token của Business đó.</li>
+                            <li><b class="text-ink font-medium">Không duyệt được yêu cầu từ doanh nghiệp</b> (khách chỉ quản trị Page, không liên lạc được người giữ doanh nghiệp): khách thêm tài khoản Facebook của bạn vào Page, rồi dán token cá nhân của bạn.
+                                <a href="{{ route('guide') }}#token-rieng" class="text-accent hover:underline">Xem hướng dẫn</a></li>
+                        </ul>
                         @if ($conn)
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span>Đang dùng token riêng: <b class="font-medium">{{ $conn->account_name }}</b></span>
-                                <form method="POST" action="{{ route('connections.destroy') }}" onsubmit="return confirm('Bỏ token riêng và quay về dùng token chung?')">
-                                    @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-ghost"><i class="ti ti-unlink"></i>Bỏ token riêng</button>
-                                </form>
+                            @php($tokenType = $conn->scopes['type'] ?? null)
+                            <div class="rounded-md bg-surface-2 p-3 space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span>Đang dùng token riêng: <b class="font-medium">{{ $conn->account_name }}</b></span>
+                                    @if ($tokenType)<span class="badge">{{ ['USER' => 'Token cá nhân', 'SYSTEM_USER' => 'System User', 'PAGE' => 'Token của Page'][$tokenType] ?? $tokenType }}</span>@endif
+                                    <form method="POST" action="{{ route('connections.destroy') }}" class="ml-auto" onsubmit="return confirm('Bỏ token riêng và quay về dùng token chung?')">
+                                        @csrf @method('DELETE')
+                                        <button class="btn btn-sm btn-ghost"><i class="ti ti-unlink"></i>Bỏ token riêng</button>
+                                    </form>
+                                </div>
+                                @if ($conn->expires_at)
+                                    <p class="{{ $conn->expires_at->isPast() ? 'text-warning' : 'text-ink-2' }}">
+                                        Token gốc {{ $conn->expires_at->isPast() ? 'đã hết hạn' : 'hết hạn' }} ngày {{ $conn->expires_at->format('d/m/Y') }}.
+                                        Việc đồng bộ vẫn chạy vì dùng token của Page (không hết hạn). Chỉ cần token mới khi chọn lại Page hoặc khi Meta báo lỗi quyền.
+                                    </p>
+                                @else
+                                    <p class="text-ink-2">Token không hết hạn.</p>
+                                @endif
                             </div>
                         @endif
-                        <form method="POST" action="{{ route('connections.token') }}" class="flex flex-col sm:flex-row gap-2">
+                        <form method="POST" action="{{ route('connections.token') }}" class="flex flex-col sm:flex-row gap-2" x-data="busyForm" @submit="submit($event)" :class="busy && 'is-busy'">
                             @csrf
-                            <input name="token" class="input font-mono text-xs sm:max-w-md" placeholder="Dán System User token của Business Manager khác" required>
-                            <button class="btn shrink-0">Lưu token riêng</button>
+                            <input name="token" class="input font-mono text-xs sm:max-w-md" placeholder="Dán System User token hoặc token cá nhân (EAA…)" required autocomplete="off">
+                            <x-submit-button class="shrink-0 btn" busy-label="Đang kiểm tra…">Lưu token riêng</x-submit-button>
                         </form>
+                        <p class="help">Token được kiểm tra loại, hạn dùng và quyền với Meta rồi mã hoá trước khi lưu. Token cá nhân ngắn hạn được tự đổi sang dài hạn nếu đã nhập App ID / App Secret ở Cài đặt.</p>
                     </div>
                 </details>
             @endif

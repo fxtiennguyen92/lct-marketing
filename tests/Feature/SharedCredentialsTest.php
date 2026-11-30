@@ -8,6 +8,7 @@ use App\Integrations\Google\ServiceAccount;
 use App\Integrations\Meta\MetaCredentials;
 use App\Integrations\Sync\SyncService;
 use App\Models\Company;
+use App\Models\Connection;
 use App\Models\DataSource;
 use App\Models\Setting;
 use App\Models\User;
@@ -25,6 +26,8 @@ use Tests\TestCase;
 class SharedCredentialsTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const ALL_SCOPES = ['pages_show_list', 'pages_read_engagement', 'read_insights', 'instagram_basic', 'instagram_manage_insights'];
 
     public function test_admin_uploads_service_account_and_manager_cannot(): void
     {
@@ -136,5 +139,70 @@ class SharedCredentialsTest extends TestCase
         $this->actingAs($admin)->post(route('connections.token'), ['token' => str_repeat('T', 40)])->assertSessionHasNoErrors();
 
         $this->assertSame(str_repeat('T', 40), app(MetaCredentials::class)->tokenFor($company->fresh()));
+    }
+
+    /** Giả lập Graph API: /me, /debug_token theo từng token, đổi token dài hạn. */
+    private function fakeMeta(array $tokens): void
+    {
+        Http::fake([
+            'graph.facebook.com/*/debug_token*' => fn ($request) => Http::response(['data' => $tokens[$request['input_token']] ?? []]),
+            'graph.facebook.com/*/oauth/access_token*' => Http::response(['access_token' => 'LONG-'.str_repeat('L', 30), 'token_type' => 'bearer']),
+            'graph.facebook.com/*/me*' => Http::response(['id' => '77', 'name' => 'Tiến Nguyễn']),
+        ]);
+    }
+
+    public function test_short_lived_personal_token_is_rejected_without_app_secret(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Company::factory()->create();
+        $short = 'SHORT-'.str_repeat('S', 30);
+        $this->fakeMeta([$short => ['type' => 'USER', 'expires_at' => now()->addHour()->timestamp, 'scopes' => self::ALL_SCOPES]]);
+
+        $this->actingAs($admin)->post(route('connections.token'), ['token' => $short])->assertSessionHasErrors('connection');
+        $this->assertSame(0, Connection::count());
+    }
+
+    public function test_short_lived_personal_token_is_exchanged_when_app_is_configured(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $company = Company::factory()->create();
+        Setting::put(MetaCredentials::APP_ID, '1234567890');
+        Setting::put(MetaCredentials::APP_SECRET, str_repeat('a', 32));
+        $short = 'SHORT-'.str_repeat('S', 30);
+        $long = 'LONG-'.str_repeat('L', 30);
+        $this->fakeMeta([
+            $short => ['type' => 'USER', 'expires_at' => now()->addHour()->timestamp, 'scopes' => self::ALL_SCOPES],
+            $long => ['type' => 'USER', 'expires_at' => now()->addDays(60)->timestamp, 'scopes' => self::ALL_SCOPES],
+        ]);
+
+        $this->actingAs($admin)->post(route('connections.token'), ['token' => $short])->assertSessionHasNoErrors();
+
+        $conn = $company->fresh()->connection('facebook');
+        $this->assertSame($long, $conn->access_token);
+        $this->assertTrue($conn->expires_at->greaterThan(now()->addDays(50)));
+        $this->assertSame('USER', $conn->scopes['type']);
+    }
+
+    public function test_token_missing_required_scopes_is_rejected(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Company::factory()->create();
+        $token = 'SYS-'.str_repeat('X', 30);
+        $this->fakeMeta([$token => ['type' => 'SYSTEM_USER', 'expires_at' => 0, 'scopes' => ['pages_show_list']]]);
+
+        $this->actingAs($admin)->post(route('connections.token'), ['token' => $token])
+            ->assertSessionHasErrors('connection');
+    }
+
+    public function test_admin_saves_meta_app_credentials(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Http::fake(['graph.facebook.com/*' => Http::response(['id' => '1234567890', 'name' => 'LicorMarketing'])]);
+
+        $this->actingAs($admin)->post(route('admin.settings.meta-app'), ['app_id' => '1234567890', 'app_secret' => str_repeat('b', 32)])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(app(MetaCredentials::class)->hasApp());
+        $this->actingAs($admin)->get(route('admin.settings'))->assertOk()->assertSee('App ID / App Secret');
     }
 }

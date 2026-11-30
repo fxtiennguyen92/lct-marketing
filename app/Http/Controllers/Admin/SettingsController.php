@@ -32,6 +32,8 @@ class SettingsController extends Controller
             'serviceAccountEmail' => $this->serviceAccount->email(),
             'serviceAccountProject' => $this->serviceAccount->credentials()['project_id'] ?? null,
             'hasSystemToken' => (bool) $this->metaCredentials->systemToken(),
+            'metaAppId' => $this->metaCredentials->appId(),
+            'hasMetaApp' => $this->metaCredentials->hasApp(),
         ]);
     }
 
@@ -72,9 +74,41 @@ class SettingsController extends Controller
         return back()->with('status', 'Đã lưu token Meta của "'.($me['name'] ?? $me['id'] ?? '').'".');
     }
 
+    /**
+     * App ID + App Secret của app Meta (tuỳ chọn): dùng để tự đổi token cá nhân ngắn hạn sang dài hạn
+     * khi nhập token riêng cho công ty.
+     */
+    public function updateMetaApp(Request $request)
+    {
+        $data = $request->validate([
+            'app_id' => ['required', 'regex:/^\d{5,20}$/'],
+            'app_secret' => ['required', 'string', 'regex:/^[a-f0-9]{32}$/i'],
+        ], [
+            'app_id.regex' => 'App ID là dãy số (xem ở developers.facebook.com → app → Cài đặt → Cơ bản).',
+            'app_secret.regex' => 'App Secret gồm 32 ký tự chữ và số.',
+        ]);
+
+        try {
+            $app = $this->meta->get('/'.$data['app_id'], ['fields' => 'id,name', 'access_token' => $data['app_id'].'|'.$data['app_secret']]);
+        } catch (IntegrationException $e) {
+            return back()->withErrors(['meta_app' => 'App ID / App Secret không đúng: '.$e->getMessage()]);
+        }
+
+        Setting::put(MetaCredentials::APP_ID, $data['app_id'], $request->user()->id);
+        Setting::put(MetaCredentials::APP_SECRET, $data['app_secret'], $request->user()->id);
+
+        return back()->with('status', 'Đã lưu app Meta "'.($app['name'] ?? $data['app_id']).'".');
+    }
+
     public function destroy(Request $request, string $key)
     {
-        abort_unless(in_array($key, ['google', 'meta'], true), 404);
+        abort_unless(in_array($key, ['google', 'meta', 'meta-app'], true), 404);
+        if ($key === 'meta-app') {
+            Setting::put(MetaCredentials::APP_ID, null);
+            Setting::put(MetaCredentials::APP_SECRET, null);
+
+            return back()->with('status', 'Đã xoá App ID / App Secret.');
+        }
         Setting::put($key === 'google' ? ServiceAccount::SETTING : MetaCredentials::SETTING, null);
         Cache::flush();
 

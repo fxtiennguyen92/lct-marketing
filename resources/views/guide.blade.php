@@ -7,6 +7,7 @@
         'ga4' => '2. Google Analytics 4',
         'gsc' => '3. Search Console',
         'facebook' => '4. Facebook Page',
+        'token-rieng' => '4c. Khi khách không duyệt được',
         'instagram' => '5. Instagram',
         'chon-nguon' => '6. Chọn nguồn trên dashboard',
         'kiem-tra' => '7. Kiểm tra và xử lý lỗi',
@@ -129,6 +130,25 @@
                 <li>Bật quyền xem <b>Content</b> và <b>Insights</b> (không cần quyền quản lý hay đăng bài) → <b>Save</b>.</li>
             </ol>
             <p class="note">Không cần tạo token mới — token System User hiện tại tự thấy Page vừa gán.</p>
+
+            <h3 id="token-rieng" class="scroll-mt-20">4c. Khi khách không duyệt được yêu cầu: dùng token cá nhân</h3>
+            <p>Gặp khi Page của khách thuộc một doanh nghiệp (Business) mà khách <b>chỉ là quản trị viên Page</b>, không phải quản trị viên doanh nghiệp, và không liên lạc được người giữ doanh nghiệp đó, nên yêu cầu ở bước 4a không ai duyệt.
+                Cách này lấy số liệu qua tài khoản Facebook cá nhân của bạn, không cần doanh nghiệp duyệt.</p>
+            <ol>
+                <li><b>Khách thêm bạn vào Page.</b> Khách chuyển sang Page → <b>Cài đặt</b> → <b>Thiết lập Trang</b> → <b>Quyền truy cập Trang</b> → <b>Thêm mới</b>, tìm tài khoản Facebook của bạn, chọn <b>quyền truy cập theo tác vụ</b> và bật <b>Thông tin chi tiết</b> (Insights). Không cần toàn quyền.</li>
+                <li><b>Bạn chấp nhận lời mời</b> trong thông báo Facebook.</li>
+                <li><b>Tạo token.</b> Mở <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a>:
+                    <ul>
+                        <li><b>Meta App</b>: chọn <b>LicorMarketing</b>; <b>User or Page</b>: chọn <b>User Token</b>.</li>
+                        <li><b>Permissions</b>: thêm <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>read_insights</code>, <code>instagram_basic</code>, <code>instagram_manage_insights</code>.</li>
+                        <li>Bấm <b>Generate Access Token</b>. Khi Facebook hỏi chọn Page, <b>tích Page của khách</b> rồi tiếp tục. Copy token vừa tạo.</li>
+                    </ul>
+                </li>
+                <li><b>Gia hạn token</b> (bỏ qua nếu đã nhập App ID / App Secret ở <b>Cài đặt</b> — hệ thống tự gia hạn). Token ở bước 3 chỉ dùng được 1–2 giờ: mở <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener">Access Token Debugger</a>, dán token → <b>Debug</b> → <b>Extend Access Token</b>, copy token mới.</li>
+                <li><b>Dán vào dashboard.</b> Chọn công ty của khách ở thanh trên cùng → <b>Nguồn dữ liệu</b> → phần Facebook → mở <b>Token Meta riêng cho công ty này</b> → dán token → <b>Lưu token riêng</b>. Sau đó chọn Page của khách như bình thường.</li>
+            </ol>
+            <p class="note">Token gốc dùng được khoảng 60 ngày, nhưng dashboard đồng bộ bằng <b>token của Page</b> lấy từ nó, loại này không hết hạn. Chỉ phải làm lại bước 3–5 khi: tài khoản của bạn bị gỡ khỏi Page, bạn đổi mật khẩu Facebook, hoặc trang Nguồn dữ liệu báo lỗi quyền.
+                Khi khách lấy lại được quyền doanh nghiệp, nên chuyển về cách System User (4a–4b) và bấm <b>Bỏ token riêng</b>.</p>
         </section>
 
         {{-- 5 --}}
