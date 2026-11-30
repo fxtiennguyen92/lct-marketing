@@ -129,9 +129,9 @@
 
             {{-- App ID / Secret: tuỳ chọn, để tự gia hạn token cá nhân --}}
             <details class="border-t border-line pt-4" @if ($errors->has('meta_app')) open @endif>
-                <summary class="text-[13px] font-medium cursor-pointer select-none flex items-center gap-2">
+                <summary class="text-[13px] font-medium cursor-pointer select-none">
                     App ID / App Secret (tuỳ chọn)
-                    <span class="badge {{ $hasMetaApp ? 'badge-success' : '' }}">{{ $hasMetaApp ? 'Đã cấu hình' : 'Chưa cấu hình' }}</span>
+                    <span class="badge ml-1 {{ $hasMetaApp ? 'badge-success' : '' }}">{{ $hasMetaApp ? 'Đã cấu hình' : 'Chưa cấu hình' }}</span>
                 </summary>
                 <div class="mt-3 space-y-3 text-[13px]">
                     <p class="text-ink-2">Chỉ cần khi dùng <b class="text-ink font-medium">token cá nhân</b> cho khách không duyệt được yêu cầu từ doanh nghiệp. Có App Secret, hệ thống tự đổi token ngắn hạn (1–2 giờ) sang dài hạn, nên bạn dán thẳng token từ Graph API Explorer được.
