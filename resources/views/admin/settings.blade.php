@@ -109,7 +109,7 @@
             <details @if (! $hasSystemToken) open @endif>
                 <summary class="text-[13px] font-medium cursor-pointer select-none">{{ $hasSystemToken ? 'Thay token khác' : 'Nhập token' }}</summary>
                 <div class="mt-3 rounded-md bg-surface-2 p-4 text-[13px] text-ink-2 space-y-1">
-                    <p>Cách tạo (làm một lần, cần app Meta đã được duyệt quyền):</p>
+                    <p>Cách tạo (làm một lần; app Meta loại Business gắn với doanh nghiệp của bạn, không cần gửi Meta duyệt):</p>
                     <ol class="list-decimal pl-5 space-y-1">
                         <li><b class="text-ink font-medium">business.facebook.com → Business Settings → Users → System users → Add</b> (vai trò Admin hoặc Employee).</li>
                         <li><b class="text-ink font-medium">Add assets</b>: chọn các Page của khách hàng, bật quyền xem nội dung và Insights.</li>
