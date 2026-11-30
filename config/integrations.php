@@ -17,6 +17,9 @@
 
 return [
 
+    // Khoá bí mật cho đường dẫn /cron/{token} (cron qua web). Để trống = tắt đường dẫn này.
+    'cron_token' => env('CRON_TOKEN', ''),
+
     'backfill_days' => (int) env('SYNC_BACKFILL_DAYS', 90),
 
     // Bật nếu mạng có IPv6 lỗi làm kết nối tới Google/Meta bị treo (hay gặp trên máy Windows)

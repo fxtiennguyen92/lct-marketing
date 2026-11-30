@@ -19,17 +19,20 @@ Schedule::call(function () {
         ->each(fn (DataSource $s) => SyncDataSource::dispatch($s));
 })->name('sync-all-sources')->cron('15 2,8,11,14,17,20 * * *')->withoutOverlapping();
 
-Schedule::command('queue:prune-failed --hours=168')->daily();
+// Chạy trong cùng tiến trình (không gọi tiến trình "php artisan" con) để cũng chạy được khi cron gọi qua web
+Schedule::call(fn () => Artisan::call('queue:prune-failed', ['--hours' => 168]))->name('prune-failed-jobs')->daily();
 
 /*
 | Hosting chia sẻ (IONOS Web Hosting) không có Supervisor để giữ queue:work chạy liên tục.
 | Cron gọi schedule:run mỗi 5 phút → mỗi lần chạy một worker tối đa ~4 phút rồi dừng.
-| Khóa chống chạy chồng hết hạn sau 40 phút, để worker bị hosting dừng giữa chừng không chặn queue mãi.
+| Khóa chống chạy chồng hết hạn sau 10 phút, để worker bị hosting dừng giữa chừng không chặn queue mãi.
 */
 Schedule::command('queue:work --stop-when-empty --max-time=230 --tries=2 --timeout=1800')
     ->name('queue-worker')
     ->everyMinute()
-    ->withoutOverlapping(40);
+    ->withoutOverlapping(10)
+    // Khi cron gọi qua web (/cron/...) thì CronController tự chạy worker; tiến trình con ở đây sẽ dùng nhầm PHP CGI
+    ->when(fn () => app()->runningInConsole());
 
 Artisan::command('sources:sync {id? : ID nguồn dữ liệu, bỏ trống để đồng bộ tất cả} {--from=} {--to=}', function (SyncService $sync) {
     $query = DataSource::query()->whereNotNull('external_id');

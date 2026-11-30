@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\CompanyLogoController;
 use App\Http\Controllers\CompanySwitchController;
 use App\Http\Controllers\ConnectionController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataSourceController;
 use App\Http\Controllers\GuideController;
@@ -16,6 +17,9 @@ use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WidgetController;
 use Illuminate\Support\Facades\Route;
+
+// Cron qua web cho hosting chỉ có cron dạng HTTP (xem CronController)
+Route::get('cron/{token}', CronController::class)->middleware('throttle:30,1')->name('cron');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
