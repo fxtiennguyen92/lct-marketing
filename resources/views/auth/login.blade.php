@@ -11,7 +11,7 @@
         </div>
         <div>
             <label class="label" for="password">Mật khẩu</label>
-            <input class="input" id="password" type="password" name="password" required autocomplete="current-password">
+            <x-password-input id="password" name="password" required autocomplete="current-password" />
         </div>
         {{-- "Quên mật khẩu?" đặt sau nút Đăng nhập để phím Tab đi email → mật khẩu → ghi nhớ → đăng nhập --}}
         <div>
