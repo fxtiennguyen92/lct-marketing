@@ -49,7 +49,8 @@ class SyncTest extends TestCase
         $this->assertDatabaseHas('metrics_daily', ['date' => $old, 'is_final' => true]);
         $this->assertDatabaseHas('metrics_daily', ['date' => $recent, 'is_final' => false]);
 
-        $writer->writeMetrics($source, [
+        // Lượt đồng bộ sau (mỗi lượt một MetricWriter mới)
+        (new MetricWriter(3))->writeMetrics($source, [
             ['date' => $old, 'metric' => 'sessions', 'value' => 999],
             ['date' => $recent, 'metric' => 'sessions', 'value' => 80],
         ]);
@@ -222,13 +223,36 @@ class SyncTest extends TestCase
         $writer = new MetricWriter(3);
 
         $writer->writeMetrics($source, [['date' => $old, 'metric' => 'page_media_view', 'value' => 10]]);
-        $writer->writeMetrics($source, [
+        (new MetricWriter(3))->writeMetrics($source, [
             ['date' => $old, 'metric' => 'page_media_view', 'value' => 99],   // đã chốt → giữ 10
             ['date' => $old, 'metric' => 'page_video_views', 'value' => 5],   // chỉ số mới → được ghi
         ]);
 
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_media_view', 'date' => $old, 'value' => 10]);
         $this->assertDatabaseHas('metrics_daily', ['metric' => 'page_video_views', 'date' => $old, 'value' => 5]);
+    }
+
+    public function test_backfill_writes_every_metric_and_breakdown_of_final_days(): void
+    {
+        $source = $this->googleSource();
+        $day = CarbonImmutable::today()->subDays(20)->format('Ymd');
+        Http::fake(self::TOKEN + [
+            'analyticsdata.googleapis.com/*' => function (Request $request) use ($day) {
+                $row = ['dimensionValues' => [['value' => $day]], 'metricValues' => array_fill(0, count($request['metrics']), ['value' => '10'])];
+                if (count($request['dimensions']) === 2) {
+                    $row['dimensionValues'][] = ['value' => 'Organic Search'];
+                }
+
+                return Http::response(['rows' => [$row]]);
+            },
+        ]);
+
+        $d = CarbonImmutable::today()->subDays(20);
+        app(SyncService::class)->run($source, $d, $d);
+
+        // Ngày đã chốt: tổng ghi trước, các breakdown ghi sau vẫn phải có
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'sessions', 'dimension' => '', 'is_final' => true]);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'sessions', 'dimension' => 'sessionDefaultChannelGroup', 'is_final' => true]);
     }
 
     public function test_instagram_is_unavailable_without_linked_account(): void
