@@ -18,6 +18,15 @@ class AuthAndAccessTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('Đăng nhập');
     }
 
+    public function test_login_page_has_share_preview_tags(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertSee('<meta property="og:image" content="'.asset('og-image.jpg').'">', false)
+            ->assertSee('property="og:description"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false);
+        $this->assertFileExists(public_path('og-image.jpg'));
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/')->assertRedirect('/login');
