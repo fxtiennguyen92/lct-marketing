@@ -80,9 +80,19 @@
     </nav>
 </header>
 
-<main class="max-w-[1480px] mx-auto px-4 lg:px-6 py-5 lg:py-6">
+<main class="max-w-[1480px] mx-auto px-4 lg:px-6 pt-5 lg:pt-6 pb-16 lg:pb-20">
     @yield('content')
 </main>
+<footer class="border-t border-line">
+    <div class="max-w-[1480px] mx-auto px-4 lg:px-6 py-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
+        @isset($currentCompany)
+            <span class="inline-flex items-center gap-2 text-ink-2 font-medium"><x-company-logo :company="$currentCompany" :size="16" />{{ $currentCompany->name }}</span>
+            <span aria-hidden="true">·</span>
+        @endisset
+        <span>{{ \Illuminate\Support\Str::ucfirst(now()->locale('vi')->isoFormat('dddd, DD/MM/YYYY')) }}</span>
+        <span class="ml-auto">{{ config('app.name') }}</span>
+    </div>
+</footer>
 @include('partials.toasts')
 </body>
 </html>
