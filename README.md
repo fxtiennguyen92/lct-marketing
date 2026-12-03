@@ -21,7 +21,7 @@ Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **
 ### Widget có sẵn
 
 Tổng quan: Chỉ số chính · Biến động bất thường
-GA4: Lưu lượng truy cập · Hiệu quả theo kênh · Trang đích · Thiết bị
+GA4: Lưu lượng truy cập · Hiệu quả theo kênh · Traffic từ AI · Trang đích · Thiết bị
 Search Console: Hiệu suất tìm kiếm · Phân bố thứ hạng · Cơ hội SEO · Từ khóa biến động · Thương hiệu và không thương hiệu
 Facebook: Lượt xem · Người theo dõi · Bài đăng nổi bật · Giờ đăng hiệu quả
 Instagram: Tổng quan Instagram
@@ -135,3 +135,13 @@ cd app && /usr/bin/php8.3-cli artisan optimize
 1. Tạo class trong `app/Widgets/Types`, kế thừa `BaseWidget`, trả về mảng có `kind` (`kpis`, `line`, `bar`, `table`, `posts`, `heatmap`, `list`, `composite`).
 2. Khai báo trong `app/Widgets/WidgetRegistry.php`.
 3. Frontend tự vẽ theo `kind`, không cần sửa JavaScript.
+
+### Traffic từ AI
+
+Widget "Traffic từ AI" đọc hai chiều riêng `aiSessionSource` và `aiLandingPage` do `Ga4Syncer` lấy bằng report GA4 có bộ lọc: kênh `AI Assistant` (GA4 có từ 13/5/2026) **hoặc** nguồn khớp regex trong `config/integrations.php` → `ga4.ai.source_pattern` (bắt thêm Perplexity… đang nằm ở Referral). Click từ AI Overviews / AI Mode của Google vẫn là `google / organic`, không nằm trong số liệu này.
+
+Sau khi deploy, lấy lùi dữ liệu cho các nguồn GA4 đã kết nối (ô cũ của chiều mới chưa bị khoá nên điền được):
+
+```bash
+php artisan sources:sync {id} --from=2026-05-13
+```

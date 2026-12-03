@@ -38,6 +38,21 @@ return [
             'sessionSource' => ['sessions', 'keyEvents'],
         ],
         'breakdown_limit' => 200,
+
+        // Traffic từ trợ lý AI (ChatGPT, Gemini, Claude, Perplexity…).
+        // Một phiên được tính là "từ AI" khi GA4 xếp vào kênh AI Assistant (có từ 13/5/2026)
+        // HOẶC nguồn khớp regex dưới đây: bắt thêm nền tảng GA4 chưa nhận diện (để ở Referral)
+        // và cho phép lấy lùi dữ liệu trước ngày GA4 có kênh này.
+        // Lưu ý: click từ AI Overviews / AI Mode của Google vẫn là google / organic, không nằm ở đây.
+        'ai' => [
+            'channel' => 'AI Assistant',
+            'source_pattern' => 'chatgpt\\.com|openai\\.com|perplexity\\.ai|claude\\.ai|gemini\\.google|bard\\.google|copilot\\.microsoft\\.com|deepseek\\.com|grok\\.com|meta\\.ai|mistral\\.ai|you\\.com|phind\\.com|poe\\.com|notebooklm\\.google',
+            // Lưu với tên chiều riêng (aiSessionSource, aiLandingPage) để không lẫn với breakdown toàn site
+            'breakdowns' => [
+                'aiSessionSource' => ['dimension' => 'sessionSource', 'metrics' => ['sessions', 'engagedSessions', 'keyEvents']],
+                'aiLandingPage' => ['dimension' => 'landingPage', 'metrics' => ['sessions', 'engagedSessions', 'keyEvents']],
+            ],
+        ],
     ],
 
     'gsc' => [
