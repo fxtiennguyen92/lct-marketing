@@ -98,6 +98,38 @@ class SyncTest extends TestCase
         $this->assertNotNull($source->fresh()->last_synced_at);
     }
 
+    public function test_ga4_sync_stores_ai_traffic_under_own_dimensions(): void
+    {
+        $source = $this->googleSource();
+        $day = CarbonImmutable::yesterday()->format('Ymd');
+        Http::fake(self::TOKEN + [
+            'analyticsdata.googleapis.com/*' => function (Request $request) use ($day) {
+                $row = ['dimensionValues' => [['value' => $day]], 'metricValues' => array_fill(0, count($request['metrics']), ['value' => '4'])];
+                if (count($request['dimensions']) === 2) {
+                    // Report có bộ lọc AI chỉ trả về nguồn AI; report thường trả về cả nguồn khác
+                    $row['dimensionValues'][] = ['value' => isset($request['dimensionFilter']) ? 'chatgpt.com' : 'google'];
+                }
+
+                return Http::response(['rows' => [$row]]);
+            },
+        ]);
+
+        $run = app(SyncService::class)->run($source);
+
+        $this->assertSame('success', $run->status, (string) $run->error);
+        Http::assertSent(function (Request $request) {
+            $or = $request['dimensionFilter']['orGroup']['expressions'] ?? [];
+
+            return ($request['dimensions'][1]['name'] ?? null) === 'sessionSource'
+                && ($or[0]['filter']['stringFilter']['value'] ?? null) === 'AI Assistant'
+                && str_contains($or[1]['filter']['stringFilter']['value'] ?? '', 'perplexity');
+        });
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'sessions', 'dimension' => 'aiSessionSource', 'dimension_value' => 'chatgpt.com']);
+        $this->assertDatabaseHas('metrics_daily', ['metric' => 'keyEvents', 'dimension' => 'aiLandingPage', 'dimension_value' => 'chatgpt.com']);
+        $this->assertDatabaseHas('metrics_daily', ['dimension' => 'sessionSource', 'dimension_value' => 'google']);
+        $this->assertDatabaseMissing('metrics_daily', ['dimension' => 'sessionSource', 'dimension_value' => 'chatgpt.com']);
+    }
+
     public function test_rejected_service_account_marks_source_needs_auth(): void
     {
         $source = $this->googleSource();

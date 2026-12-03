@@ -62,6 +62,7 @@ class DemoSeeder extends Seeder
         $channels = ['Organic Search' => [0.42, 0.034], 'Direct' => [0.21, 0.028], 'Organic Social' => [0.17, 0.012], 'Referral' => [0.08, 0.041], 'Paid Search' => [0.07, 0.052], 'Email' => [0.05, 0.061]];
         $devices = ['mobile' => [0.68, 0.019], 'desktop' => [0.29, 0.042], 'tablet' => [0.03, 0.02]];
         $pages = ['/', '/san-pham', '/san-pham/dong-ho-thong-minh', '/blog/cach-chon-dong-ho', '/lien-he', '/khuyen-mai', '/blog/xu-huong-2026', '/gioi-thieu'];
+        $aiSources = ['chatgpt.com' => 0.58, 'gemini.google.com' => 0.19, 'perplexity.ai' => 0.12, 'claude.ai' => 0.08, 'copilot.microsoft.com' => 0.03];
         $followers = 18400;
 
         $i = 0;
@@ -85,6 +86,25 @@ class DemoSeeder extends Seeder
                 $s = round($sessions * $share * $noise(0.15));
                 $push($ga, $d, 'sessions', $s, 'sessionDefaultChannelGroup', $ch);
                 $push($ga, $d, 'keyEvents', round($s * $cr * $noise(0.4)), 'sessionDefaultChannelGroup', $ch);
+            }
+            // Traffic từ trợ lý AI: GA4 tách kênh "AI Assistant" từ 13/5/2026, tăng dần theo thời gian
+            if ($d >= '2026-05-13') {
+                $aiSessions = round($sessions * 0.018 * (1 + $i / 400) * $noise(0.3));
+                $push($ga, $d, 'sessions', $aiSessions, 'sessionDefaultChannelGroup', 'AI Assistant');
+                $push($ga, $d, 'engagedSessions', round($aiSessions * 0.71), 'sessionDefaultChannelGroup', 'AI Assistant');
+                $push($ga, $d, 'keyEvents', round($aiSessions * 0.052 * $noise(0.5)), 'sessionDefaultChannelGroup', 'AI Assistant');
+                foreach ($aiSources as $aiSrc => $aiShare) {
+                    $s = round($aiSessions * $aiShare * $noise(0.2));
+                    $push($ga, $d, 'sessions', $s, 'aiSessionSource', $aiSrc);
+                    $push($ga, $d, 'engagedSessions', round($s * 0.7 * $noise(0.1)), 'aiSessionSource', $aiSrc);
+                    $push($ga, $d, 'keyEvents', round($s * 0.05 * $noise(0.6)), 'aiSessionSource', $aiSrc);
+                }
+                foreach (array_slice($pages, 1, 5) as $k => $page) {
+                    $s = round($aiSessions * (0.4 / ($k + 1)) * $noise(0.25));
+                    $push($ga, $d, 'sessions', $s, 'aiLandingPage', $page);
+                    $push($ga, $d, 'engagedSessions', round($s * 0.7), 'aiLandingPage', $page);
+                    $push($ga, $d, 'keyEvents', round($s * 0.05 * $noise(0.6)), 'aiLandingPage', $page);
+                }
             }
             foreach ($devices as $dev => [$share, $cr]) {
                 $s = round($sessions * $share * $noise(0.08));

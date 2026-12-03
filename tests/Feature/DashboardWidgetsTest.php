@@ -109,6 +109,43 @@ class DashboardWidgetsTest extends TestCase
         $this->assertEqualsWithDelta(1, $shares[0] + $shares[1], 0.0001);
     }
 
+    public function test_ai_traffic_widget_and_channels_keep_ai(): void
+    {
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
+        $admin = User::factory()->admin()->create();
+        $demo = Company::where('name', 'Công ty Demo')->first();
+        $admin->update(['current_company_id' => $demo->id]);
+        $this->actingAs($admin);
+        $widget = fn (string $type) => $this->postJson(route('widgets.store'), ['type' => $type])->json('widget.id');
+
+        $ai = $this->getJson(route('widgets.data', $id = $widget('ga4_ai_traffic')).'?range=1m')->json('data');
+        $this->assertSame('composite', $ai['kind']);
+        [$kpis, $line, $bars] = $ai['parts'];
+        $this->assertSame('Phiên từ AI', $kpis['items'][0]['label']);
+        $this->assertGreaterThan(0, $kpis['items'][0]['value']);
+        $this->assertGreaterThan(0, $kpis['items'][1]['value']);
+        $this->assertLessThan(0.1, $kpis['items'][1]['value']);
+        $this->assertSame('line', $line['kind']);
+        $this->assertSame('ChatGPT', $bars['categories'][0]);
+        $this->assertContains('Perplexity', $bars['categories']);
+
+        // Trước khi GA4 có kênh AI: báo trống thay vì vẽ số 0
+        $old = $this->getJson(route('widgets.data', $id).'?range=custom&from=2026-01-01&to=2026-01-31')->json('data');
+        $this->assertSame('empty', $old['kind']);
+
+        // Kênh AI nhỏ, bị đẩy khỏi top 8 vẫn được giữ trên biểu đồ kênh
+        $ga = $demo->dataSources()->where('provider', 'ga4')->first();
+        foreach (['Paid Social', 'Display', 'Affiliates'] as $ch) {
+            \Illuminate\Support\Facades\DB::table('metrics_daily')->insert([
+                'data_source_id' => $ga->id, 'date' => CarbonImmutable::yesterday()->format('Y-m-d'), 'metric' => 'sessions',
+                'dimension' => 'sessionDefaultChannelGroup', 'dimension_value' => $ch, 'dimension_hash' => md5($ch), 'value' => 5000,
+            ]);
+        }
+        $channels = $this->getJson(route('widgets.data', $widget('ga4_channels')).'?range=1m')->json('data.categories');
+        $this->assertCount(8, $channels);
+        $this->assertSame('AI Assistant', end($channels));
+    }
+
     public function test_cannot_read_widget_of_another_company(): void
     {
         $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);

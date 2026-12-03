@@ -47,6 +47,14 @@ class WidgetRegistry
                 'class' => Types\Ga4Channels::class,
                 'w' => 4, 'h' => 5, 'min_w' => 3, 'min_h' => 4,
             ],
+            'ga4_ai_traffic' => [
+                'title' => 'Traffic từ AI',
+                'description' => 'Phiên đến từ ChatGPT, Gemini, Claude, Perplexity…: xu hướng, nền tảng và chất lượng so với Organic Search.',
+                'provider' => Provider::Ga4,
+                'group' => 'Website (GA4)',
+                'class' => Types\Ga4AiTraffic::class,
+                'w' => 6, 'h' => 7, 'min_w' => 4, 'min_h' => 6,
+            ],
             'ga4_landing_pages' => [
                 'title' => 'Trang đích',
                 'description' => 'Phiên, tỷ lệ tương tác và chuyển đổi theo trang đích.',

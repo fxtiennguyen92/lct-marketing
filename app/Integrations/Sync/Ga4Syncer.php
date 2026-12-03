@@ -34,25 +34,51 @@ class Ga4Syncer implements Syncer
 
         // Theo từng chiều phân tích
         foreach ($cfg['breakdowns'] as $dimension => $metrics) {
-            try {
-                $report = $this->google->ga4RunReport($source->external_id, [
-                    'dateRanges' => $range,
-                    'dimensions' => [['name' => 'date'], ['name' => $dimension]],
-                    'metrics' => array_map(fn ($m) => ['name' => $m], $metrics),
-                    'orderBys' => [['metric' => ['metricName' => $metrics[0]], 'desc' => true]],
-                    'limit' => 100000,
-                ]);
-                $writer->clearOpen($source, 'metrics_daily', $from->format('Y-m-d'), $to->format('Y-m-d'), [['dimension', '=', $dimension]]);
-                $rows += $writer->writeMetrics($source, $this->flatten($report, $metrics, $dimension, $cfg['breakdown_limit']));
-            } catch (IntegrationException $e) {
-                if ($e->needsReauth) {
-                    throw $e;
-                }
-                $warnings[] = "GA4 {$dimension}: {$e->getMessage()}";
+            $rows += $this->breakdown($source, $range, $from, $to, $writer, $warnings, $dimension, $dimension, $metrics, $cfg['breakdown_limit']);
+        }
+
+        // Riêng traffic từ trợ lý AI: cùng các chiều nhưng chỉ lấy phiên từ AI, lưu dưới tên chiều riêng
+        if ($ai = $cfg['ai'] ?? null) {
+            foreach ($ai['breakdowns'] as $storeAs => $b) {
+                $rows += $this->breakdown($source, $range, $from, $to, $writer, $warnings, $b['dimension'], $storeAs, $b['metrics'], $cfg['breakdown_limit'], $this->aiFilter($ai));
             }
         }
 
         return $rows;
+    }
+
+    private function breakdown(DataSource $source, array $range, CarbonImmutable $from, CarbonImmutable $to, MetricWriter $writer, array &$warnings,
+        string $dimension, string $storeAs, array $metrics, int $limit, ?array $filter = null): int
+    {
+        try {
+            $report = $this->google->ga4RunReport($source->external_id, array_filter([
+                'dateRanges' => $range,
+                'dimensions' => [['name' => 'date'], ['name' => $dimension]],
+                'metrics' => array_map(fn ($m) => ['name' => $m], $metrics),
+                'dimensionFilter' => $filter,
+                'orderBys' => [['metric' => ['metricName' => $metrics[0]], 'desc' => true]],
+                'limit' => 100000,
+            ]));
+            $writer->clearOpen($source, 'metrics_daily', $from->format('Y-m-d'), $to->format('Y-m-d'), [['dimension', '=', $storeAs]]);
+
+            return $writer->writeMetrics($source, $this->flatten($report, $metrics, $storeAs, $limit));
+        } catch (IntegrationException $e) {
+            if ($e->needsReauth) {
+                throw $e;
+            }
+            $warnings[] = "GA4 {$storeAs}: {$e->getMessage()}";
+
+            return 0;
+        }
+    }
+
+    /** Phiên thuộc kênh AI Assistant của GA4, hoặc có nguồn khớp danh sách nền tảng AI. */
+    private function aiFilter(array $ai): array
+    {
+        return ['orGroup' => ['expressions' => [
+            ['filter' => ['fieldName' => 'sessionDefaultChannelGroup', 'stringFilter' => ['matchType' => 'EXACT', 'value' => $ai['channel']]]],
+            ['filter' => ['fieldName' => 'sessionSource', 'stringFilter' => ['matchType' => 'PARTIAL_REGEXP', 'value' => $ai['source_pattern'], 'caseSensitive' => false]]],
+        ]]];
     }
 
     private function flatten(array $report, array $metrics, string $dimension = '', int $perDayLimit = PHP_INT_MAX): \Generator

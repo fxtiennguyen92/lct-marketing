@@ -20,7 +20,7 @@ class Ga4Channels extends BaseWidget
         $totalSessions = array_sum(array_column($rows, 'sessions')) ?: 1;
         $totalConv = array_sum(array_column($rows, 'keyEvents')) ?: 1;
         uasort($rows, fn ($a, $b) => ($b['sessions'] ?? 0) <=> ($a['sessions'] ?? 0));
-        $rows = array_slice($rows, 0, $this->limit($settings, 8), true);
+        $rows = $this->top($rows, $this->limit($settings, 8));
 
         return [
             'kind' => 'bar',
@@ -33,6 +33,21 @@ class Ga4Channels extends BaseWidget
             ],
             'note' => 'Kênh có tỷ trọng chuyển đổi cao hơn tỷ trọng phiên là kênh mang khách chất lượng.',
         ];
+    }
+
+    /**
+     * N kênh nhiều phiên nhất, nhưng luôn giữ kênh AI Assistant (thường nhỏ, dễ bị cắt)
+     * bằng cách thay kênh cuối cùng trong top.
+     */
+    private function top(array $rows, int $n): array
+    {
+        $top = array_slice($rows, 0, $n, true);
+        $ai = config('integrations.ga4.ai.channel');
+        if ($ai && isset($rows[$ai]) && ! isset($top[$ai]) && $n > 1) {
+            $top = array_slice($top, 0, $n - 1, true) + [$ai => $rows[$ai]];
+        }
+
+        return $top;
     }
 
     public function detail(Company $company, DateRange $range, array $settings = []): array
