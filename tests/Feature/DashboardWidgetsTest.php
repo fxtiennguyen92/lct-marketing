@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DemoFacebookVideoSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DashboardWidgetsTest extends TestCase
@@ -136,7 +137,7 @@ class DashboardWidgetsTest extends TestCase
         // Kênh AI nhỏ, bị đẩy khỏi top 8 vẫn được giữ trên biểu đồ kênh
         $ga = $demo->dataSources()->where('provider', 'ga4')->first();
         foreach (['Paid Social', 'Display', 'Affiliates'] as $ch) {
-            \Illuminate\Support\Facades\DB::table('metrics_daily')->insert([
+            DB::table('metrics_daily')->insert([
                 'data_source_id' => $ga->id, 'date' => CarbonImmutable::yesterday()->format('Y-m-d'), 'metric' => 'sessions',
                 'dimension' => 'sessionDefaultChannelGroup', 'dimension_value' => $ch, 'dimension_hash' => md5($ch), 'value' => 5000,
             ]);
