@@ -134,13 +134,15 @@ class RadarApiController extends Controller
         $now = now()->format('Y-m-d H:i:s');
 
         $rows = collect($request->input('items'))->map(function (array $i) use ($runId, $industries, $companyIds, $now) {
-            $at = CarbonImmutable::parse($i['collected_at'])->setTimezone(config('app.timezone'));
+            // Ngày thu theo giờ của máy radar (giờ Việt Nam), để khớp với raw_refs mà radar gửi kèm trend
+            $local = CarbonImmutable::parse($i['collected_at']);
+            $at = $local->setTimezone(config('app.timezone'));
 
             return [
                 'source' => $i['source'],
                 'kind' => $i['kind'],
                 'external_key' => mb_substr($i['external_key'], 0, 191),
-                'collected_date' => $at->toDateString(),
+                'collected_date' => isset($i['collected_date']) ? substr((string) $i['collected_date'], 0, 10) : $local->toDateString(),
                 'collected_at' => $at->format('Y-m-d H:i:s'),
                 'industry_id' => $industries[$i['industry_slug'] ?? ''] ?? null,
                 'company_id' => isset($i['company_id'], $companyIds[$i['company_id']]) ? (int) $i['company_id'] : null,

@@ -164,6 +164,15 @@ class RadarApiTest extends TestCase
         $this->assertSame($run->id, RawItem::first()->run_id);
     }
 
+    public function test_raw_items_keep_radar_local_date(): void
+    {
+        // 06:30 giờ Việt Nam = 23:30 UTC hôm trước: ngày thu phải là ngày ở Việt Nam
+        $this->signed('POST', '/raw-items', ['items' => [[
+            'source' => 'news', 'kind' => 'article', 'external_key' => 'a1', 'collected_at' => '2026-12-04T06:30:00+07:00', 'payload' => [],
+        ]]])->assertOk();
+        $this->assertSame('2026-12-04', RawItem::first()->collected_date->toDateString());
+    }
+
     public function test_commands_are_claimed_once_and_finished(): void
     {
         $admin = User::factory()->admin()->create();
