@@ -1,12 +1,16 @@
 import Alpine from 'alpinejs';
 import { dashboard } from './dashboard';
 import { widgetDetail } from './detail';
+import { radarChart, radarLab, radarToggle } from './radar';
 import { setTheme, toggleTheme, currentTheme } from './theme';
 
 window.Alpine = Alpine;
 
 Alpine.data('dashboard', dashboard);
 Alpine.data('widgetDetail', widgetDetail);
+Alpine.data('radarChart', radarChart);
+Alpine.data('radarLab', radarLab);
+Alpine.data('radarToggle', radarToggle);
 
 // Nút đổi theme dùng chung cho mọi trang
 /**

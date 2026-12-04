@@ -41,6 +41,7 @@
                 @endif
                 <a href="{{ route('guide') }}" class="nav-link" @if(request()->routeIs('guide')) aria-current="page" @endif><i class="ti ti-book"></i>Hướng dẫn</a>
             @endif
+            @include('radar::partials.nav-link')
         </nav>
 
         <div class="ml-auto shrink-0 flex items-center gap-0.5 sm:gap-1">
@@ -77,6 +78,7 @@
             @endif
             <a href="{{ route('guide') }}" class="nav-link"><i class="ti ti-book"></i>Hướng dẫn</a>
         @endif
+        @include('radar::partials.nav-link')
     </nav>
 </header>
 
