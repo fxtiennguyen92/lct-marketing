@@ -26,6 +26,19 @@ Search Console: Hiệu suất tìm kiếm · Phân bố thứ hạng · Cơ hộ
 Facebook: Lượt xem · Người theo dõi · Bài đăng nổi bật · Giờ đăng hiệu quả
 Instagram: Tổng quan Instagram
 
+## Module Radar (trend, đối thủ, gợi ý nội dung)
+
+Toàn bộ nằm trong `app/Modules/Radar` (provider, config, migration, model, controller, view). Dữ liệu do chương trình
+**lct-marketing-radar** (repo riêng, chạy trên PC hoặc VPS) thu thập và đẩy lên qua `/radar-api`, ký HMAC bằng `RADAR_SECRET`.
+
+| | |
+|---|---|
+| Ai thấy | Quản trị viên: khu vực vận hành *Radar* (mọi ngành, mọi công ty). Khách: trang *Radar* của công ty khi công ty được bật module **và** `RADAR_CUSTOMER_ACCESS=true` |
+| Admin xem | Dữ liệu thô từng nguồn (lọc, biểu đồ, xuất CSV), trend (ẩn/ghim), chấm điểm từng bước, ý tưởng, kế hoạch tháng, lần chạy, nhật ký AI kèm prompt và chi phí, trang Thử nghiệm, cấu hình ngành / nguồn 3 tầng / hồ sơ công ty |
+| Cấu hình | `.env`: `RADAR_SECRET` (giống bên radar), `RADAR_CUSTOMER_ACCESS`, `RADAR_RAW_RETENTION_DAYS`, `RADAR_ALERT_EMAIL`; API key Anthropic nhập ở Radar → Cấu hình |
+| Ngành mẫu | `php artisan db:seed --class="App\\Modules\\Radar\\Database\\RadarSeeder"` |
+| Lệnh | `radar:prune` (xoá dữ liệu thô quá hạn, chạy hằng ngày), `radar:check-stale` (cảnh báo khi radar ngừng gửi, chạy mỗi giờ) |
+
 ## Lưu trữ và quy tắc ghi đè
 
 Mọi số liệu lấy về được lưu vào MySQL (`metrics_daily`, `gsc_queries_daily`, `social_posts`, `social_post_metrics_daily`). Dashboard chỉ đọc từ DB, không gọi API trực tiếp.

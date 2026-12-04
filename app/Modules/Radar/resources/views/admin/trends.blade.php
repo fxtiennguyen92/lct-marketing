@@ -16,7 +16,7 @@
         <tbody>
         @forelse ($trends as $t)
             <tr class="{{ $t->is_hidden ? 'opacity-50' : '' }}">
-                <td class="font-medium max-w-[300px]"><a href="{{ route('radar.admin.trends.show', $t) }}" class="hover:underline">{{ $t->label }}</a>@if ($t->topic)<div class="text-xs text-ink-3">{{ $t->topic }}</div>@endif</td>
+                <td class="font-medium max-w-[300px]"><a href="{{ route('radar.admin.trends.show', $t) }}" class="hover:underline">{{ $t->label }}</a>@if ($t->topic && \Illuminate\Support\Str::lower($t->topic) !== \Illuminate\Support\Str::lower(ltrim($t->label, '#♪ ')))<div class="text-xs text-ink-3">chủ đề: {{ $t->topic }}</div>@endif</td>
                 <td class="text-ink-2 text-[13px]">{{ $t->kind }}</td>
                 <td class="text-ink-2 text-[13px]">{{ $t->industry?->name ?? '—' }}</td>
                 <td>@include('radar::partials.stage', ['trend' => $t])</td>
