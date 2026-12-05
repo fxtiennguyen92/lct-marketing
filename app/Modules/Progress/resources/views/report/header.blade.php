@@ -25,12 +25,12 @@
     <div class="mb-4 rounded-md px-3 py-2.5 text-[13px] bg-danger-soft">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
 @endif
 
-{{-- Bộ lọc: từ ngày – đến ngày + kênh (+ thêm ở trang chi tiết) --}}
+{{-- Bộ lọc: từ ngày – đến ngày, kênh, nghiệp vụ (+ thêm ở trang chi tiết) --}}
 <form method="GET" class="card p-3 mb-4 flex flex-wrap items-end gap-2">
     <div><label class="label" for="from">Từ ngày</label><input class="input w-auto" type="date" id="from" name="from" value="{{ $range['from'] }}"></div>
     <div><label class="label" for="to">Đến ngày</label><input class="input w-auto" type="date" id="to" name="to" value="{{ $range['to'] }}"></div>
-    <div><label class="label" for="channel">Kênh</label>
-        <select class="select w-auto" id="channel" name="channel"><option value="">Tất cả kênh</option>@foreach ($channelOptions as $o)<option @selected(($filters['channel'] ?? '') === $o)>{{ $o }}</option>@endforeach<option value="__none__" @selected(($filters['channel'] ?? '') === '__none__')>(Chưa ghi kênh)</option></select></div>
+    @include('progress::report.select', ['field' => 'channel', 'label' => 'Kênh', 'all' => 'Tất cả kênh'])
+    @include('progress::report.select', ['field' => 'business', 'label' => 'Nghiệp vụ', 'all' => 'Tất cả nghiệp vụ'])
     {{ $slot ?? '' }}
     <button class="btn">Lọc</button>
     <span class="text-xs text-ink-3 self-center ml-auto">{{ $range['label'] }} · task có thời gian thực hiện giao với khoảng này · để trống cả hai ngày để xem tất cả</span>

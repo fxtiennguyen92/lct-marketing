@@ -162,7 +162,7 @@ class ProgressFlowTest extends TestCase
 
         // Trang chi tiết: mới nhất trước, nhãn trễ cạnh trạng thái
         $tasks = $this->get(route('progress.tasks', ['from' => '', 'to' => '', 'status' => 'end_late']))->assertOk()
-            ->assertSee('Video Tết')->assertSee('Quá deadline 40 ngày')->assertSee('Quá ngày bắt đầu 44 ngày')
+            ->assertSee('Video Tết')->assertSee('Quá ngày hoàn thành 40 ngày')->assertSee('Quá ngày bắt đầu 44 ngày')
             ->assertSee('Hoàn thành trễ 2 ngày')->assertDontSee('Bài SEO');
         $this->assertSame(4, $tasks->viewData('list')->total());
         $all = $this->get(route('progress.tasks', ['from' => '', 'to' => '']))->viewData('list');
@@ -175,6 +175,33 @@ class ProgressFlowTest extends TestCase
         // Xoá một file chỉ xoá dữ liệu của file đó
         $this->delete(route('progress.setup.destroy', $q2));
         $this->assertSame(9, ProgressTask::count());
+    }
+
+    public function test_business_and_work_group_report_filters_and_detail_table(): void
+    {
+        FakeSheet::fake(['Timeline T12' => FakeSheet::currentTemplate()]);
+        $this->actingAs($this->admin)->post(route('progress.setup.check'), ['url' => $this->url()]);
+        $source = ProgressSource::firstOrFail();
+        $this->confirmAll($source);
+        $this->post(route('progress.setup.import', $source))->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã nhập 4 task'));
+        $this->assertSame(['Content' => 3, 'Quảng cáo' => 1], ProgressTask::selectRaw('work_group, count(*) c')->groupBy('work_group')->pluck('c', 'work_group')->map(fn ($c) => (int) $c)->all());
+
+        $all = ['from' => '', 'to' => ''];
+        $res = $this->get(route('progress.report', $all))->assertOk()
+            ->assertSee('Tỉ lệ nhóm việc')->assertSee('Theo nghiệp vụ')->assertSee('Chưa thực hiện')->assertSee('Hoàn tất');
+        $this->assertSame([['Content', 3, 75.0], ['Quảng cáo', 1, 25.0]], array_map(fn ($g) => [$g['value'], $g['count'], $g['pct']], $res->viewData('workGroups')));
+        $this->assertSame(2, $res->viewData('businesses')['Sáng tạo nội dung']['total']);
+        // Bấm dòng nghiệp vụ → trang chi tiết lọc theo nghiệp vụ đó
+        $res->assertSee(e(route('progress.tasks', $all + ['business' => 'Sáng tạo nội dung'])), false);
+
+        // Lọc theo nghiệp vụ ở trang tổng quan
+        $this->assertSame(1, $this->get(route('progress.report', $all + ['business' => 'SEO']))->viewData('summary')['total']);
+
+        // Trang chi tiết: cột mới, lọc nhóm việc + nghiệp vụ, nền nhóm Thực tế
+        $this->get(route('progress.tasks', $all + ['work_group' => 'Content', 'business' => 'Sáng tạo nội dung']))->assertOk()
+            ->assertSee('Nhóm việc')->assertSee('Nghiệp vụ')->assertSee('Hoàn thành KPIs')->assertSee('Viết 8 bài')->assertSee('Thiết kế 8 ảnh')
+            ->assertDontSee('Bài SEO Tết')->assertSee('bg-surface-3 text-ink">Thực tế', false);
+        $this->assertSame(1, $this->get(route('progress.tasks', $all + ['work_group' => 'Quảng cáo']))->viewData('list')->total());
     }
 
     public function test_package_off_hides_everything(): void

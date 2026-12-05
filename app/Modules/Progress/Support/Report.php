@@ -40,12 +40,39 @@ class Report
         ];
     }
 
-    /** @param  Collection<int, ProgressTask>  $tasks */
-    public static function byChannel(Collection $tasks, string $today): array
+    public const EMPTY = ['channel' => '(Chưa ghi kênh)', 'business' => '(Chưa ghi nghiệp vụ)', 'work_group' => '(Chưa ghi nhóm việc)'];
+
+    /**
+     * Thống kê theo Kênh / Nghiệp vụ / Nhóm việc. Khoá là giá trị trong file, '' = ô trống.
+     *
+     * @param  Collection<int, ProgressTask>  $tasks
+     * @return array<string, array>
+     */
+    public static function byField(Collection $tasks, string $field, string $today): array
     {
-        return $tasks->groupBy(fn ($t) => $t->channel ?: '(Chưa ghi kênh)')
+        return $tasks->groupBy(fn ($t) => (string) $t->{$field})
             ->map(fn ($g) => self::summarize($g, $today))
             ->sortByDesc('total')->all();
+    }
+
+    /**
+     * Tỉ lệ số task theo một cột (vd nhóm việc), kèm % hoàn tất của từng nhóm.
+     *
+     * @param  Collection<int, ProgressTask>  $tasks
+     * @return list<array{value: string, count: int, pct: float, done_pct: float}>
+     */
+    public static function shares(Collection $tasks, string $field): array
+    {
+        $total = $tasks->count();
+
+        return $tasks->groupBy(fn ($t) => (string) $t->{$field})
+            ->map(fn ($g, $value) => [
+                'value' => (string) $value,
+                'count' => $g->count(),
+                'pct' => $total ? round($g->count() / $total * 100, 1) : 0,
+                'done_pct' => round($g->where('status', 'done')->count() / max(1, $g->count()) * 100, 1),
+            ])
+            ->sortByDesc('count')->values()->all();
     }
 
     /** @param  Collection<int, ProgressTask>  $tasks */

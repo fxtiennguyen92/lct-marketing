@@ -379,7 +379,7 @@ function renderHeatmap(el, data) {
             ...baseTooltip(p),
             trigger: 'item',
             formatter: (it) =>
-                `<b>${data.y[it.value[1]]}, ${data.x[it.value[0]]}</b><br>Tỷ lệ tương tác: <b>${fmt(it.value[2], data.format)}</b><br><span style="color:${p.text3}">${it.value[3]} bài</span>`,
+                `<b>${data.y[it.value[1]]}, ${data.x[it.value[0]]}</b><br>${esc(data.value_label || 'Tỷ lệ tương tác')}: <b>${fmt(it.value[2], data.format)}</b><br><span style="color:${p.text3}">${fmt(it.value[3])} ${esc(data.count_label || 'bài')}</span>`,
         },
         xAxis: { type: 'category', data: data.x, ...axisStyle(p), splitLine: { show: false } },
         yAxis: { type: 'category', data: data.y, ...axisStyle(p), splitLine: { show: false } },

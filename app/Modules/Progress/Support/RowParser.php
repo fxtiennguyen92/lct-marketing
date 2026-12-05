@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
  *
  * Một dòng là dữ liệu khi: STT là số, HOẶC có ít nhất một ô ngày đọc được,
  * HOẶC có Công việc kèm Kênh/Ưu tiên/KPI. Còn lại mà có chữ → dòng nhóm.
- * Ô Kênh để trống (thường do gộp ô dọc) được lấy theo dòng dữ liệu ngay trên trong cùng nhóm.
+ * Ô Kênh / Nhóm việc / Nghiệp vụ để trống (thường do gộp ô dọc) được lấy theo dòng dữ liệu ngay trên trong cùng nhóm.
  */
 class RowParser
 {
@@ -25,7 +25,7 @@ class RowParser
     {
         $out = [];
         $group = null;
-        $lastChannel = null;
+        $last = [];
         $afterHeader = false;
 
         for ($r = $dataStart; $r < count($rows); $r++) {
@@ -64,26 +64,34 @@ class RowParser
             }
             $task = Cells::text($get('task'));
             $channel = Cells::text($get('channel'));
+            $workGroup = Cells::text($get('work_group'));
+            $business = Cells::text($get('business'));
             $priority = Cells::text($get('priority'));
             $planKpi = Cells::number($get('plan_kpi'));
             $actualKpi = Cells::number($get('actual_kpi'));
             $hasDate = (bool) array_filter($dates);
 
-            $isData = $sttIsNumber || $hasDate || ($task !== null && ($channel !== null || $priority !== null || $planKpi !== null || $actualKpi !== null));
+            $isData = $sttIsNumber || $hasDate || ($task !== null && ($channel !== null || $workGroup !== null || $business !== null || $priority !== null || $planKpi !== null || $actualKpi !== null));
             if (! $isData) {
                 $group = mb_substr(implode(' · ', array_slice($texts, 0, 2)), 0, 250);
-                $lastChannel = null;
+                $last = [];
                 $out[] = ['row' => $r + 1, 'type' => 'group', 'group' => $group, 'values' => ['name' => $group], 'warnings' => []];
 
                 continue;
             }
 
-            $channelCarried = false;
-            if ($channel === null && $lastChannel !== null) {
-                $channel = $lastChannel;
-                $channelCarried = true;
+            // Kênh / Nhóm việc / Nghiệp vụ trống (ô gộp dọc) → lấy theo dòng dữ liệu ngay trên trong cùng mục
+            $text = ['channel' => $channel, 'work_group' => $workGroup, 'business' => $business];
+            $carried = [];
+            foreach (Fields::CARRIED as $f) {
+                if ($text[$f] === null && isset($last[$f])) {
+                    $text[$f] = $last[$f];
+                    $carried[$f] = true;
+                }
+                if ($text[$f] !== null) {
+                    $last[$f] = $text[$f];
+                }
             }
-            $lastChannel = $channel ?? $lastChannel;
 
             $planKpiText = Cells::text($get('plan_kpi'));
             $actualKpiText = Cells::text($get('actual_kpi'));
@@ -95,8 +103,11 @@ class RowParser
 
             $values = [
                 'stt' => $sttText,
-                'channel' => $channel,
-                'channel_carried' => $channelCarried,
+                'channel' => $text['channel'],
+                'channel_carried' => isset($carried['channel']),
+                'work_group' => $text['work_group'],
+                'business' => $text['business'],
+                'carried' => array_keys($carried),
                 'task' => $task,
                 'priority' => $priority,
                 'plan_start' => $dates['plan_start'],
@@ -110,7 +121,7 @@ class RowParser
             ];
             $values += self::compute($values);
             if ($values['plan_start'] && $values['plan_end'] && $values['plan_end'] < $values['plan_start']) {
-                $warnings[] = 'Deadline dự kiến trước ngày bắt đầu dự kiến.';
+                $warnings[] = 'Ngày hoàn thành dự kiến trước ngày bắt đầu dự kiến.';
             }
 
             $out[] = ['row' => $r + 1, 'type' => 'data', 'group' => $group, 'values' => $values, 'warnings' => $warnings];

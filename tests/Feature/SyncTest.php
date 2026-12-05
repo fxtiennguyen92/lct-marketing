@@ -98,6 +98,33 @@ class SyncTest extends TestCase
         $this->assertNotNull($source->fresh()->last_synced_at);
     }
 
+    public function test_new_ga4_breakdown_is_backfilled_once(): void
+    {
+        $source = $this->googleSource();
+        // Nguồn đã đồng bộ từ trước (có số liệu đã chốt) nhưng chưa có chiều "hour"
+        DB::table('metrics_daily')->insert(['data_source_id' => $source->id, 'date' => CarbonImmutable::today()->subDays(10)->format('Y-m-d'), 'metric' => 'sessions',
+            'dimension' => '', 'dimension_value' => '', 'dimension_hash' => '', 'value' => 5, 'is_final' => true, 'fetched_at' => now()]);
+        $starts = [];
+        Http::fake(self::TOKEN + [
+            'analyticsdata.googleapis.com/*' => function (Request $request) use (&$starts) {
+                $starts[$request['dimensions'][1]['name'] ?? 'total'] = $request['dateRanges'][0]['startDate'];
+
+                return Http::response(['rows' => [['dimensionValues' => [['value' => CarbonImmutable::today()->subDays(60)->format('Ymd')], ['value' => '20']],
+                    'metricValues' => array_fill(0, count($request['metrics']), ['value' => '7'])]]]);
+            },
+        ]);
+
+        app(SyncService::class)->run($source);
+        $backfill = CarbonImmutable::today()->subDays(config('integrations.backfill_days'))->format('Y-m-d');
+        $this->assertSame($backfill, $starts['hour'], 'chiều mới lấy lùi đủ 90 ngày');
+        $this->assertGreaterThan($backfill, $starts['total'], 'các phần khác chỉ lấy cửa sổ ghi đè');
+        $this->assertDatabaseHas('metrics_daily', ['data_source_id' => $source->id, 'dimension' => 'hour', 'dimension_value' => '20', 'metric' => 'sessions']);
+
+        // Lần sau đã có dữ liệu giờ → không lấy lùi nữa
+        app(SyncService::class)->run($source->fresh());
+        $this->assertGreaterThan($backfill, $starts['hour']);
+    }
+
     public function test_ga4_sync_stores_ai_traffic_under_own_dimensions(): void
     {
         $source = $this->googleSource();

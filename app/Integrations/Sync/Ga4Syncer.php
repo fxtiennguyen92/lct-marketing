@@ -6,6 +6,7 @@ use App\Integrations\Google\GoogleApi;
 use App\Integrations\IntegrationException;
 use App\Models\DataSource;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 class Ga4Syncer implements Syncer
 {
@@ -32,9 +33,14 @@ class Ga4Syncer implements Syncer
         ]);
         $rows += $writer->writeMetrics($source, $this->flatten($report, $cfg['totals']));
 
-        // Theo từng chiều phân tích
+        // Theo từng chiều phân tích. Chiều mới thêm (nguồn chưa có dòng nào) được lấy lùi đủ backfill_days,
+        // để widget mới có ngay lịch sử thay vì chỉ có vài ngày gần nhất
         foreach ($cfg['breakdowns'] as $dimension => $metrics) {
-            $rows += $this->breakdown($source, $range, $from, $to, $writer, $warnings, $dimension, $dimension, $metrics, $cfg['breakdown_limit']);
+            $bFrom = $this->isNewDimension($source, $dimension)
+                ? $from->min(CarbonImmutable::today()->subDays(config('integrations.backfill_days')))
+                : $from;
+            $bRange = [['startDate' => $bFrom->format('Y-m-d'), 'endDate' => $to->format('Y-m-d')]];
+            $rows += $this->breakdown($source, $bRange, $bFrom, $to, $writer, $warnings, $dimension, $dimension, $metrics, $cfg['breakdown_limit']);
         }
 
         // Riêng traffic từ trợ lý AI: cùng các chiều nhưng chỉ lấy phiên từ AI, lưu dưới tên chiều riêng
@@ -70,6 +76,11 @@ class Ga4Syncer implements Syncer
 
             return 0;
         }
+    }
+
+    private function isNewDimension(DataSource $source, string $dimension): bool
+    {
+        return ! DB::table('metrics_daily')->where('data_source_id', $source->id)->where('dimension', $dimension)->exists();
     }
 
     /** Phiên thuộc kênh AI Assistant của GA4, hoặc có nguồn khớp danh sách nền tảng AI. */

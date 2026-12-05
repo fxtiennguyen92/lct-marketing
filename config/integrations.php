@@ -36,6 +36,8 @@ return [
             'deviceCategory' => ['sessions', 'keyEvents'],
             'landingPage' => ['sessions', 'engagedSessions', 'keyEvents'],
             'sessionSource' => ['sessions', 'keyEvents'],
+            // Giờ trong ngày (00–23, theo múi giờ của property GA4) → widget "Giờ truy cập hiệu quả"
+            'hour' => ['sessions', 'engagedSessions', 'keyEvents'],
         ],
         'breakdown_limit' => 200,
 

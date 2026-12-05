@@ -120,6 +120,19 @@ class DemoSeeder extends Seeder
                     $push($ga, $d, 'keyEvents', round($s * 0.05 * $noise(0.6)), 'aiLandingPage', $page);
                 }
             }
+            // Theo giờ (120 ngày gần nhất): đông buổi tối, chuyển đổi tốt giờ trưa và tối
+            if ($i > 400 - 120) {
+                $curve = [0.6, 0.3, 0.2, 0.2, 0.3, 0.8, 1.6, 2.8, 3.9, 4.6, 5.0, 5.2, 5.6, 4.9, 4.6, 4.5, 4.4, 4.6, 5.3, 6.4, 7.6, 7.9, 6.2, 3.1];
+                $crByHour = fn ($h) => in_array($h, [11, 12, 13, 20, 21]) ? 0.045 : ($h < 7 ? 0.012 : 0.028);
+                $sum = array_sum($curve);
+                foreach ($curve as $h => $w) {
+                    $hs = round($sessions * $w / $sum * $noise(0.15));
+                    $hh = sprintf('%02d', $h);
+                    $push($ga, $d, 'sessions', $hs, 'hour', $hh);
+                    $push($ga, $d, 'engagedSessions', round($hs * 0.58), 'hour', $hh);
+                    $push($ga, $d, 'keyEvents', round($hs * $crByHour($h) * ($day->dayOfWeekIso >= 6 ? 0.8 : 1.1) * $noise(0.5)), 'hour', $hh);
+                }
+            }
             foreach ($devices as $dev => [$share, $cr]) {
                 $s = round($sessions * $share * $noise(0.08));
                 $push($ga, $d, 'sessions', $s, 'deviceCategory', $dev);
