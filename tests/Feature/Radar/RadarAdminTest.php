@@ -136,7 +136,8 @@ class RadarAdminTest extends TestCase
         $industry = Industry::where('name', 'Nội thất')->firstOrFail();
         $this->put(route('radar.admin.industries.update', $industry), ['name' => 'Nội thất', 'seasonal_events' => "Tết | 1 | | 45\nsai dòng", 'banned_terms' => 'rẻ nhất, số 1', 'is_active' => 1])->assertRedirect();
         $industry->refresh();
-        $this->assertSame([['name' => 'Tết', 'month' => 1, 'day' => null, 'lead_days' => 45]], $industry->seasonal_events);
+        // MySQL lưu JSON đã sắp lại thứ tự khoá, nên so giá trị không so thứ tự
+        $this->assertEquals([['name' => 'Tết', 'month' => 1, 'day' => null, 'lead_days' => 45]], $industry->seasonal_events);
         $this->assertSame(['rẻ nhất', 'số 1'], $industry->banned_terms);
 
         $this->post(route('radar.admin.commands.store'), ['type' => 'collect', 'collector' => 'google_trends'])->assertRedirect();
