@@ -147,6 +147,24 @@ class DashboardWidgetsTest extends TestCase
         $this->assertSame('AI Assistant', end($channels));
     }
 
+    public function test_ga4_hours_heatmap_shows_conversion_rate_by_weekday_and_slot(): void
+    {
+        $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);
+        $admin = User::factory()->admin()->create();
+        $demo = Company::where('name', 'Công ty Demo')->first();
+        $admin->update(['current_company_id' => $demo->id]);
+        $this->actingAs($admin);
+
+        $id = $demo->getOrCreateDashboard()->widgets()->where('type', 'ga4_hours')->value('id');
+        $this->assertNotNull($id, 'widget có sẵn trong bố cục mặc định');
+        $data = $this->getJson(route('widgets.data', $id).'?range=1m')->assertOk()->json('data');
+        $this->assertSame('heatmap', $data['kind']);
+        $this->assertSame('percent', $data['format']);
+        $this->assertSame('Tỷ lệ chuyển đổi', $data['value_label']);
+        $this->assertCount(56, $data['data'], '7 ngày × 8 khung giờ');
+        $this->assertStringContainsString('Tỷ lệ chuyển đổi cao nhất', $data['note']);
+    }
+
     public function test_cannot_read_widget_of_another_company(): void
     {
         $this->seed([DemoSeeder::class, DemoFacebookVideoSeeder::class]);

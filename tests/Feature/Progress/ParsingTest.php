@@ -52,8 +52,30 @@ class ParsingTest extends TestCase
         $this->assertSame('Thực tế KPIs', $h['labels'][9]);
 
         $m = ColumnMapper::auto($h['labels'])['mapping'];
-        $this->assertSame(['stt' => 0, 'channel' => 1, 'task' => 2, 'priority' => 3, 'plan_start' => 4, 'plan_end' => 5, 'plan_kpi' => 6,
+        $this->assertSame(['stt' => 0, 'channel' => 1, 'work_group' => null, 'business' => null, 'task' => 2, 'priority' => 3, 'plan_start' => 4, 'plan_end' => 5, 'plan_kpi' => 6,
             'actual_start' => 7, 'actual_end' => 8, 'actual_kpi' => 9], $m);
+    }
+
+    public function test_current_template_with_work_group_business_and_new_names(): void
+    {
+        $h = HeaderDetector::detect($this->cells(FakeSheet::currentTemplate()));
+        $this->assertTrue($h['two_rows']);
+        $this->assertSame('Thực tế Hoàn thành KPIs', $h['labels'][11]);
+        $m = ColumnMapper::auto($h['labels'])['mapping'];
+        $this->assertSame(['stt' => 0, 'channel' => 1, 'work_group' => 2, 'business' => 3, 'task' => 4, 'priority' => 5, 'plan_start' => 6, 'plan_end' => 7, 'plan_kpi' => 8,
+            'actual_start' => 9, 'actual_end' => 10, 'actual_kpi' => 11], $m);
+
+        // Một dòng tiêu đề, không ghi Dự kiến / Thực tế: "Hoàn thành KPIs" vẫn là KPI thực tế, không phải cột ngày
+        $single = ['STT', 'Kênh', 'Nhóm công việc', 'Nghiệp vụ', 'Công việc', 'Ưu tiên', 'Ngày bắt đầu', 'Ngày hoàn thành', 'KPIs', 'Ngày bắt đầu', 'Ngày hoàn thành', 'Hoàn thành KPIs', '% KPIs'];
+        $m = ColumnMapper::auto($single)['mapping'];
+        $this->assertSame([2, 3, 4], [$m['work_group'], $m['business'], $m['task']]);
+        $this->assertSame([6, 7, 8, 9, 10, 11], [$m['plan_start'], $m['plan_end'], $m['plan_kpi'], $m['actual_start'], $m['actual_end'], $m['actual_kpi']]);
+
+        // Nhóm việc / Nghiệp vụ gộp ô dọc được lấy theo dòng trên
+        $entries = array_values(array_filter(RowParser::parse($this->cells(FakeSheet::currentTemplate()), 0, $h['data_start'], ColumnMapper::auto($h['labels'])['mapping']), fn ($e) => $e['type'] === 'data'));
+        $this->assertSame(['Content', 'Sáng tạo nội dung'], [$entries[1]['values']['work_group'], $entries[1]['values']['business']]);
+        $this->assertSame(['channel', 'work_group', 'business'], $entries[1]['values']['carried']);
+        $this->assertSame('Quảng cáo', $entries[2]['values']['work_group']);
     }
 
     public function test_single_row_header_with_two_combos_uses_order(): void
@@ -73,7 +95,7 @@ class ParsingTest extends TestCase
             $this->assertNull($auto['mapping'][$f], $f);
         }
         $this->assertArrayNotHasKey('kpi_percent', $auto['mapping']);
-        $this->assertCount(3, $auto['notes']);
+        $this->assertCount(5, $auto['notes'], 'thiếu Nhóm việc, Nghiệp vụ + 3 ghi chú cũ');
     }
 
     public function test_rows_are_classified_and_computed(): void

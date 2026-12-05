@@ -55,6 +55,14 @@ class WidgetRegistry
                 'class' => Types\Ga4AiTraffic::class,
                 'w' => 6, 'h' => 7, 'min_w' => 4, 'min_h' => 6,
             ],
+            'ga4_hours' => [
+                'title' => 'Giờ truy cập hiệu quả',
+                'description' => 'Khung giờ và ngày trong tuần khách vào website nhiều nhất và có tỷ lệ chuyển đổi cao nhất.',
+                'provider' => Provider::Ga4,
+                'group' => 'Website (GA4)',
+                'class' => Types\Ga4Hours::class,
+                'w' => 6, 'h' => 5, 'min_w' => 4, 'min_h' => 4,
+            ],
             'ga4_landing_pages' => [
                 'title' => 'Trang đích',
                 'description' => 'Phiên, tỷ lệ tương tác và chuyển đổi theo trang đích.',
@@ -244,6 +252,7 @@ class WidgetRegistry
             ['type' => 'fb_heatmap', 'x' => 6, 'y' => 23, 'w' => 6, 'h' => 6],
             ['type' => 'fb_content_types', 'x' => 0, 'y' => 29, 'w' => 6, 'h' => 5],
             ['type' => 'fb_audience_split', 'x' => 6, 'y' => 29, 'w' => 6, 'h' => 5],
+            ['type' => 'ga4_hours', 'x' => 0, 'y' => 34, 'w' => 6, 'h' => 5],
         ];
     }
 

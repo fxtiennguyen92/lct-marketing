@@ -42,6 +42,21 @@ class FakeSheet
         ];
     }
 
+    /** Mẫu hiện tại: thêm Nhóm việc, Nghiệp vụ; Ngày bắt đầu / Ngày hoàn thành / Hoàn thành KPIs. */
+    public static function currentTemplate(): array
+    {
+        $d = fn ($x) => self::date($x);
+
+        return [
+            ['STT', 'Kênh', 'Nhóm việc', 'Nghiệp vụ', 'Công việc', 'Ưu tiên', 'Dự kiến', '', '', 'Thực tế', '', '', '% KPIs'],
+            ['', '', '', '', '', '', 'Ngày bắt đầu', 'Ngày hoàn thành', 'KPIs', 'Ngày bắt đầu', 'Ngày hoàn thành', 'Hoàn thành KPIs', ''],
+            [1, 'Facebook', 'Content', 'Sáng tạo nội dung', 'Viết 8 bài', 'Cao', $d('2026-12-01'), $d('2026-12-08'), 8, $d('2026-12-01'), $d('2026-12-09'), 8, ''],
+            [2, '', '', '', 'Thiết kế 8 ảnh', 'Cao', $d('2026-12-02'), $d('2026-12-10'), 8, $d('2026-12-04'), '', 5, ''],
+            [3, 'Facebook', 'Quảng cáo', 'Chạy ads', 'Chạy ads Noel', 'Trung bình', $d('2026-12-05'), $d('2026-12-20'), 100, '', '', '', ''],
+            [4, 'Website', 'Content', 'SEO', 'Bài SEO Tết', 'Thấp', $d('2026-11-20'), $d('2026-11-30'), 4, '', '', '', ''],
+        ];
+    }
+
     /** Mẫu cũ: STT ở B2, chỉ một bộ Start / Deadline / KPIs (thực tế). */
     public static function oldTemplate(): array
     {

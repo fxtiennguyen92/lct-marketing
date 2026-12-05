@@ -147,18 +147,19 @@ class DetailTables
         $rows = array_map(fn ($d) => [
             'day' => $p['y'][$d[1]] ?? '',
             'day_order' => $d[1],
+            'slot_order' => $d[0],
             'slot' => $p['x'][$d[0]] ?? '',
             'value' => $d[2],
             'count' => $d[3] ?? null,
         ], $p['data']);
-        usort($rows, fn ($a, $b) => [$a['day_order'], $a['slot']] <=> [$b['day_order'], $b['slot']]);
+        usort($rows, fn ($a, $b) => [$a['day_order'], $a['slot_order']] <=> [$b['day_order'], $b['slot_order']]);
 
-        return ['title' => 'Theo ngày và giờ đăng', 'columns' => [
+        return ['title' => $p['table_title'] ?? 'Theo ngày và giờ đăng', 'columns' => array_merge([
             ['key' => 'day', 'label' => 'Ngày trong tuần', 'format' => 'text'],
             ['key' => 'slot', 'label' => 'Khung giờ', 'format' => 'text'],
-            ['key' => 'value', 'label' => 'Tỷ lệ tương tác TB', 'format' => $p['format'] ?? 'percent', 'align' => 'right'],
-            ['key' => 'count', 'label' => 'Số bài', 'format' => 'number', 'align' => 'right'],
-        ], 'rows' => array_map(fn ($r) => array_diff_key($r, ['day_order' => 1]), $rows)];
+            ['key' => 'value', 'label' => $p['value_label'] ?? 'Tỷ lệ tương tác TB', 'format' => $p['format'] ?? 'percent', 'align' => 'right'],
+            ['key' => 'count', 'label' => $p['count_label'] ?? 'Số bài', 'format' => 'number', 'align' => 'right'],
+        ]), 'rows' => array_map(fn ($r) => array_diff_key($r, ['day_order' => 1, 'slot_order' => 1]), $rows)];
     }
 
     private static function fromList(array $p): array

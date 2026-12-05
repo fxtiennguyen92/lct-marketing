@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ReportController extends Controller
 {
+    /** Ô lọc theo cột chữ; giá trị "__none__" = ô trống trong file. */
+    public const FILTER_FIELDS = ['channel', 'business', 'work_group'];
+
     public function index(Request $request, Company $company)
     {
         $files = $this->files($request, $company);
@@ -30,8 +33,8 @@ class ReportController extends Controller
         }
         $range = $this->range($request);
         $today = now()->toDateString();
-        $tasks = $this->query($company, $range, $request->input('channel'))
-            ->get(['id', 'channel', 'status', 'plan_start', 'plan_end', 'actual_start', 'actual_end', 'start_delay_days', 'end_delay_days', 'completion_percent']);
+        $tasks = $this->query($company, $range, $request)
+            ->get(['id', 'channel', 'work_group', 'business', 'status', 'plan_start', 'plan_end', 'actual_start', 'actual_end', 'start_delay_days', 'end_delay_days', 'completion_percent']);
 
         return view('progress::report.index', [
             'company' => $company,
@@ -39,8 +42,10 @@ class ReportController extends Controller
             'range' => $range,
             'today' => $today,
             'summary' => Report::summarize($tasks, $today),
-            'channels' => Report::byChannel($tasks, $today),
-            'channelOptions' => $this->channelOptions($company),
+            'channels' => Report::byField($tasks, 'channel', $today),
+            'businesses' => Report::byField($tasks, 'business', $today),
+            'workGroups' => Report::shares($tasks, 'work_group'),
+            'options' => $this->options($company),
             'filters' => $this->filters($request, $range),
         ]);
     }
@@ -55,7 +60,7 @@ class ReportController extends Controller
         $today = now()->toDateString();
         $status = $request->input('status');
 
-        $list = $this->query($company, $range, $request->input('channel'))
+        $list = $this->query($company, $range, $request)
             ->when(in_array($status, array_keys(ProgressTask::STATUSES), true), fn ($q) => $q->where('status', $status))
             ->when($status === 'start_late', fn ($q) => $q->startLate($today))
             ->when($status === 'end_late', fn ($q) => $q->endLate($today))
@@ -70,7 +75,7 @@ class ReportController extends Controller
             'range' => $range,
             'today' => $today,
             'list' => $list,
-            'channelOptions' => $this->channelOptions($company),
+            'options' => $this->options($company),
             'filters' => $this->filters($request, $range) + ['status' => $status, 'q' => $request->input('q')],
         ]);
     }
@@ -135,17 +140,27 @@ class ReportController extends Controller
      * Task thuộc khoảng ngày khi khoảng thời gian của task (bắt đầu → kết thúc, ưu tiên ngày dự kiến,
      * thiếu thì dùng ngày thực tế) giao với khoảng đã chọn.
      */
-    private function query(Company $company, array $range, ?string $channel): Builder
+    private function query(Company $company, array $range, Request $request): Builder
     {
-        return ProgressTask::where('company_id', $company->id)
+        $q = ProgressTask::where('company_id', $company->id)
             ->when($range['to'], fn ($q, $to) => $q->whereRaw('COALESCE(plan_start, actual_start, plan_end, actual_end) <= ?', [$to]))
-            ->when($range['from'], fn ($q, $from) => $q->whereRaw('COALESCE(plan_end, actual_end, plan_start, actual_start) >= ?', [$from]))
-            ->when($channel, fn ($q) => $channel === '__none__' ? $q->whereNull('channel') : $q->where('channel', $channel));
+            ->when($range['from'], fn ($q, $from) => $q->whereRaw('COALESCE(plan_end, actual_end, plan_start, actual_start) >= ?', [$from]));
+        foreach (self::FILTER_FIELDS as $field) {
+            $value = $request->input($field);
+            if (is_string($value) && $value !== '') {
+                $value === '__none__' ? $q->whereNull($field) : $q->where($field, $value);
+            }
+        }
+
+        return $q;
     }
 
-    private function channelOptions(Company $company)
+    /** Giá trị có trong dữ liệu của công ty, cho các ô lọc Kênh / Nghiệp vụ / Nhóm việc. */
+    private function options(Company $company): array
     {
-        return ProgressTask::where('company_id', $company->id)->whereNotNull('channel')->distinct()->orderBy('channel')->pluck('channel');
+        $values = fn (string $field) => ProgressTask::where('company_id', $company->id)->whereNotNull($field)->distinct()->orderBy($field)->pluck($field);
+
+        return ['channel' => $values('channel'), 'business' => $values('business'), 'work_group' => $values('work_group')];
     }
 
     /** Tham số lọc giữ lại khi chuyển giữa trang tổng quan và chi tiết. */
@@ -154,7 +169,7 @@ class ReportController extends Controller
         return [
             'from' => $range['from'] ?? '',
             'to' => $range['to'] ?? '',
-        ] + array_filter(['channel' => $request->input('channel')], fn ($v) => $v !== null && $v !== '');
+        ] + array_filter($request->only(self::FILTER_FIELDS), fn ($v) => $v !== null && $v !== '');
     }
 
     private function date(?string $value): ?string

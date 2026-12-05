@@ -113,7 +113,10 @@ class Importer
                 $rows[] = [
                     'company_id' => $source->company_id, 'source_id' => $source->id, 'sheet_id' => $sheet->id, 'sheet_title' => $sheet->title,
                     'row_number' => $e['row'], 'group_name' => $e['group'], 'stt' => $v['stt'] ? mb_substr($v['stt'], 0, 30) : null,
-                    'channel' => $v['channel'] ? mb_substr($v['channel'], 0, 255) : null, 'task' => $v['task'],
+                    'channel' => $v['channel'] ? mb_substr($v['channel'], 0, 255) : null,
+                    'work_group' => $v['work_group'] ? mb_substr($v['work_group'], 0, 255) : null,
+                    'business' => $v['business'] ? mb_substr($v['business'], 0, 255) : null,
+                    'task' => $v['task'],
                     'priority' => $v['priority'] ? mb_substr($v['priority'], 0, 60) : null,
                     'plan_start' => $v['plan_start'], 'plan_end' => $v['plan_end'], 'plan_kpi' => $v['plan_kpi'],
                     'plan_kpi_text' => $v['plan_kpi_text'] ? mb_substr($v['plan_kpi_text'], 0, 255) : null,

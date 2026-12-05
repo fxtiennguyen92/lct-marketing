@@ -1,33 +1,54 @@
 @extends('layouts.company', ['title' => 'Chi tiết tiến độ'])
 @section('page')
-@php($statusOptions = \App\Modules\Progress\Models\ProgressTask::STATUSES + ['start_late' => 'Bắt đầu chậm', 'end_late' => 'Hoàn thành chậm'])
+@php($statusOptions = \App\Modules\Progress\Models\ProgressTask::STATUSES + \App\Modules\Progress\Models\ProgressTask::LATE)
 @include('progress::report.header', ['heading' => 'Chi tiết tiến độ',
     'slot' => new \Illuminate\Support\HtmlString(
-        '<div><label class="label" for="status">Trạng thái</label><select class="select w-auto" id="status" name="status"><option value="">Mọi trạng thái</option>'
+        view('progress::report.select', ['field' => 'work_group', 'label' => 'Nhóm việc', 'all' => 'Tất cả nhóm việc', 'options' => $options, 'filters' => $filters])->render()
+        .'<div><label class="label" for="status">Trạng thái</label><select class="select w-auto" id="status" name="status"><option value="">Mọi trạng thái</option>'
         .collect($statusOptions)->map(fn ($l, $k) => '<option value="'.e($k).'"'.(($filters['status'] ?? '') === $k ? ' selected' : '').'>'.e($l).'</option>')->implode('')
-        .'</select></div><div><label class="label" for="q">Tìm</label><input class="input w-52" id="q" name="q" value="'.e($filters['q'] ?? '').'" placeholder="Công việc, nhóm…"></div>'
+        .'</select></div><div><label class="label" for="q">Tìm</label><input class="input w-52" id="q" name="q" value="'.e($filters['q'] ?? '').'" placeholder="Công việc, mục…"></div>'
     )])
 @php($fmt = fn ($d) => $d?->format('d/m/Y') ?? '')
 @php($num = fn ($n) => $n === null ? null : rtrim(rtrim(number_format($n, 2, ',', '.'), '0'), ','))
+{{-- Cột thuộc nhóm Thực tế: nền đậm hơn để tách khỏi Dự kiến. Viền trái từng ô tiêu đề (bảng gộp viền nên không bị đôi). --}}
+@php($actual = 'bg-surface-3')
+@php($bl = 'border-l border-line')
 
 <section class="card overflow-x-auto">
     <header class="px-4 py-3 border-b border-line"><h2 class="font-semibold text-[14px]">{{ number_format($list->total(), 0, ',', '.') }} task <span class="font-normal text-ink-3 text-xs">· mới nhất trước</span></h2></header>
     <table class="table text-[13px]">
         <thead>
-            <tr><th rowspan="2">Công việc</th><th rowspan="2">Kênh</th><th colspan="3" class="text-center">Dự kiến</th><th colspan="3" class="text-center">Thực tế</th><th rowspan="2" class="text-right">% HT</th><th rowspan="2">Trạng thái</th></tr>
-            <tr><th>Start</th><th>Deadline</th><th class="text-right">KPIs</th><th>Start</th><th>Deadline</th><th class="text-right">KPIs</th></tr>
+            <tr>
+                <th rowspan="2" class="align-middle">Công việc</th>
+                <th rowspan="2" class="align-middle {{ $bl }}">Kênh</th>
+                <th rowspan="2" class="align-middle {{ $bl }}">Nhóm việc</th>
+                <th rowspan="2" class="align-middle {{ $bl }}">Nghiệp vụ</th>
+                <th rowspan="2" class="align-middle {{ $bl }}">Ưu tiên</th>
+                <th colspan="3" class="text-center {{ $bl }}">Dự kiến</th>
+                <th colspan="3" class="text-center {{ $bl }} bg-surface-3 text-ink">Thực tế</th>
+                <th rowspan="2" class="align-middle text-right {{ $bl }}" title="Hoàn thành KPIs ÷ KPIs dự kiến">% HT</th>
+                <th rowspan="2" class="align-middle {{ $bl }}">Trạng thái</th>
+            </tr>
+            <tr>
+                {{-- left-auto: ô đầu của dòng tiêu đề thứ 2 không phải cột Công việc nên không ghim khi cuộn ngang --}}
+                <th class="{{ $bl }} left-auto">Ngày bắt đầu</th><th class="{{ $bl }}">Ngày hoàn thành</th><th class="text-right {{ $bl }}">KPIs</th>
+                <th class="{{ $bl }} bg-surface-3 text-ink">Ngày bắt đầu</th><th class="{{ $bl }} bg-surface-3 text-ink">Ngày hoàn thành</th><th class="text-right {{ $bl }} bg-surface-3 text-ink">Hoàn thành KPIs</th>
+            </tr>
         </thead>
         <tbody>
         @forelse ($list as $t)
             <tr>
-                <td class="max-w-[340px]"><div class="font-medium">{{ \Illuminate\Support\Str::limit($t->task, 120) ?: '(không tên)' }}</div>
-                    <div class="text-xs text-ink-3">{{ $files->count() > 1 ? $t->source?->title.' · ' : '' }}{{ $t->sheet_title }} · dòng {{ $t->row_number }}{{ $t->group_name ? ' · '.$t->group_name : '' }}{{ $t->priority ? ' · ưu tiên '.$t->priority : '' }}</div>
+                <td class="min-w-[220px] max-w-[320px]"><div class="font-medium">{{ \Illuminate\Support\Str::limit($t->task, 120) ?: '(không tên)' }}</div>
+                    <div class="text-xs text-ink-3">{{ $files->count() > 1 ? $t->source?->title.' · ' : '' }}{{ $t->sheet_title }} · dòng {{ $t->row_number }}{{ $t->group_name ? ' · '.$t->group_name : '' }}</div>
                     @if ($t->warnings)<div class="text-xs text-warning" title="{{ implode(' · ', $t->warnings) }}"><i class="ti ti-alert-triangle"></i> {{ count($t->warnings) }} ô trong file cần xem lại</div>@endif</td>
-                <td>{{ $t->channel }}</td>
+                <td class="whitespace-nowrap">{{ $t->channel }}</td>
+                <td class="whitespace-nowrap">{{ $t->work_group }}</td>
+                <td class="whitespace-nowrap">{{ $t->business }}</td>
+                <td class="whitespace-nowrap">{{ $t->priority }}</td>
                 <td class="whitespace-nowrap">{{ $fmt($t->plan_start) }}</td><td class="whitespace-nowrap">{{ $fmt($t->plan_end) }}</td>
                 <td class="text-right num">{{ $num($t->plan_kpi) ?? $t->plan_kpi_text }}</td>
-                <td class="whitespace-nowrap">{{ $fmt($t->actual_start) }}</td><td class="whitespace-nowrap">{{ $fmt($t->actual_end) }}</td>
-                <td class="text-right num">{{ $num($t->actual_kpi) ?? $t->actual_kpi_text }}</td>
+                <td class="whitespace-nowrap {{ $actual }}">{{ $fmt($t->actual_start) }}</td><td class="whitespace-nowrap {{ $actual }}">{{ $fmt($t->actual_end) }}</td>
+                <td class="text-right num {{ $actual }}">{{ $num($t->actual_kpi) ?? $t->actual_kpi_text }}</td>
                 <td class="text-right num">{{ $t->completion_percent !== null ? round($t->completion_percent).'%' : '' }}</td>
                 <td>
                     <div class="flex flex-wrap gap-1">
@@ -37,7 +58,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="10" class="text-center text-ink-2 py-8">Không có task khớp bộ lọc.</td></tr>
+            <tr><td colspan="13" class="text-center text-ink-2 py-8">Không có task khớp bộ lọc.</td></tr>
         @endforelse
         </tbody>
     </table>

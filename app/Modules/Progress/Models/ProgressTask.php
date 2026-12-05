@@ -10,7 +10,10 @@ class ProgressTask extends Model
 {
     protected $guarded = [];
 
-    public const STATUSES = ['not_started' => 'Chưa bắt đầu', 'in_progress' => 'Đang thực hiện', 'done' => 'Hoàn thành'];
+    public const STATUSES = ['not_started' => 'Chưa thực hiện', 'in_progress' => 'Đang thực hiện', 'done' => 'Hoàn tất'];
+
+    /** Hai trạng thái trễ, tính thêm bên cạnh trạng thái chính (một task có thể vừa Hoàn tất vừa Hoàn thành chậm). */
+    public const LATE = ['start_late' => 'Bắt đầu chậm', 'end_late' => 'Hoàn thành chậm'];
 
     protected function casts(): array
     {
@@ -57,7 +60,7 @@ class ProgressTask extends Model
         if (($this->end_delay_days ?? 0) > 0) {
             $out[] = ["Hoàn thành trễ {$this->end_delay_days} ngày", 'danger'];
         } elseif ($this->status !== 'done' && $this->plan_end && $this->plan_end->toDateString() < $today) {
-            $out[] = ['Quá deadline '.$days($this->plan_end).' ngày', 'danger'];
+            $out[] = ['Quá ngày hoàn thành '.$days($this->plan_end).' ngày', 'danger'];
         }
 
         return $out;

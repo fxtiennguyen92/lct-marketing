@@ -12,7 +12,7 @@ namespace App\Modules\Progress\Support;
  */
 class HeaderDetector
 {
-    private const SUB_KEYWORDS = ['start', 'deadline', 'kpi', 'bat dau', 'ket thuc'];
+    private const SUB_KEYWORDS = ['start', 'deadline', 'kpi', 'bat dau', 'ket thuc', 'hoan thanh'];
 
     /**
      * @param  array<int, array<int, array{v: mixed, f: string}>>  $rows

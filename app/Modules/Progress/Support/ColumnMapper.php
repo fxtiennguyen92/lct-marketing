@@ -5,7 +5,8 @@ namespace App\Modules\Progress\Support;
 /**
  * Tự đoán cột nào là trường nào, dựa trên tên cột (và kiểu dữ liệu để gợi ý).
  *
- * Start / Deadline / KPIs:
+ * Ngày bắt đầu (Start) / Ngày hoàn thành (Deadline) / KPIs:
+ *   - "Hoàn thành KPIs" là KPI thực tế
  *   - tên có "dự kiến / kế hoạch / plan" → dự kiến; "thực tế / actual" → thực tế
  *   - không ghi rõ và có 2 cột cùng loại → cột đầu là dự kiến, cột sau là thực tế
  *   - chỉ có 1 cột (mẫu cũ, thường là thực tế) → ĐỂ TRỐNG cho người dùng tự chọn, kèm ghi chú
@@ -15,14 +16,18 @@ class ColumnMapper
     private const PATTERNS = [
         'stt' => ['^stt$'],
         'channel' => ['\bkenh\b', '\bchannel\b', 'nen tang'],
+        // Trước "Công việc" để "Nhóm công việc" không bị nhận nhầm là cột Công việc
+        'work_group' => ['nhom viec', 'nhom cong viec', 'loai viec', 'loai cong viec'],
+        'business' => ['nghiep vu'],
         'task' => ['cong viec', 'hang muc', 'noi dung', 'dau viec', '\btask\b'],
         'priority' => ['uu tien', 'priority'],
     ];
 
+    // KPI xét trước: "Hoàn thành KPIs" là cột KPI thực tế, không phải cột ngày hoàn thành
     private const KINDS = [
+        'kpi' => ['\bkpi'],
         'start' => ['\bstart\b', 'bat dau'],
         'end' => ['deadline', 'ket thuc', 'hoan thanh', '\bend\b', '\bhan\b'],
-        'kpi' => ['\bkpi'],
     ];
 
     private const PLAN_WORDS = ['du kien', 'ke hoach', '\bplan'];
@@ -67,9 +72,10 @@ class ColumnMapper
             $plan = $actual = null;
             $unlabeled = [];
             foreach ($cols as $i) {
+                $used[$i] = true;
                 if (self::match($norm[$i], self::PLAN_WORDS)) {
                     $plan ??= $i;
-                } elseif (self::match($norm[$i], self::ACTUAL_WORDS)) {
+                } elseif (self::match($norm[$i], self::ACTUAL_WORDS) || ($kind === 'kpi' && self::match($norm[$i], ['hoan thanh']))) {
                     $actual ??= $i;
                 } else {
                     $unlabeled[] = $i;
