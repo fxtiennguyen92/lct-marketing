@@ -4,7 +4,7 @@ Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **
 
 - Laravel 12 · PHP 8.3 · MySQL 8
 - Blade + Alpine.js + Gridstack.js (kéo thả widget) + Apache ECharts (biểu đồ)
-- Tailwind CSS 4, font Be Vietnam Pro, bảng màu "Midnight và Cyan", sáng/tối
+- Tailwind CSS 4, font Be Vietnam Pro, bảng màu mặc định "Mist blue", sáng/tối
 - Toàn bộ thư viện là mã nguồn mở, miễn phí
 
 ## Tính năng
@@ -12,7 +12,7 @@ Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **
 | | |
 |---|---|
 | Phân quyền | **Quản trị / Quản lý**: xem mọi công ty, kết nối nguồn dữ liệu, quản lý user. **Người dùng**: chỉ xem các công ty được gán; có nhiều công ty thì chọn sau khi đăng nhập. |
-| Dashboard | Một dashboard cho mỗi công ty. Menu Widget để thêm và chỉnh sửa; nhấn giữ widget để vào chế độ chỉnh sửa (kéo thả, đổi kích thước, gỡ); bố cục tự lưu. Mobile tự xếp 1 cột. Ba bảng màu A/B/C, sáng/tối; lựa chọn bảng màu được lưu cho tài khoản khách hàng. |
+| Dashboard | Một dashboard cho mỗi công ty. Menu Widget để thêm và chỉnh sửa; nhấn giữ widget để vào chế độ chỉnh sửa (kéo thả, đổi kích thước, gỡ); bố cục tự lưu. Mobile tự xếp 1 cột. Tám bảng màu (Mist blue — mặc định, Midnight và Cyan, Graphite và Cobalt, Ink và Vermilion, Tropical, Sorbet, Navy heritage, Vintage earth), sáng/tối; lựa chọn bảng màu được lưu cho tài khoản khách hàng. |
 | Khoảng thời gian | 7 ngày, 1/3/6 tháng, 1 năm hoặc tuỳ chọn; xem theo ngày, tuần, tháng; so với kỳ trước hoặc cùng kỳ năm trước. |
 | Kiểm tra kết nối | Nút "Kiểm tra kết nối" gọi thử API. Widget của nguồn chưa sẵn sàng hiện lý do và nút kết nối. |
 | Instagram | Tự phát hiện tài khoản Instagram Business/Creator liên kết với Page. Không có → widget báo "không khả dụng". |
@@ -25,6 +25,29 @@ GA4: Lưu lượng truy cập · Hiệu quả theo kênh · Traffic từ AI · T
 Search Console: Hiệu suất tìm kiếm · Phân bố thứ hạng · Cơ hội SEO · Từ khóa biến động · Thương hiệu và không thương hiệu
 Facebook: Lượt xem · Người theo dõi · Bài đăng nổi bật · Giờ đăng hiệu quả
 Instagram: Tổng quan Instagram
+
+## Module Tiến độ thực hiện (Google Sheet tiến độ)
+
+Nằm trong `app/Modules/Progress`. Nguồn dữ liệu → **Google Sheet tiến độ** (admin/manager): dán link chia sẻ, bấm Kiểm tra.
+
+- Đọc bằng Google Sheets API với Service Account chung: chia sẻ file cho email Service Account (hoặc "Bất kỳ ai có đường liên kết"), và bật **Google Sheets API** trong Google Cloud project của Service Account.
+- Một công ty kết nối được nhiều file (vd quý 1, quý 2). Nhập file nào chỉ thay dữ liệu của file đó; xoá file chỉ xoá dữ liệu của file đó.
+- Chỉ đọc sheet có tên bắt đầu bằng "Timeline " (có dấu cách). Dòng tiêu đề tìm theo ô "STT" (ưu tiên A1:C5), hiểu tiêu đề 2 dòng (Dự kiến / Thực tế ở dòng trên), bỏ qua dòng nhóm và dòng tiêu đề lặp lại giữa file, lấy Kênh theo dòng trên khi ô bị gộp.
+- Chọn cột theo từng sheet (tab); sheet cùng tiêu đề cột dùng chung cách chọn. Lưu bằng AJAX, một cột có thể dùng cho nhiều trường. Sheet để "Bỏ qua" bị khoá. Chỉ sheet đã lưu cách chọn cột mới được nhập. Mẫu cũ chỉ có một bộ Start/Deadline/KPIs: hệ thống để trống, người dùng chọn tay.
+- Lưu vào `progress_tasks`: kênh, ngày bắt đầu/kết thúc/KPI dự kiến và thực tế, số ngày trễ, % hoàn thành (= KPI thực tế ÷ KPI dự kiến), trạng thái. Báo cáo ở menu trái **Tiến độ thực hiện** (chỉ hiện khi công ty đã kết nối).
+
+## Module Radar (trend, đối thủ, gợi ý nội dung)
+
+Toàn bộ nằm trong `app/Modules/Radar` (provider, config, migration, model, controller, view). Dữ liệu do chương trình
+**lct-marketing-radar** (repo riêng, chạy trên PC hoặc VPS) thu thập và đẩy lên qua `/radar-api`, ký HMAC bằng `RADAR_SECRET`.
+
+| | |
+|---|---|
+| Ai thấy | Quản trị viên: khu vực vận hành *Radar* (mọi ngành, mọi công ty). Khách: trang *Radar* của công ty khi công ty được bật module **và** `RADAR_CUSTOMER_ACCESS=true` |
+| Admin xem | Dữ liệu thô từng nguồn (lọc, biểu đồ, xuất CSV), trend (ẩn/ghim), chấm điểm từng bước, ý tưởng, kế hoạch tháng, lần chạy, nhật ký AI kèm prompt và chi phí, trang Thử nghiệm, cấu hình ngành / nguồn 3 tầng / hồ sơ công ty |
+| Cấu hình | `.env`: `RADAR_SECRET` (giống bên radar), `RADAR_CUSTOMER_ACCESS`, `RADAR_RAW_RETENTION_DAYS`, `RADAR_ALERT_EMAIL`; API key Anthropic nhập ở Radar → Cấu hình |
+| Ngành mẫu | `php artisan db:seed --class="App\\Modules\\Radar\\Database\\RadarSeeder"` |
+| Lệnh | `radar:prune` (xoá dữ liệu thô quá hạn, chạy hằng ngày), `radar:check-stale` (cảnh báo khi radar ngừng gửi, chạy mỗi giờ) |
 
 ## Lưu trữ và quy tắc ghi đè
 

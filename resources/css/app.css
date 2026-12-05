@@ -9,11 +9,13 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../app/Modules/**/*.blade.php';
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /*
- * Bảng màu C — Midnight và Cyan (mặc định). A và B khai báo ngay bên dưới.
+ * Bảng màu C — Midnight và Cyan (giá trị gốc trong :root). Các bảng A, B, D–H khai báo ngay bên dưới;
+ * mặc định hiển thị là H — Mist blue (xem User::DEFAULT_PALETTE).
  * Mọi màu đều đọc từ biến CSS để Tailwind, ECharts và bản in dùng chung một nguồn.
  */
 :root {
@@ -206,6 +208,306 @@
     --series-5: #6e7280;
     --series-6: #7cc59a;
     --focus: 0 0 0 3px rgb(255 122 82 / 0.3);
+}
+
+/* Bảng màu D — Tropical: tươi, tương phản cao giữa các series */
+[data-palette='d'] {
+    --bg: #f4f9fa;
+    --surface: #ffffff;
+    --surface-2: #f8fbfc;
+    --surface-3: #e9f2f4;
+    --border: #d6e4e8;
+    --border-strong: #bdd0d6;
+    --text: #073b4c;
+    --text-2: #4f6b75;
+    --text-3: #7f979f;
+    --accent: #118ab2;
+    --accent-strong: #0d6f90;
+    --accent-soft: rgb(17 138 178 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgb(220 38 38 / 0.1);
+    --warning: #b45309;
+    --warning-soft: rgb(217 119 6 / 0.12);
+    --compare: #bccbd0;
+    --series-1: #118ab2;
+    --series-2: #ef476f;
+    --series-3: #05b68a;
+    --series-4: #f2b134;
+    --series-5: #073b4c;
+    --series-6: #8a9ba8;
+    --focus: 0 0 0 3px rgb(17 138 178 / 0.25);
+}
+[data-palette='d'][data-theme='dark'] {
+    --bg: #04161d;
+    --surface: #0a222b;
+    --surface-2: #0e2933;
+    --surface-3: #13313c;
+    --border: #17353f;
+    --border-strong: #245061;
+    --text: #e6f3f6;
+    --text-2: #8fb0bb;
+    --text-3: #5b7c87;
+    --accent: #3cc3e8;
+    --accent-strong: #7dd8f0;
+    --accent-soft: rgb(60 195 232 / 0.14);
+    --on-accent: #03141a;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #244652;
+    --series-1: #3cc3e8;
+    --series-2: #ff6b8b;
+    --series-3: #2ee6b4;
+    --series-4: #ffd166;
+    --series-5: #b8d4de;
+    --series-6: #7c8fa0;
+    --focus: 0 0 0 3px rgb(60 195 232 / 0.3);
+}
+
+/* Bảng màu E — Sorbet: tươi nhưng dịu, nền kem ấm */
+[data-palette='e'] {
+    --bg: #fbf8f4;
+    --surface: #ffffff;
+    --surface-2: #fdfbf8;
+    --surface-3: #f4efe8;
+    --border: #e9e1d6;
+    --border-strong: #d8ccbd;
+    --text: #1f2a33;
+    --text-2: #6a6f78;
+    --text-3: #8a8f97;
+    --accent: #c86400;
+    --accent-strong: #a35100;
+    --accent-soft: rgb(200 100 0 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgb(220 38 38 / 0.1);
+    --warning: #a16207;
+    --warning-soft: rgb(202 138 4 / 0.12);
+    --compare: #d8cfc3;
+    --series-1: #fb8500;
+    --series-2: #219ebc;
+    --series-3: #7fb35a;
+    --series-4: #f2a900;
+    --series-5: #f06f8a;
+    --series-6: #023047;
+    --focus: 0 0 0 3px rgb(200 100 0 / 0.25);
+}
+[data-palette='e'][data-theme='dark'] {
+    --bg: #14100c;
+    --surface: #1e1913;
+    --surface-2: #241e17;
+    --surface-3: #2c251d;
+    --border: #332b22;
+    --border-strong: #4a3f32;
+    --text: #f7f1ea;
+    --text-2: #b3a898;
+    --text-3: #7d7366;
+    --accent: #ff9e3d;
+    --accent-strong: #ffbb75;
+    --accent-soft: rgb(255 158 61 / 0.14);
+    --on-accent: #1f0e00;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #3e352a;
+    --series-1: #ff9e3d;
+    --series-2: #4fc3e0;
+    --series-3: #a5d585;
+    --series-4: #ffc933;
+    --series-5: #ffa3b4;
+    --series-6: #c9d6e0;
+    --focus: 0 0 0 3px rgb(255 158 61 / 0.3);
+}
+
+/* Bảng màu F — Navy heritage: cổ điển, navy chủ đạo, vàng đồng để nhấn */
+[data-palette='f'] {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #f8f9fa;
+    --surface-3: #eceef2;
+    --border: #dde0e6;
+    --border-strong: #c6cbd4;
+    --text: #1b2a41;
+    --text-2: #5d6779;
+    --text-3: #8a92a1;
+    --accent: #1b2a41;
+    --accent-strong: #0f1a2b;
+    --accent-soft: rgb(27 42 65 / 0.08);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #b91c1c;
+    --danger-soft: rgb(185 28 28 / 0.1);
+    --warning: #a16207;
+    --warning-soft: rgb(202 138 4 / 0.12);
+    --compare: #c6cbd4;
+    --series-1: #1b2a41;
+    --series-2: #b08d57;
+    --series-3: #a23e48;
+    --series-4: #5b7fa3;
+    --series-5: #9da3b4;
+    --series-6: #5e8c6a;
+    --focus: 0 0 0 3px rgb(27 42 65 / 0.25);
+}
+[data-palette='f'][data-theme='dark'] {
+    --bg: #0a0f18;
+    --surface: #121a27;
+    --surface-2: #16202f;
+    --surface-3: #1c2738;
+    --border: #222d3f;
+    --border-strong: #334156;
+    --text: #eef1f6;
+    --text-2: #9aa4b5;
+    --text-3: #677286;
+    --accent: #d4b07a;
+    --accent-strong: #e6caa0;
+    --accent-soft: rgb(212 176 122 / 0.14);
+    --on-accent: #1a1208;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #2c3850;
+    --series-1: #c3cfe2;
+    --series-2: #d4b07a;
+    --series-3: #e07a84;
+    --series-4: #7fa6cc;
+    --series-5: #6f7890;
+    --series-6: #86b892;
+    --focus: 0 0 0 3px rgb(212 176 122 / 0.3);
+}
+
+/* Bảng màu G — Vintage earth: tông đất ấm, nền giấy cũ */
+[data-palette='g'] {
+    --bg: #f5f1e8;
+    --surface: #fffdf8;
+    --surface-2: #faf7f0;
+    --surface-3: #efe9dc;
+    --border: #e2d9c8;
+    --border-strong: #cfc3ad;
+    --text: #2b2d3e;
+    --text-2: #6b6a62;
+    --text-3: #959083;
+    --accent: #3d405b;
+    --accent-strong: #2b2d42;
+    --accent-soft: rgb(61 64 91 / 0.1);
+    --on-accent: #ffffff;
+    --success: #3f7d3a;
+    --success-soft: rgb(63 125 58 / 0.1);
+    --danger: #a63d32;
+    --danger-soft: rgb(166 61 50 / 0.1);
+    --warning: #a16207;
+    --warning-soft: rgb(202 138 4 / 0.12);
+    --compare: #d6ccb8;
+    --series-1: #3d405b;
+    --series-2: #c0845f;
+    --series-3: #6b705c;
+    --series-4: #d9a85b;
+    --series-5: #a5a58d;
+    --series-6: #8c5a44;
+    --focus: 0 0 0 3px rgb(61 64 91 / 0.25);
+}
+[data-palette='g'][data-theme='dark'] {
+    --bg: #15130f;
+    --surface: #1f1c17;
+    --surface-2: #25211b;
+    --surface-3: #2d2820;
+    --border: #342f26;
+    --border-strong: #4b4436;
+    --text: #f2ece0;
+    --text-2: #b0a796;
+    --text-3: #7c7466;
+    --accent: #e0b48f;
+    --accent-strong: #ecc9ab;
+    --accent-soft: rgb(224 180 143 / 0.14);
+    --on-accent: #1d130b;
+    --success: #86c27a;
+    --success-soft: rgb(134 194 122 / 0.12);
+    --danger: #e8806f;
+    --danger-soft: rgb(232 128 111 / 0.12);
+    --warning: #e8bf5a;
+    --warning-soft: rgb(232 191 90 / 0.12);
+    --compare: #3d372c;
+    --series-1: #b9bcd8;
+    --series-2: #e0a07c;
+    --series-3: #a9ae94;
+    --series-4: #e8bf74;
+    --series-5: #8a8a74;
+    --series-6: #c48a70;
+    --focus: 0 0 0 3px rgb(224 180 143 / 0.3);
+}
+
+/* Bảng màu H — Mist blue (mặc định): xanh dương dịu, đào, xô thơm, oải hương */
+[data-palette='h'] {
+    --bg: #f3f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafd;
+    --surface-3: #eaf0f7;
+    --border: #d9e3ee;
+    --border-strong: #c2cfde;
+    --text: #1c2b3d;
+    --text-2: #5f7187;
+    --text-3: #8392a6;
+    --accent: #3f78b5;
+    --accent-strong: #31639a;
+    --accent-soft: rgb(63 120 181 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgb(220 38 38 / 0.1);
+    --warning: #b45309;
+    --warning-soft: rgb(217 119 6 / 0.12);
+    --compare: #c5d1df;
+    --series-1: #4f86c6;
+    --series-2: #8fb8de;
+    --series-3: #e3a587;
+    --series-4: #7fb7a4;
+    --series-5: #a99bd4;
+    --series-6: #94a3b8;
+    --focus: 0 0 0 3px rgb(63 120 181 / 0.25);
+}
+[data-palette='h'][data-theme='dark'] {
+    --bg: #0d1520;
+    --surface: #142030;
+    --surface-2: #182638;
+    --surface-3: #1e2e42;
+    --border: #22324a;
+    --border-strong: #334762;
+    --text: #e8eef6;
+    --text-2: #93a3b8;
+    --text-3: #63738a;
+    --accent: #7fb0e6;
+    --accent-strong: #a8caf0;
+    --accent-soft: rgb(127 176 230 / 0.14);
+    --on-accent: #0b1a2b;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #2e3f57;
+    --series-1: #7fb0e6;
+    --series-2: #b5d3f0;
+    --series-3: #f0b89b;
+    --series-4: #93cdb9;
+    --series-5: #bdb1e6;
+    --series-6: #8b98ad;
+    --focus: 0 0 0 3px rgb(127 176 230 / 0.3);
 }
 
 @theme inline {

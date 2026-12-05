@@ -1,12 +1,20 @@
 import Alpine from 'alpinejs';
 import { dashboard } from './dashboard';
 import { widgetDetail } from './detail';
+import { radarChart, radarLab, radarToggle } from './radar';
+import { sideNav } from './side-nav';
+import { progressMapping } from './progress';
 import { setTheme, toggleTheme, currentTheme } from './theme';
 
 window.Alpine = Alpine;
 
 Alpine.data('dashboard', dashboard);
 Alpine.data('widgetDetail', widgetDetail);
+Alpine.data('radarChart', radarChart);
+Alpine.data('radarLab', radarLab);
+Alpine.data('radarToggle', radarToggle);
+Alpine.data('sideNav', sideNav);
+Alpine.data('progressMapping', progressMapping);
 
 // Nút đổi theme dùng chung cho mọi trang
 /**
@@ -47,10 +55,10 @@ Alpine.data('themeToggle', () => ({
     },
 }));
 
-// Đổi bảng màu A/B/C. Chỉ lưu lên server với tài khoản người dùng thường.
+// Đổi bảng màu (mặc định H — Mist blue). Chỉ lưu lên server với tài khoản người dùng thường.
 Alpine.data('paletteSwitcher', (saveUrl, persist) => ({
     open: false,
-    current: document.documentElement.dataset.palette || 'c',
+    current: document.documentElement.dataset.palette || 'h',
     choose(palette) {
         this.current = palette;
         this.open = false;

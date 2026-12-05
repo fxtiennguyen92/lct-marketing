@@ -1,9 +1,11 @@
 @extends('layouts.app', ['title' => $company->exists ? 'Sửa công ty' : 'Thêm công ty'])
 @section('content')
-<div class="max-w-2xl">
+<div class="{{ $company->exists ? 'max-w-6xl' : 'max-w-2xl' }}">
     <a href="{{ route('admin.companies.index') }}" class="text-[13px] text-ink-2 hover:text-ink inline-flex items-center gap-1 mb-3"><i class="ti ti-arrow-left"></i>Công ty</a>
     <h1 class="text-xl font-semibold tracking-tight mb-5">{{ $company->exists ? $company->name : 'Thêm công ty' }}</h1>
     @include('partials.flash')
+    <div class="{{ $company->exists ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] items-start' : '' }}">
+    <div class="min-w-0">
     <form method="POST" action="{{ $company->exists ? route('admin.companies.update', $company) : route('admin.companies.store') }}" class="card p-5 space-y-5" enctype="multipart/form-data">
         @csrf
         @if ($company->exists) @method('PUT') @endif
@@ -80,5 +82,42 @@
             <button class="btn btn-ghost btn-danger"><i class="ti ti-trash"></i>Xoá công ty</button>
         </form>
     @endif
+    </div>
+
+    @if ($company->exists)
+        {{-- Các gói của công ty --}}
+        <aside class="lg:sticky lg:top-4">
+            <h2 class="font-semibold text-[15px] mb-1">Gói đang dùng</h2>
+            <p class="text-[13px] text-ink-2 mb-3">Gói chưa bật thì công ty không thấy menu và không cấu hình được. Tắt gói không xoá dữ liệu đã có.</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                @foreach (\App\Support\Packages::all() as $key => $p)
+                    @php($on = \App\Support\Packages::enabled($company, $key))
+                    <div class="card p-4 flex flex-col gap-2 {{ $p['mode'] === 'coming_soon' ? 'opacity-70' : '' }}">
+                        <div class="flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-md flex items-center justify-center shrink-0 {{ $on ? 'bg-accent-soft text-accent' : 'bg-surface-3 text-ink-3' }}"><i class="ti {{ $p['icon'] }} text-lg"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-medium">{{ $p['name'] }}</div>
+                                <p class="text-xs text-ink-2 mt-0.5">{{ $p['description'] }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-auto pt-1 flex items-center">
+                            @if ($p['mode'] === 'always')
+                                <span class="badge badge-success">Luôn bật</span>
+                            @elseif ($p['mode'] === 'coming_soon')
+                                <span class="badge">Sắp ra mắt</span>
+                            @else
+                                <span class="badge {{ $on ? 'badge-success' : '' }}">{{ $on ? 'Đang bật' : 'Đang tắt' }}</span>
+                                <form method="POST" action="{{ route('admin.companies.package', [$company, $key]) }}" class="ml-auto">@csrf
+                                    <button class="btn btn-sm {{ $on ? 'btn-ghost' : 'btn-primary' }}">{{ $on ? 'Tắt' : 'Bật gói' }}</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </aside>
+    @endif
+
+    </div>
 </div>
 @endsection

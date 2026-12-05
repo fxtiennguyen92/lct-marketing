@@ -231,7 +231,13 @@ class DashboardWidgetsTest extends TestCase
         $this->actingAs($admin)->postJson(route('preferences.palette'), ['palette' => 'a'])->assertJson(['saved' => false]);
         $this->assertNull($admin->fresh()->palette);
 
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'g'])->assertJson(['saved' => true]);
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="g"', false);
+
         $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'z'])->assertUnprocessable();
+
+        // Admin không lưu lựa chọn nên luôn thấy bảng mặc định Mist blue
+        $this->actingAs($admin)->get('/')->assertSee('data-palette="h"', false);
     }
 
     public function test_guide_is_for_staff_only(): void
