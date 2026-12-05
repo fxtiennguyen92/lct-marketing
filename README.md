@@ -12,7 +12,7 @@ Dashboard marketing đa khách hàng: gom số liệu **Google Analytics 4**, **
 | | |
 |---|---|
 | Phân quyền | **Quản trị / Quản lý**: xem mọi công ty, kết nối nguồn dữ liệu, quản lý user. **Người dùng**: chỉ xem các công ty được gán; có nhiều công ty thì chọn sau khi đăng nhập. |
-| Dashboard | Một dashboard cho mỗi công ty. Menu Widget để thêm và chỉnh sửa; nhấn giữ widget để vào chế độ chỉnh sửa (kéo thả, đổi kích thước, gỡ); bố cục tự lưu. Mobile tự xếp 1 cột. Tám bảng màu (Mist blue — mặc định, Midnight và Cyan, Graphite và Cobalt, Ink và Vermilion, Tropical, Sorbet, Navy heritage, Vintage earth), sáng/tối; lựa chọn bảng màu được lưu cho tài khoản khách hàng. |
+| Dashboard | Một dashboard cho mỗi công ty. Menu Widget để thêm và chỉnh sửa; nhấn giữ widget để vào chế độ chỉnh sửa (kéo thả, đổi kích thước, gỡ); bố cục tự lưu. Mobile tự xếp 1 cột. Tám bảng màu (Mist blue — mặc định, Midnight và Cyan, Graphite và Cobalt, Ink và Vermilion, Tropical, Sorbet, Navy heritage, Vintage earth), sáng/tối; lựa chọn bảng màu được lưu theo tài khoản với khách hàng, và lưu trên trình duyệt (localStorage) với quản trị/quản lý. |
 | Khoảng thời gian | 7 ngày, 1/3/6 tháng, 1 năm hoặc tuỳ chọn; xem theo ngày, tuần, tháng; so với kỳ trước hoặc cùng kỳ năm trước. |
 | Kiểm tra kết nối | Nút "Kiểm tra kết nối" gọi thử API. Widget của nguồn chưa sẵn sàng hiện lý do và nút kết nối. |
 | Instagram | Tự phát hiện tài khoản Instagram Business/Creator liên kết với Page. Không có → widget báo "không khả dụng". |

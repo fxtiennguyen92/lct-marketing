@@ -1,6 +1,6 @@
 @php
     $palettes = [
-        'h' => ['Mist blue (mặc định)', ['#4f86c6', '#8fb8de', '#e3a587', '#7fb7a4']],
+        'h' => ['Mist blue', ['#4f86c6', '#8fb8de', '#e3a587', '#7fb7a4']],
         'c' => ['Midnight và Cyan', ['#0a1022', '#0891b2', '#e0607e', '#e8a33d']],
         'a' => ['Graphite và Cobalt', ['#09090b', '#2b59c3', '#0e9aa7', '#d4930d']],
         'b' => ['Ink và Vermilion', ['#0b0d12', '#1f2a44', '#e5532d', '#3a7ca5']],
@@ -29,7 +29,7 @@
             </button>
         @endforeach
         @unless ($persist)
-            <p class="px-2.5 pt-1.5 pb-1 text-[11px] text-ink-3 border-t border-line mt-1">Tài khoản quản trị chỉ xem thử, không lưu lựa chọn.</p>
+            <p class="px-2.5 pt-1.5 pb-1 text-[11px] text-ink-3 border-t border-line mt-1">Tài khoản quản trị: lựa chọn chỉ lưu trên trình duyệt này.</p>
         @endunless
     </div>
 </div>

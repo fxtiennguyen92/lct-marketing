@@ -55,7 +55,8 @@ Alpine.data('themeToggle', () => ({
     },
 }));
 
-// Đổi bảng màu (mặc định H — Mist blue). Chỉ lưu lên server với tài khoản người dùng thường.
+// Đổi bảng màu (mặc định H — Mist blue). Khách hàng: lưu lên server theo tài khoản.
+// Quản trị/quản lý: lưu trong localStorage của trình duyệt (đọc lại ở partials/head).
 Alpine.data('paletteSwitcher', (saveUrl, persist) => ({
     open: false,
     current: document.documentElement.dataset.palette || 'h',
@@ -64,7 +65,12 @@ Alpine.data('paletteSwitcher', (saveUrl, persist) => ({
         this.open = false;
         document.documentElement.dataset.palette = palette;
         window.dispatchEvent(new CustomEvent('themechange', { detail: palette }));
-        if (!persist) return;
+        if (!persist) {
+            try {
+                localStorage.setItem('limar-palette', palette);
+            } catch {}
+            return;
+        }
         fetch(saveUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
