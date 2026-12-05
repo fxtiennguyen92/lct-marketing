@@ -43,7 +43,7 @@ class User extends Authenticatable
         return $this->belongsTo(Company::class, 'current_company_id');
     }
 
-    public const PALETTES = ['a', 'b', 'c'];
+    public const PALETTES = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 
     /** Bảng màu hiển thị: chỉ người dùng thường mới có lựa chọn được lưu. */
     public function paletteChoice(): string

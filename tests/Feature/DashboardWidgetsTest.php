@@ -231,6 +231,9 @@ class DashboardWidgetsTest extends TestCase
         $this->actingAs($admin)->postJson(route('preferences.palette'), ['palette' => 'a'])->assertJson(['saved' => false]);
         $this->assertNull($admin->fresh()->palette);
 
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'g'])->assertJson(['saved' => true]);
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="g"', false);
+
         $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'z'])->assertUnprocessable();
     }
 
