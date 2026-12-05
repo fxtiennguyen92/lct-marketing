@@ -16,14 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Tiến độ thực hiện.
- *   index  báo cáo tổng thể + theo kênh, lọc theo khoảng ngày (mặc định 1 tháng) và kênh
+ *   index  báo cáo tổng thể + theo kênh, lọc theo từ ngày – đến ngày (mặc định 1 tháng) và kênh
  *   tasks  chi tiết từng task (mới nhất trước), lọc theo ngày, kênh, trạng thái
- *   refresh  đọc lại mọi file Google Sheet của công ty (chỉ các sheet đã lưu cách chọn cột)
+ *   refresh  (quản trị/quản lý) đọc lại mọi file Google Sheet của công ty
  */
 class ReportController extends Controller
 {
-    public const PRESETS = ['1m' => '1 tháng', '3m' => '3 tháng', '6m' => '6 tháng', '1y' => '1 năm', 'all' => 'Tất cả'];
-
     public function index(Request $request, Company $company)
     {
         $files = $this->files($request, $company);
@@ -110,35 +108,27 @@ class ReportController extends Controller
         return $files;
     }
 
-    /** @return array{preset: string, from: ?string, to: ?string, label: string} */
+    /**
+     * Khoảng ngày lọc: từ ngày – đến ngày, mặc định 1 tháng gần nhất. Thiếu một đầu thì đầu đó để mở.
+     *
+     * @return array{from: ?string, to: ?string, label: string}
+     */
     private function range(Request $request): array
     {
-        // Nhập ngày cụ thể thì luôn là khoảng tuỳ chọn; không thì theo nút chọn nhanh (mặc định 1 tháng)
-        $preset = $request->filled('from') || $request->filled('to') ? 'custom' : $request->input('range', '1m');
         $today = CarbonImmutable::today();
-        if ($preset === 'all') {
-            return ['preset' => 'all', 'from' => null, 'to' => null, 'label' => 'Tất cả thời gian'];
-        }
-        if ($preset === 'custom') {
+        if ($request->hasAny(['from', 'to'])) {
             $from = $this->date($request->input('from'));
             $to = $this->date($request->input('to'));
             if ($from && $to && $from > $to) {
                 [$from, $to] = [$to, $from];
             }
-
-            return ['preset' => 'custom', 'from' => $from, 'to' => $to,
-                'label' => ($from ? CarbonImmutable::parse($from)->format('d/m/Y') : '…').' – '.($to ? CarbonImmutable::parse($to)->format('d/m/Y') : '…')];
+        } else {
+            $from = $today->subMonthNoOverflow()->toDateString();
+            $to = $today->toDateString();
         }
-        $from = match ($preset) {
-            '3m' => $today->subMonthsNoOverflow(3),
-            '6m' => $today->subMonthsNoOverflow(6),
-            '1y' => $today->subYear(),
-            default => $today->subMonthNoOverflow(),
-        };
-        $preset = isset(self::PRESETS[$preset]) ? $preset : '1m';
+        $fmt = fn ($d) => $d ? CarbonImmutable::parse($d)->format('d/m/Y') : '…';
 
-        return ['preset' => $preset, 'from' => $from->toDateString(), 'to' => $today->toDateString(),
-            'label' => self::PRESETS[$preset].' qua ('.$from->format('d/m/Y').' – '.$today->format('d/m/Y').')'];
+        return ['from' => $from, 'to' => $to, 'label' => $from || $to ? $fmt($from).' – '.$fmt($to) : 'Tất cả thời gian'];
     }
 
     /**
@@ -158,14 +148,13 @@ class ReportController extends Controller
         return ProgressTask::where('company_id', $company->id)->whereNotNull('channel')->distinct()->orderBy('channel')->pluck('channel');
     }
 
+    /** Tham số lọc giữ lại khi chuyển giữa trang tổng quan và chi tiết. */
     private function filters(Request $request, array $range): array
     {
-        return array_filter([
-            'range' => $range['preset'] === '1m' ? null : $range['preset'],
-            'from' => $range['preset'] === 'custom' ? $range['from'] : null,
-            'to' => $range['preset'] === 'custom' ? $range['to'] : null,
-            'channel' => $request->input('channel'),
-        ], fn ($v) => $v !== null && $v !== '');
+        return [
+            'from' => $range['from'] ?? '',
+            'to' => $range['to'] ?? '',
+        ] + array_filter(['channel' => $request->input('channel')], fn ($v) => $v !== null && $v !== '');
     }
 
     private function date(?string $value): ?string

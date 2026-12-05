@@ -1,7 +1,7 @@
 @extends('layouts.company', ['title' => 'Chi tiết tiến độ'])
 @section('page')
 @php($statusOptions = \App\Modules\Progress\Models\ProgressTask::STATUSES + ['start_late' => 'Bắt đầu chậm', 'end_late' => 'Hoàn thành chậm'])
-@include('progress::report.header', ['heading' => 'Chi tiết tiến độ', 'extra' => array_filter(['status' => $filters['status'] ?? null, 'q' => $filters['q'] ?? null]),
+@include('progress::report.header', ['heading' => 'Chi tiết tiến độ',
     'slot' => new \Illuminate\Support\HtmlString(
         '<div><label class="label" for="status">Trạng thái</label><select class="select w-auto" id="status" name="status"><option value="">Mọi trạng thái</option>'
         .collect($statusOptions)->map(fn ($l, $k) => '<option value="'.e($k).'"'.(($filters['status'] ?? '') === $k ? ' selected' : '').'>'.e($l).'</option>')->implode('')

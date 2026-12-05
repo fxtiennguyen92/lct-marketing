@@ -1,9 +1,11 @@
 @extends('layouts.app', ['title' => $company->exists ? 'Sửa công ty' : 'Thêm công ty'])
 @section('content')
-<div class="max-w-2xl">
+<div class="{{ $company->exists ? 'max-w-6xl' : 'max-w-2xl' }}">
     <a href="{{ route('admin.companies.index') }}" class="text-[13px] text-ink-2 hover:text-ink inline-flex items-center gap-1 mb-3"><i class="ti ti-arrow-left"></i>Công ty</a>
     <h1 class="text-xl font-semibold tracking-tight mb-5">{{ $company->exists ? $company->name : 'Thêm công ty' }}</h1>
     @include('partials.flash')
+    <div class="{{ $company->exists ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] items-start' : '' }}">
+    <div class="min-w-0">
     <form method="POST" action="{{ $company->exists ? route('admin.companies.update', $company) : route('admin.companies.store') }}" class="card p-5 space-y-5" enctype="multipart/form-data">
         @csrf
         @if ($company->exists) @method('PUT') @endif
@@ -74,12 +76,20 @@
         </div>
     </form>
 
+    @if ($company->exists && auth()->user()->isAdmin())
+        <form method="POST" action="{{ route('admin.companies.destroy', $company) }}" class="mt-6" onsubmit="return confirm('Xoá {{ $company->name }} cùng toàn bộ dữ liệu đã lưu? Không thể hoàn tác.')">
+            @csrf @method('DELETE')
+            <button class="btn btn-ghost btn-danger"><i class="ti ti-trash"></i>Xoá công ty</button>
+        </form>
+    @endif
+    </div>
+
     @if ($company->exists)
         {{-- Các gói của công ty --}}
-        <section class="mt-6">
+        <aside class="lg:sticky lg:top-4">
             <h2 class="font-semibold text-[15px] mb-1">Gói đang dùng</h2>
             <p class="text-[13px] text-ink-2 mb-3">Gói chưa bật thì công ty không thấy menu và không cấu hình được. Tắt gói không xoá dữ liệu đã có.</p>
-            <div class="grid sm:grid-cols-2 gap-3">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-3">
                 @foreach (\App\Support\Packages::all() as $key => $p)
                     @php($on = \App\Support\Packages::enabled($company, $key))
                     <div class="card p-4 flex flex-col gap-2 {{ $p['mode'] === 'coming_soon' ? 'opacity-70' : '' }}">
@@ -105,14 +115,9 @@
                     </div>
                 @endforeach
             </div>
-        </section>
+        </aside>
     @endif
 
-    @if ($company->exists && auth()->user()->isAdmin())
-        <form method="POST" action="{{ route('admin.companies.destroy', $company) }}" class="mt-6" onsubmit="return confirm('Xoá {{ $company->name }} cùng toàn bộ dữ liệu đã lưu? Không thể hoàn tác.')">
-            @csrf @method('DELETE')
-            <button class="btn btn-ghost btn-danger"><i class="ti ti-trash"></i>Xoá công ty</button>
-        </form>
-    @endif
+    </div>
 </div>
 @endsection

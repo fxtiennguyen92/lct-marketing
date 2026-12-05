@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'company', EnsureProgressPackage::class])->group(function () {
     Route::get('progress', [ReportController::class, 'index'])->name('progress.report');
     Route::get('progress/tasks', [ReportController::class, 'tasks'])->name('progress.tasks');
-    Route::post('progress/refresh', [ReportController::class, 'refresh'])->middleware('throttle:6,1')->name('progress.refresh');
 
-    // Cấu hình nguồn: chỉ admin/manager (giống trang Nguồn dữ liệu)
+    // Cập nhật dữ liệu + cấu hình nguồn: chỉ admin/manager
+    Route::post('progress/refresh', [ReportController::class, 'refresh'])->middleware(['staff', 'throttle:6,1'])->name('progress.refresh');
     Route::middleware('staff')->prefix('progress/setup')->name('progress.setup.')->group(function () {
         Route::get('/', [SetupController::class, 'index'])->name('index');
         Route::post('check', [SetupController::class, 'check'])->name('check');
