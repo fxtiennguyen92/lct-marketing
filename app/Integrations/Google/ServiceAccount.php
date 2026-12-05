@@ -18,6 +18,9 @@ class ServiceAccount
 
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
+    // Phạm vi truy cập (chỉ đọc): GA4, Search Console, Google Sheets (bảng tiến độ)
+    private const SCOPES = 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/spreadsheets.readonly';
+
     /** @return array{client_email: string, private_key: string, project_id?: string}|null */
     public function credentials(): ?array
     {
@@ -64,12 +67,12 @@ class ServiceAccount
             throw IntegrationException::reauth('Chưa cấu hình Service Account Google (Quản trị → Cài đặt).');
         }
 
-        return Cache::remember('google_sa_token:'.md5($cred['client_email'].$cred['private_key']), now()->addMinutes(50), function () use ($cred) {
+        return Cache::remember('google_sa_token:'.md5($cred['client_email'].$cred['private_key'].self::SCOPES), now()->addMinutes(50), function () use ($cred) {
             $now = time();
             $header = $this->b64(json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
             $claims = $this->b64(json_encode([
                 'iss' => $cred['client_email'],
-                'scope' => 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly',
+                'scope' => self::SCOPES,
                 'aud' => self::TOKEN_URL,
                 'iat' => $now,
                 'exp' => $now + 3600,

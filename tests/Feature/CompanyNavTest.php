@@ -41,13 +41,20 @@ class CompanyNavTest extends TestCase
         $this->actingAs($this->customer($company))->get('/')->assertOk()->assertDontSee(route('radar.company.trends'));
     }
 
-    public function test_admin_sees_radar_group_even_before_module_is_enabled(): void
+    public function test_admin_does_not_see_radar_group_until_module_is_enabled(): void
     {
         $company = Company::factory()->create();
         $admin = User::factory()->admin()->create(['current_company_id' => $company->id]);
 
-        $this->actingAs($admin)->get('/')->assertOk()
-            ->assertSee(route('radar.company.trends'))
-            ->assertSee('chưa bật');
+        $this->actingAs($admin)->get('/')->assertOk()->assertDontSee(route('radar.company.trends'));
+    }
+
+    public function test_admin_sees_radar_group_once_enabled(): void
+    {
+        $company = Company::factory()->create();
+        CompanyModule::create(['company_id' => $company->id, 'module' => 'radar']);
+        $admin = User::factory()->admin()->create(['current_company_id' => $company->id]);
+
+        $this->actingAs($admin)->get('/')->assertOk()->assertSee(route('radar.company.trends'));
     }
 }

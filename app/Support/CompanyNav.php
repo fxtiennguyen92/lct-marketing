@@ -51,20 +51,32 @@ class CompanyNav
         ] + $extra;
     }
 
-    /** @return array{top: array, groups: array} */
+    /**
+     * Nhóm có 'label' → nhóm thu gọn được; nhóm không có 'label' → các mục đứng riêng ngay dưới Dashboard.
+     * 'order' (mặc định 100) quyết định thứ tự.
+     *
+     * @return array{top: array, groups: array}
+     */
     public static function for(User $user, Company $company): array
     {
+        $top = [self::item(route('dashboard'), 'ti-layout-dashboard', 'Dashboard', ['dashboard', 'widgets.show'])];
         $groups = [];
+        $resolved = [];
         foreach (self::$resolvers as $resolver) {
             $group = $resolver($user, $company);
             if ($group && ! empty($group['items'])) {
+                $resolved[] = $group;
+            }
+        }
+        usort($resolved, fn ($a, $b) => ($a['order'] ?? 100) <=> ($b['order'] ?? 100));
+        foreach ($resolved as $group) {
+            if (empty($group['label'])) {
+                array_push($top, ...$group['items']);
+            } else {
                 $groups[] = $group;
             }
         }
 
-        return [
-            'top' => [self::item(route('dashboard'), 'ti-layout-dashboard', 'Dashboard', ['dashboard', 'widgets.show'])],
-            'groups' => $groups,
-        ];
+        return ['top' => $top, 'groups' => $groups];
     }
 }

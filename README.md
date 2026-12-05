@@ -26,6 +26,16 @@ Search Console: Hiệu suất tìm kiếm · Phân bố thứ hạng · Cơ hộ
 Facebook: Lượt xem · Người theo dõi · Bài đăng nổi bật · Giờ đăng hiệu quả
 Instagram: Tổng quan Instagram
 
+## Module Tiến độ thực hiện (Google Sheet tiến độ)
+
+Nằm trong `app/Modules/Progress`. Nguồn dữ liệu → **Google Sheet tiến độ** (admin/manager): dán link chia sẻ, bấm Kiểm tra.
+
+- Đọc bằng Google Sheets API với Service Account chung: chia sẻ file cho email Service Account (hoặc "Bất kỳ ai có đường liên kết"), và bật **Google Sheets API** trong Google Cloud project của Service Account.
+- Chỉ đọc sheet có tên bắt đầu bằng "Timeline". Dòng tiêu đề tìm theo ô "STT" (ưu tiên A1:C5), hiểu tiêu đề 2 dòng (Dự kiến / Thực tế ở dòng trên), bỏ qua dòng nhóm và dòng tiêu đề lặp lại giữa file, lấy Kênh theo dòng trên khi ô bị gộp.
+- Sheet có cùng tiêu đề cột dùng chung một mẫu cột; khác thì mỗi mẫu chọn cột riêng. Chỉ mẫu đã được lưu mới được nhập. Mẫu cũ chỉ có một bộ Start/Deadline/KPIs: hệ thống để trống, người dùng chọn tay.
+- Lưu vào `progress_tasks`: kênh, ngày bắt đầu/kết thúc/KPI dự kiến và thực tế, số ngày trễ, % hoàn thành, trạng thái. Báo cáo ở menu trái **Tiến độ thực hiện** (chỉ hiện khi công ty đã kết nối).
+- `php artisan progress:sync` đọc lại file mỗi sáng cho các công ty bật tự đồng bộ.
+
 ## Module Radar (trend, đối thủ, gợi ý nội dung)
 
 Toàn bộ nằm trong `app/Modules/Radar` (provider, config, migration, model, controller, view). Dữ liệu do chương trình

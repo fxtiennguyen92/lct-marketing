@@ -33,17 +33,17 @@ class RadarServiceProvider extends ServiceProvider
         }
 
         // Nhóm "Radar" trong menu trái của khu vực công ty (chỉ khi được xem Radar của công ty đó)
+        // Nhóm "Radar" trong menu trái của khu vực công ty: chỉ hiện khi công ty đã được bật Radar
+        // (khách còn cần RADAR_CUSTOMER_ACCESS=true)
         CompanyNav::register(function (User $user, Company $company) {
-            if (! RadarAccess::canViewCompany($user, $company)) {
+            if (! RadarAccess::companyHasModule($company) || ! RadarAccess::canViewCompany($user, $company)) {
                 return null;
             }
-            $enabled = RadarAccess::companyHasModule($company);
 
             return [
                 'key' => 'radar',
                 'label' => 'Radar',
-                // Admin xem trước khi bật cho công ty / mở cho khách
-                'badge' => ! $enabled ? 'chưa bật' : (! config('radar.customer_access') ? 'admin' : null),
+                'badge' => config('radar.customer_access') ? null : 'admin',
                 'items' => [
                     CompanyNav::item(route('radar.company.trends'), 'ti-trending-up', 'Trend cho bạn', 'radar.company.trends'),
                     CompanyNav::item(route('radar.company.ideas'), 'ti-bulb', 'Ý tưởng nội dung', 'radar.company.ideas'),

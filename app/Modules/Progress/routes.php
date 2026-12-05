@@ -1,0 +1,21 @@
+<?php
+
+use App\Modules\Progress\Http\Controllers\ReportController;
+use App\Modules\Progress\Http\Controllers\SetupController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['web', 'auth', 'company'])->group(function () {
+    Route::get('progress', [ReportController::class, 'index'])->name('progress.report');
+
+    // Cấu hình nguồn: chỉ admin/manager (giống trang Nguồn dữ liệu)
+    Route::middleware('staff')->prefix('progress/setup')->name('progress.setup.')->group(function () {
+        Route::get('/', [SetupController::class, 'index'])->name('index');
+        Route::post('check', [SetupController::class, 'check'])->name('check');
+        Route::post('settings', [SetupController::class, 'settings'])->name('settings');
+        Route::post('import', [SetupController::class, 'import'])->name('import');
+        Route::delete('/', [SetupController::class, 'destroy'])->name('destroy');
+        Route::post('sheets/{sheet}/toggle', [SetupController::class, 'toggleSheet'])->name('sheets.toggle');
+        Route::get('sheets/{sheet}/preview', [SetupController::class, 'preview'])->name('sheets.preview');
+        Route::put('mappings/{mapping}', [SetupController::class, 'saveMapping'])->name('mappings.update');
+    });
+});
