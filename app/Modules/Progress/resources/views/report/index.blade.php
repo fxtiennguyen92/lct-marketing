@@ -9,7 +9,7 @@
         <h1 class="text-xl font-semibold tracking-tight flex items-center gap-2.5 min-w-0">
             <x-company-logo :company="$company" :size="30" /><span class="truncate">Tiến độ thực hiện</span>
         </h1>
-        <p class="text-[13px] text-ink-2 mt-0.5">Từ "{{ $source->title }}" · cập nhật {{ $source->last_imported_at?->format('d/m/Y H:i') ?? 'chưa nhập' }} · trễ tính đến hôm nay {{ now()->format('d/m/Y') }}</p>
+        <p class="text-[13px] text-ink-2 mt-0.5">{{ $files->count() }} file Google Sheet · cập nhật gần nhất {{ $files->max('last_imported_at')?->format('d/m/Y H:i') ?? 'chưa nhập' }} · trễ tính đến hôm nay {{ now()->format('d/m/Y') }}</p>
     </div>
     @if (auth()->user()->isStaff())
         <a href="{{ route('progress.setup.index') }}" class="btn btn-ghost btn-sm ml-auto"><i class="ti ti-adjustments"></i>Cấu hình nguồn</a>
@@ -18,13 +18,16 @@
 @include('partials.flash')
 
 <form method="GET" class="flex flex-wrap items-end gap-2 mb-4">
+    @if ($files->count() > 1)
+        <div><label class="label">File</label><select class="select w-auto" name="file" onchange="this.form.sheet.value=''; this.form.submit()"><option value="">Tất cả file</option>@foreach ($files as $f)<option value="{{ $f->id }}" @selected(($filters['file'] ?? '') == $f->id)>{{ $f->title }}</option>@endforeach</select></div>
+    @endif
     <div><label class="label">Sheet</label><select class="select w-auto" name="sheet" onchange="this.form.submit()"><option value="">Tất cả sheet</option>@foreach ($sheetOptions as $o)<option @selected(($filters['sheet'] ?? '') === $o)>{{ $o }}</option>@endforeach</select></div>
     <div><label class="label">Kênh</label><select class="select w-auto" name="channel" onchange="this.form.submit()"><option value="">Tất cả kênh</option>@foreach ($channelOptions as $o)<option @selected(($filters['channel'] ?? '') === $o)>{{ $o }}</option>@endforeach<option value="__none__" @selected(($filters['channel'] ?? '') === '__none__')>(Chưa ghi kênh)</option></select></div>
     @if (array_filter($filters))<a href="{{ route('progress.report') }}" class="btn btn-ghost">Bỏ lọc</a>@endif
 </form>
 
 @if ($summary['total'] === 0)
-    <div class="card p-10 text-center text-ink-2">Chưa có task nào{{ array_filter($filters) ? ' khớp bộ lọc' : '' }}.@if (! $source->last_imported_at && auth()->user()->isStaff()) <a href="{{ route('progress.setup.index') }}" class="text-accent hover:underline">Nhập dữ liệu</a>@endif</div>
+    <div class="card p-10 text-center text-ink-2">Chưa có task nào{{ array_filter($filters) ? ' khớp bộ lọc' : '' }}.@if (! $files->contains(fn ($f) => $f->last_imported_at) && auth()->user()->isStaff()) <a href="{{ route('progress.setup.index') }}" class="text-accent hover:underline">Nhập dữ liệu</a>@endif</div>
 @else
 {{-- Chỉ số tổng --}}
 <div class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3 mb-5">
@@ -34,7 +37,7 @@
     <a href="{{ $q(['status' => 'done', 'late' => null]) }}" class="card p-4 hover:bg-surface-2"><div class="text-xs text-ink-2">Hoàn thành</div><div class="text-2xl font-semibold num mt-1 text-success">{{ $summary['done_pct'] }}%</div><div class="text-xs text-ink-3">{{ $summary['done'] }} task · chưa bắt đầu {{ $summary['not_started'] }}</div></a>
     <a href="{{ $q(['late' => 'start', 'status' => null]) }}" class="card p-4 hover:bg-surface-2"><div class="text-xs text-ink-2">Bắt đầu chậm</div><div class="text-2xl font-semibold num mt-1 {{ $summary['start_late'] ? 'text-warning' : '' }}">{{ $summary['start_late'] }}</div><div class="text-xs text-ink-3">{{ $summary['start_late_pct'] }}%{{ $summary['avg_start_delay'] ? ' · TB trễ '.$summary['avg_start_delay'].' ngày' : '' }}</div></a>
     <a href="{{ $q(['late' => 'end', 'status' => null]) }}" class="card p-4 hover:bg-surface-2"><div class="text-xs text-ink-2">Hoàn thành chậm</div><div class="text-2xl font-semibold num mt-1 {{ $summary['end_late'] ? 'text-danger' : '' }}">{{ $summary['end_late'] }}</div><div class="text-xs text-ink-3">{{ $summary['end_late_pct'] }}%{{ $summary['avg_end_delay'] ? ' · TB trễ '.$summary['avg_end_delay'].' ngày' : '' }}</div></a>
-    <div class="card p-4"><div class="text-xs text-ink-2">% hoàn thành KPI trung bình</div><div class="text-2xl font-semibold num mt-1">{{ $summary['avg_completion'] !== null ? $summary['avg_completion'].'%' : '—' }}</div><div class="text-xs text-ink-3">theo cột % KPIs hoặc KPI thực tế / dự kiến</div></div>
+    <div class="card p-4"><div class="text-xs text-ink-2">% hoàn thành KPI trung bình</div><div class="text-2xl font-semibold num mt-1">{{ $summary['avg_completion'] !== null ? $summary['avg_completion'].'%' : '—' }}</div><div class="text-xs text-ink-3">KPI thực tế ÷ KPI dự kiến</div></div>
 </div>
 
 {{-- Theo kênh --}}
@@ -85,7 +88,7 @@
 <section class="card overflow-x-auto">
     <header class="px-4 py-3 border-b border-line">
         <form method="GET" class="flex flex-wrap items-end gap-2">
-            @foreach (['sheet', 'channel'] as $keep)@if (! empty($filters[$keep]))<input type="hidden" name="{{ $keep }}" value="{{ $filters[$keep] }}">@endif @endforeach
+            @foreach (['file', 'sheet', 'channel'] as $keep)@if (! empty($filters[$keep]))<input type="hidden" name="{{ $keep }}" value="{{ $filters[$keep] }}">@endif @endforeach
             <h2 class="font-semibold text-[14px] mr-auto self-center">Task ({{ $list->total() }})</h2>
             <input class="input w-56 max-w-full" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Tìm công việc, nhóm…">
             <select class="select w-auto" name="status"><option value="">Mọi trạng thái</option>@foreach (\App\Modules\Progress\Models\ProgressTask::STATUSES as $k => $v)<option value="{{ $k }}" @selected(($filters['status'] ?? '') === $k)>{{ $v }}</option>@endforeach</select>
@@ -102,7 +105,7 @@
         @forelse ($list as $t)
             <tr>
                 <td class="max-w-[320px]"><div class="font-medium">{{ \Illuminate\Support\Str::limit($t->task, 110) ?: '(không tên)' }}</div>
-                    <div class="text-xs text-ink-3">{{ $t->sheet_title }} · dòng {{ $t->row_number }}{{ $t->group_name ? ' · '.$t->group_name : '' }}{{ $t->priority ? ' · ưu tiên '.$t->priority : '' }}</div>
+                    <div class="text-xs text-ink-3">{{ $files->count() > 1 ? $t->source?->title.' · ' : '' }}{{ $t->sheet_title }} · dòng {{ $t->row_number }}{{ $t->group_name ? ' · '.$t->group_name : '' }}{{ $t->priority ? ' · ưu tiên '.$t->priority : '' }}</div>
                     @if ($t->warnings)<div class="text-xs text-warning" title="{{ implode(' · ', $t->warnings) }}"><i class="ti ti-alert-triangle"></i> {{ count($t->warnings) }} ô cần xem lại</div>@endif</td>
                 <td>{{ $t->channel }}</td>
                 <td class="whitespace-nowrap">{{ $fmt($t->plan_start) }}</td><td class="whitespace-nowrap">{{ $fmt($t->plan_end) }}</td>

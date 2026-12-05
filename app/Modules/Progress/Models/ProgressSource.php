@@ -14,7 +14,6 @@ class ProgressSource extends Model
     protected function casts(): array
     {
         return [
-            'auto_sync' => 'boolean',
             'last_checked_at' => 'datetime',
             'last_imported_at' => 'datetime',
             'last_import_summary' => 'array',

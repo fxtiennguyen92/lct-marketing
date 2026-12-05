@@ -2,7 +2,10 @@
 
 namespace App\Modules\Progress\Support;
 
-/** Các cột cần đọc từ file (theo đúng thứ tự trong file mẫu) và kiểu dữ liệu mong đợi. */
+/**
+ * Các cột cần đọc từ file (theo đúng thứ tự trong file mẫu) và kiểu dữ liệu mong đợi.
+ * % hoàn thành không đọc từ file mà tự tính = KPI thực tế / KPI dự kiến.
+ */
 class Fields
 {
     public const ALL = [
@@ -16,7 +19,6 @@ class Fields
         'actual_start' => ['label' => 'Start (thực tế)', 'type' => 'date'],
         'actual_end' => ['label' => 'Deadline (thực tế)', 'type' => 'date'],
         'actual_kpi' => ['label' => 'KPIs (thực tế)', 'type' => 'number'],
-        'kpi_percent' => ['label' => '% KPIs', 'type' => 'percent'],
     ];
 
     public const DATES = ['plan_start', 'plan_end', 'actual_start', 'actual_end'];

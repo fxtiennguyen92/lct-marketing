@@ -11,9 +11,9 @@ Route::middleware(['web', 'auth', 'company'])->group(function () {
     Route::middleware('staff')->prefix('progress/setup')->name('progress.setup.')->group(function () {
         Route::get('/', [SetupController::class, 'index'])->name('index');
         Route::post('check', [SetupController::class, 'check'])->name('check');
-        Route::post('settings', [SetupController::class, 'settings'])->name('settings');
-        Route::post('import', [SetupController::class, 'import'])->name('import');
-        Route::delete('/', [SetupController::class, 'destroy'])->name('destroy');
+        Route::post('files/{source}/import', [SetupController::class, 'import'])->name('import');
+        Route::post('files/{source}/settings', [SetupController::class, 'settings'])->name('settings');
+        Route::delete('files/{source}', [SetupController::class, 'destroy'])->name('destroy');
         Route::post('sheets/{sheet}/toggle', [SetupController::class, 'toggleSheet'])->name('sheets.toggle');
         Route::get('sheets/{sheet}/preview', [SetupController::class, 'preview'])->name('sheets.preview');
         Route::put('mappings/{mapping}', [SetupController::class, 'saveMapping'])->name('mappings.update');

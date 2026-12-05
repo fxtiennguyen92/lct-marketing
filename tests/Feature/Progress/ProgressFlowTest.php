@@ -18,6 +18,8 @@ class ProgressFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const Q2 = '2ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210zyxw';
+
     private Company $company;
 
     private User $admin;
@@ -37,84 +39,123 @@ class ProgressFlowTest extends TestCase
             'Timeline T12' => FakeSheet::newTemplate(),
             'Timeline T11' => FakeSheet::newTemplate(),
             'TIMELINE cũ' => FakeSheet::oldTemplate(),
-        ]);
+        ], more: [self::Q2 => ['title' => 'Tiến độ quý 2', 'sheets' => ['Timeline Q2' => FakeSheet::oldTemplate()]]]);
     }
 
-    private function url(): string
+    private function url(string $id = FakeSheet::ID): string
     {
-        return 'https://docs.google.com/spreadsheets/d/'.FakeSheet::ID.'/edit#gid=0';
+        return "https://docs.google.com/spreadsheets/d/{$id}/edit#gid=0";
     }
 
-    public function test_check_lists_timeline_sheets_and_groups_identical_headers(): void
+    /** Lưu cách chọn cột như trình duyệt gửi (AJAX). */
+    private function saveMap(ProgressMapping $m, array $map)
+    {
+        return $this->putJson(route('progress.setup.mappings.update', $m), ['map' => array_map(fn ($v) => $v === null ? '' : (string) $v, $map)]);
+    }
+
+    /** Xác nhận mọi mẫu cột; mẫu cũ chọn Start/Deadline/KPIs là thực tế. */
+    private function confirmAll(ProgressSource $source): void
+    {
+        foreach ($source->mappings()->get() as $m) {
+            $map = $m->mapping;
+            if ($map['plan_start'] === null && $map['actual_start'] === null) {
+                [$map['actual_start'], $map['actual_end'], $map['actual_kpi']] = [4, 5, 6];
+            }
+            $this->saveMap($m, $map)->assertOk()->assertJson(['ok' => true]);
+        }
+    }
+
+    public function test_check_lists_only_timeline_space_sheets(): void
     {
         $this->fakeSheets();
         $this->actingAs($this->admin)->post(route('progress.setup.check'), ['url' => $this->url()])
-            ->assertRedirect()->assertSessionHas('status', fn ($s) => str_contains($s, '3 sheet Timeline') && str_contains($s, 'Tổng hợp'));
+            ->assertRedirect(route('progress.setup.index', ['file' => ProgressSource::first()->id]))
+            ->assertSessionHas('status', fn ($s) => str_contains($s, '3 sheet Timeline') && str_contains($s, 'Timelines nháp'));
 
-        $source = ProgressSource::firstOrFail();
-        $this->assertSame('Tiến độ marketing', $source->title);
         $this->assertSame(['Timeline T12', 'Timeline T11', 'TIMELINE cũ'], ProgressSheet::orderBy('id')->pluck('title')->all());
         $this->assertSame(2, ProgressMapping::count(), 'hai sheet cùng tiêu đề dùng chung một mẫu cột');
-        $this->assertSame('A3', ProgressSheet::where('title', 'Timeline T12')->first()->headerCell());
-        $this->assertSame('B2', ProgressSheet::where('title', 'TIMELINE cũ')->first()->headerCell());
 
         $this->get(route('progress.setup.index'))->assertOk()
-            ->assertSee('Mẫu cột A')->assertSee('Mẫu cột B')->assertSee('Chưa lưu')
-            ->assertSee('Dự kiến Start')->assertSee('ngày 100%')
-            ->assertSee('Chỉ có 1 cột');
+            ->assertSee('role="tablist"', false)->assertSee('Dùng chung cách chọn cột với: Timeline T11')
+            ->assertSee('Dự kiến Start')->assertSee('ngày 100%')->assertSee('Chỉ có 1 cột')
+            ->assertDontSee('<label class="label">% KPIs</label>', false);
     }
 
-    public function test_only_confirmed_mappings_are_imported_and_report_is_correct(): void
+    public function test_ajax_save_keeps_choices_on_error_and_allows_same_column_twice(): void
     {
         $this->fakeSheets();
         $this->actingAs($this->admin)->post(route('progress.setup.check'), ['url' => $this->url()]);
-        $new = ProgressMapping::whereJsonContains('labels', 'Dự kiến Start')->firstOrFail();
-        $old = ProgressMapping::whereKeyNot($new->id)->firstOrFail();
+        $m = ProgressMapping::whereJsonContains('labels', 'Dự kiến Start')->firstOrFail();
 
-        // Chưa xác nhận → không nhập gì
-        $this->post(route('progress.setup.import'))->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã nhập 0 task') && str_contains($s, 'chưa được xác nhận'));
-        $this->assertSame(0, ProgressTask::count());
+        $bad = $m->mapping;
+        $bad['task'] = null;
+        $bad['priority'] = 99;
+        $this->saveMap($m, $bad)->assertStatus(422)->assertJsonPath('errors.priority', 'Cột không hợp lệ.');
+        $this->assertFalse($m->fresh()->confirmed);
 
-        // Xác nhận mẫu mới như hệ thống đoán; mẫu cũ: chọn tay cột Start/Deadline/KPIs là THỰC TẾ
-        $this->put(route('progress.setup.mappings.update', $new), ['map' => $new->mapping, 'then' => 'stay'])->assertSessionHasNoErrors();
-        $map = $old->mapping;
-        $map['actual_start'] = 4;
-        $map['actual_end'] = 5;
-        $map['actual_kpi'] = 6;
-        $this->put(route('progress.setup.mappings.update', $old), ['map' => $map, 'then' => 'preview'])
-            ->assertRedirect(route('progress.setup.sheets.preview', ProgressSheet::where('title', 'TIMELINE cũ')->first()));
+        $same = $m->mapping;
+        $same['plan_end'] = $same['plan_start']; // một cột cho nhiều trường
+        $this->saveMap($m, $same)->assertOk()->assertJsonPath('message', 'Đã lưu (áp dụng cho 2 sheet cùng tiêu đề).');
+        $this->assertSame($same['plan_start'], $m->fresh()->mapping['plan_end']);
+        $this->assertTrue($m->fresh()->confirmed);
+    }
+
+    public function test_excluded_sheet_tab_is_locked(): void
+    {
+        $this->fakeSheets();
+        $this->actingAs($this->admin)->post(route('progress.setup.check'), ['url' => $this->url()]);
+        $old = ProgressSheet::where('title', 'TIMELINE cũ')->firstOrFail();
+        $this->post(route('progress.setup.sheets.toggle', $old));
+
+        $html = $this->get(route('progress.setup.index'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/cursor-not-allowed[^>]*title="Sheet đang để &quot;Bỏ qua&quot;[^"]*"[^>]*>\s*<i class="ti ti-lock[^>]*><\/i> TIMELINE cũ/u', $html);
+    }
+
+    public function test_import_per_file_keeps_other_files_and_report_is_correct(): void
+    {
+        $this->fakeSheets();
+        $this->actingAs($this->admin)->post(route('progress.setup.check'), ['url' => $this->url()]);
+        $q1 = ProgressSource::firstOrFail();
+
+        $this->post(route('progress.setup.import', $q1))->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã nhập 0 task') && str_contains($s, 'chưa được xác nhận'));
+        $this->confirmAll($q1);
 
         $this->get(route('progress.setup.sheets.preview', ProgressSheet::where('title', 'Timeline T12')->first()))->assertOk()
             ->assertSee('I. CHIẾN DỊCH NOEL')->assertSee('Tiêu đề lặp')->assertSee('không phải ngày');
 
-        $this->post(route('progress.setup.import'))->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã nhập 9 task từ 3 sheet'));
-        $this->assertSame(9, ProgressTask::count());
+        $this->post(route('progress.setup.import', $q1))->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã nhập 9 task từ 3 sheet'));
 
-        $zalo = ProgressTask::where('channel', 'Zalo')->firstOrFail();
-        $this->assertNull($zalo->plan_start);
-        $this->assertSame('2026-10-01', $zalo->actual_start->toDateString());
-        $this->assertSame([100.0, 'done'], [$zalo->completion_percent, $zalo->status]);
+        // File thứ hai (quý 2): nhập chỉ thêm dữ liệu của file đó
+        $this->post(route('progress.setup.check'), ['url' => $this->url(self::Q2)]);
+        $q2 = ProgressSource::where('spreadsheet_id', self::Q2)->firstOrFail();
+        $this->assertSame(2, ProgressSource::count());
+        $this->confirmAll($q2);
+        $this->post(route('progress.setup.import', $q2))->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã nhập 1 task'));
+        $this->assertSame(10, ProgressTask::count());
 
+        // Kiểm tra lại / nhập lại file quý 1 không đụng file quý 2
+        $this->post(route('progress.setup.check'), ['url' => $this->url()]);
+        $this->post(route('progress.setup.import', $q1));
+        $this->assertSame(1, ProgressTask::where('source_id', $q2->id)->count());
+        $this->assertSame(9, ProgressTask::where('source_id', $q1->id)->count());
+
+        $zalo = ProgressTask::where('source_id', $q1->id)->where('channel', 'Zalo')->firstOrFail();
+        $this->assertSame(['2026-10-01', null, 'done'], [$zalo->actual_start->toDateString(), $zalo->completion_percent, $zalo->status]);
         $fb = ProgressTask::where('sheet_title', 'Timeline T12')->where('stt', '1')->firstOrFail();
         $this->assertSame([2, 2, 80.0, 'done', 'I. CHIẾN DỊCH NOEL'], [$fb->start_delay_days, $fb->end_delay_days, $fb->completion_percent, $fb->status, $fb->group_name]);
 
-        // Báo cáo (hôm nay 15/12/2026)
-        $res = $this->get(route('progress.report'))->assertOk();
+        // Báo cáo một file (hôm nay 15/12/2026)
+        $res = $this->get(route('progress.report', ['file' => $q1->id]))->assertOk();
         $summary = $res->viewData('summary');
-        // Mỗi sheet mẫu mới: task1 xong (trễ BĐ, trễ HT), task2 đang làm (deadline 20/12 chưa tới),
-        // task3 chưa BĐ và đã quá hạn (BĐ chậm, HT chậm), task4 chưa tới hạn. Mẫu cũ: 1 task xong đúng hạn.
-        $this->assertSame(9, $summary['total']);
-        $this->assertSame(3, $summary['done']);
-        $this->assertSame(2, $summary['in_progress']);
-        $this->assertSame(4, $summary['start_late']);
-        $this->assertSame(4, $summary['end_late']);
-        $this->assertSame(2.0, $summary['avg_end_delay']);
-        $channels = $res->viewData('channels');
-        $this->assertSame(4, $channels['Facebook']['total']);
-        $this->assertSame(2, $channels['TikTok']['end_late']);
-        $res->assertSee('Theo kênh')->assertSee('Video Tết');
-
+        $this->assertSame([9, 3, 2, 4, 4, 2.0], [$summary['total'], $summary['done'], $summary['in_progress'], $summary['start_late'], $summary['end_late'], $summary['avg_end_delay']]);
+        $this->assertSame(65.0, $summary['avg_completion']);
+        $this->assertSame(2, $res->viewData('channels')['TikTok']['end_late']);
+        $this->assertSame(10, $this->get(route('progress.report'))->viewData('summary')['total']);
         $this->get(route('progress.report', ['late' => 'end']))->assertOk()->assertSee('Video Tết')->assertDontSee('Bài SEO');
+
+        // Xoá một file chỉ xoá dữ liệu của file đó
+        $this->delete(route('progress.setup.destroy', $q2));
+        $this->assertSame(9, ProgressTask::count());
     }
 
     public function test_left_nav_shows_progress_only_when_connected_and_customers_can_view(): void
@@ -128,6 +169,13 @@ class ProgressFlowTest extends TestCase
         ProgressSource::create(['company_id' => $this->company->id, 'url' => $this->url(), 'spreadsheet_id' => FakeSheet::ID]);
         $this->actingAs($customer)->get('/')->assertOk()->assertSee(route('progress.report'))->assertSee('Tiến độ thực hiện');
         $this->actingAs($customer)->get(route('progress.report'))->assertOk()->assertSee('Chưa có task nào');
+    }
+
+    public function test_cannot_touch_other_company_files(): void
+    {
+        $other = ProgressSource::create(['company_id' => Company::factory()->create()->id, 'url' => $this->url(), 'spreadsheet_id' => FakeSheet::ID]);
+        $this->actingAs($this->admin)->post(route('progress.setup.import', $other))->assertNotFound();
+        $this->actingAs($this->admin)->delete(route('progress.setup.destroy', $other))->assertNotFound();
     }
 
     public function test_friendly_errors(): void

@@ -4,10 +4,8 @@ namespace App\Modules\Progress;
 
 use App\Models\Company;
 use App\Models\User;
-use App\Modules\Progress\Console\SyncProgress;
 use App\Modules\Progress\Models\ProgressSource;
 use App\Support\CompanyNav;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -22,10 +20,6 @@ class ProgressServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/resources/views', 'progress');
         $this->loadRoutesFrom(__DIR__.'/routes.php');
 
-        if ($this->app->runningInConsole()) {
-            $this->commands([SyncProgress::class]);
-        }
-
         // Menu trái: chỉ hiện khi công ty đã kết nối Google Sheet tiến độ
         CompanyNav::register(function (User $user, Company $company) {
             if (! ProgressSource::where('company_id', $company->id)->exists()) {
@@ -37,8 +31,5 @@ class ProgressServiceProvider extends ServiceProvider
             ]];
         });
 
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
-            $schedule->command('progress:sync')->dailyAt('05:10')->withoutOverlapping();
-        });
     }
 }

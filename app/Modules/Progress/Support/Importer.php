@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Kiểm tra file → nhận diện sheet và tiêu đề cột → (người dùng xác nhận cách ánh xạ) → nhập vào progress_tasks.
+ * Một công ty có thể có nhiều file (vd quý 1, quý 2): nhập file nào chỉ thay dữ liệu của file đó.
  *
  * Chỉ nhập các sheet đang bật và có mẫu cột đã được xác nhận, để số liệu vào database luôn đúng.
  * Mẫu cột mới (sheet mới với tiêu đề khác) được tự ánh xạ nhưng chờ xác nhận, không tự nhập.
@@ -20,9 +21,10 @@ class Importer
 {
     public function __construct(private SheetsClient $client) {}
 
+    /** Chỉ đọc sheet có tên bắt đầu bằng "Timeline " (có dấu cách), vd "Timeline T12", "Timeline Q1 2027". */
     public static function isTimeline(string $title): bool
     {
-        return str_starts_with(Cells::norm($title), 'timeline');
+        return (bool) preg_match('/^timeline\s+\S/iu', ltrim($title));
     }
 
     /** Đọc file, cập nhật danh sách sheet Timeline và mẫu cột. */
@@ -36,21 +38,15 @@ class Importer
         $timeline = collect($meta['sheets'])->filter(fn ($s) => self::isTimeline($s['title']))->values();
         $others = collect($meta['sheets'])->reject(fn ($s) => self::isTimeline($s['title']))->pluck('title')->values()->all();
 
-        $source = ProgressSource::firstOrNew(['company_id' => $company->id]);
-        if ($source->exists && $source->spreadsheet_id !== $id) {
-            // Đổi sang file khác: làm lại từ đầu
-            $source->sheets()->delete();
-            $source->mappings()->delete();
-            $source->tasks()->delete();
-            $source->last_imported_at = null;
-        }
+        // Mỗi file một nguồn riêng: kiểm tra lại file đã có thì cập nhật, file mới thì thêm (không đụng dữ liệu file khác)
+        $source = ProgressSource::firstOrNew(['company_id' => $company->id, 'spreadsheet_id' => $id]);
         $source->fill(['url' => $url, 'spreadsheet_id' => $id, 'title' => $meta['title'], 'last_checked_at' => now(), 'last_error' => null])->save();
 
         $values = $this->client->values($id, $timeline->pluck('title')->all());
         $this->remember($source, $values);
         $this->syncSheets($source, $timeline->all(), $values);
 
-        return ['title' => $meta['title'], 'timeline' => $timeline->count(), 'others' => $others];
+        return ['source' => $source, 'title' => $meta['title'], 'timeline' => $timeline->count(), 'others' => $others];
     }
 
     /** Ô của một sheet (cache 30 phút sau lần đọc gần nhất). */
@@ -123,7 +119,7 @@ class Importer
                     'plan_kpi_text' => $v['plan_kpi_text'] ? mb_substr($v['plan_kpi_text'], 0, 255) : null,
                     'actual_start' => $v['actual_start'], 'actual_end' => $v['actual_end'], 'actual_kpi' => $v['actual_kpi'],
                     'actual_kpi_text' => $v['actual_kpi_text'] ? mb_substr($v['actual_kpi_text'], 0, 255) : null,
-                    'kpi_percent' => $v['kpi_percent'], 'completion_percent' => $v['completion_percent'],
+                    'completion_percent' => $v['completion_percent'],
                     'start_delay_days' => $v['start_delay_days'], 'end_delay_days' => $v['end_delay_days'], 'status' => $v['status'],
                     'warnings' => $e['warnings'] ? json_encode($e['warnings'], JSON_UNESCAPED_UNICODE) : null,
                     'imported_at' => $now, 'created_at' => $now, 'updated_at' => $now,

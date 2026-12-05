@@ -54,9 +54,13 @@ class FakeSheet
         ];
     }
 
-    /** @param  array<string, array>  $sheets  tiêu đề → các dòng */
-    public static function fake(array $sheets, string $title = 'Tiến độ marketing'): void
+    /**
+     * @param  array<string, array>  $sheets  tiêu đề → các dòng (file mặc định self::ID)
+     * @param  array<string, array{title: string, sheets: array}>  $more  thêm file khác: id → nội dung
+     */
+    public static function fake(array $sheets, string $title = 'Tiến độ marketing', array $more = []): void
     {
+        $files = [self::ID => ['title' => $title, 'sheets' => $sheets]] + $more;
         $split = function (array $rows, bool $formatted) {
             return array_map(fn ($row) => array_map(function ($c) use ($formatted) {
                 if (is_array($c)) {
@@ -67,33 +71,34 @@ class FakeSheet
             }, $row), $rows);
         };
 
-        Http::fake(function ($request) use ($sheets, $title, $split) {
+        Http::fake(function ($request) use ($files, $split) {
             $url = $request->url();
             if (str_contains($url, 'oauth2.googleapis.com/token')) {
                 return Http::response(['access_token' => 'tok', 'expires_in' => 3600]);
             }
+            if (! preg_match('#/spreadsheets/([^/?:]+)#', $url, $m) || ! isset($files[$m[1]])) {
+                return Http::response(['error' => ['message' => 'Requested entity was not found.']], 404);
+            }
+            $file = $files[$m[1]];
             if (str_contains($url, ':batchGet')) {
-                parse_str(parse_url($url, PHP_URL_QUERY), $q);
-                preg_match_all('/ranges=([^&]+)/', parse_url($url, PHP_URL_QUERY), $m);
+                $query = (string) parse_url($url, PHP_URL_QUERY);
+                parse_str($query, $q);
+                preg_match_all('/ranges=([^&]+)/', $query, $mm);
                 $formatted = ($q['valueRenderOption'] ?? '') === 'FORMATTED_VALUE';
                 $ranges = [];
-                foreach ($m[1] as $r) {
+                foreach ($mm[1] as $r) {
                     $range = rawurldecode($r);
                     $t = str_replace("''", "'", substr($range, 1, strrpos($range, "'!") - 1));
-                    $ranges[] = ['range' => $range, 'values' => $split($sheets[$t] ?? [], $formatted)];
+                    $ranges[] = ['range' => $range, 'values' => $split($file['sheets'][$t] ?? [], $formatted)];
                 }
 
                 return Http::response(['valueRanges' => $ranges]);
             }
-            if (str_contains($url, 'sheets.googleapis.com/v4/spreadsheets/'.self::ID)) {
-                $i = 0;
+            $i = 0;
 
-                return Http::response(['properties' => ['title' => $title], 'sheets' => array_map(fn ($t) => [
-                    'properties' => ['sheetId' => 100 + $i++, 'title' => $t, 'gridProperties' => ['rowCount' => 1000, 'columnCount' => 26]],
-                ], array_merge(array_keys($sheets), ['Tổng hợp']))]);
-            }
-
-            return Http::response(['error' => ['message' => 'not found']], 404);
+            return Http::response(['properties' => ['title' => $file['title']], 'sheets' => array_map(fn ($t) => [
+                'properties' => ['sheetId' => 100 + $i++, 'title' => $t, 'gridProperties' => ['rowCount' => 1000, 'columnCount' => 26]],
+            ], array_merge(array_keys($file['sheets']), ['Tổng hợp', 'Timelines nháp', 'Timeline']))]);
         });
     }
 }

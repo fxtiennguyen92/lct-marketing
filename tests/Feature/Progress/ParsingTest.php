@@ -5,6 +5,7 @@ namespace Tests\Feature\Progress;
 use App\Modules\Progress\Support\Cells;
 use App\Modules\Progress\Support\ColumnMapper;
 use App\Modules\Progress\Support\HeaderDetector;
+use App\Modules\Progress\Support\Importer;
 use App\Modules\Progress\Support\RowParser;
 use PHPUnit\Framework\TestCase;
 
@@ -14,6 +15,16 @@ class ParsingTest extends TestCase
     private function cells(array $rows): array
     {
         return array_map(fn ($row) => array_map(fn ($c) => is_array($c) ? ['v' => $c[0], 'f' => (string) $c[1]] : ['v' => $c, 'f' => (string) $c], $row), $rows);
+    }
+
+    public function test_only_sheets_named_timeline_space(): void
+    {
+        foreach (['Timeline T12', 'Timeline Q1 2027', 'TIMELINE cũ', ' Timeline  T1'] as $ok) {
+            $this->assertTrue(Importer::isTimeline($ok), $ok);
+        }
+        foreach (['Timeline', 'Timelines nháp', 'TimelineT12', 'Tổng hợp', 'Kế hoạch Timeline T1'] as $no) {
+            $this->assertFalse(Importer::isTimeline($no), $no);
+        }
     }
 
     public function test_cell_parsing(): void
@@ -42,14 +53,15 @@ class ParsingTest extends TestCase
 
         $m = ColumnMapper::auto($h['labels'])['mapping'];
         $this->assertSame(['stt' => 0, 'channel' => 1, 'task' => 2, 'priority' => 3, 'plan_start' => 4, 'plan_end' => 5, 'plan_kpi' => 6,
-            'actual_start' => 7, 'actual_end' => 8, 'actual_kpi' => 9, 'kpi_percent' => 10], $m);
+            'actual_start' => 7, 'actual_end' => 8, 'actual_kpi' => 9], $m);
     }
 
     public function test_single_row_header_with_two_combos_uses_order(): void
     {
         $labels = ['STT', 'Kênh', 'Công việc', 'Ưu tiên', 'Start', 'Deadline', 'KPIs', 'Start', 'Deadline', 'KPIs', '% KPIs'];
         $m = ColumnMapper::auto($labels)['mapping'];
-        $this->assertSame([4, 5, 6, 7, 8, 9, 10], [$m['plan_start'], $m['plan_end'], $m['plan_kpi'], $m['actual_start'], $m['actual_end'], $m['actual_kpi'], $m['kpi_percent']]);
+        $this->assertSame([4, 5, 6, 7, 8, 9], [$m['plan_start'], $m['plan_end'], $m['plan_kpi'], $m['actual_start'], $m['actual_end'], $m['actual_kpi']]);
+        $this->assertNotContains(10, $m, 'cột % KPIs không được nhận nhầm là KPIs');
     }
 
     public function test_old_template_leaves_combo_empty_for_user(): void
@@ -60,7 +72,7 @@ class ParsingTest extends TestCase
         foreach (['plan_start', 'plan_end', 'plan_kpi', 'actual_start', 'actual_end', 'actual_kpi'] as $f) {
             $this->assertNull($auto['mapping'][$f], $f);
         }
-        $this->assertSame(7, $auto['mapping']['kpi_percent']);
+        $this->assertArrayNotHasKey('kpi_percent', $auto['mapping']);
         $this->assertCount(3, $auto['notes']);
     }
 
@@ -73,7 +85,7 @@ class ParsingTest extends TestCase
         $this->assertSame('II. TẾT · Chuẩn bị Tết', $entries[5]['group']);
 
         $t1 = $entries[1]['values'];
-        $this->assertSame(['2026-12-01', '2026-12-10', 10.0, '2026-12-03', '2026-12-12', 8.0, 80.0], [$t1['plan_start'], $t1['plan_end'], $t1['plan_kpi'], $t1['actual_start'], $t1['actual_end'], $t1['actual_kpi'], $t1['kpi_percent']]);
+        $this->assertSame(['2026-12-01', '2026-12-10', 10.0, '2026-12-03', '2026-12-12', 8.0], [$t1['plan_start'], $t1['plan_end'], $t1['plan_kpi'], $t1['actual_start'], $t1['actual_end'], $t1['actual_kpi']]);
         $this->assertSame([2, 2, 80.0, 'done'], [$t1['start_delay_days'], $t1['end_delay_days'], $t1['completion_percent'], $t1['status']]);
 
         $t2 = $entries[2]['values'];

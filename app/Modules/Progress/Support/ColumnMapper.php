@@ -50,12 +50,10 @@ class ColumnMapper
             }
         }
 
-        // % KPIs / % hoàn thành
+        // Cột % KPIs / tỉ lệ: không đọc (tự tính), chỉ đánh dấu để không bị nhầm là cột KPIs
         foreach ($norm as $i => $n) {
             if (! isset($used[$i]) && (str_contains($n, '%') || self::match($n, ['ty le', 'phan tram']))) {
-                $mapping['kpi_percent'] = $i;
                 $used[$i] = true;
-                break;
             }
         }
 

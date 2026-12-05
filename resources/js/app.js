@@ -3,6 +3,7 @@ import { dashboard } from './dashboard';
 import { widgetDetail } from './detail';
 import { radarChart, radarLab, radarToggle } from './radar';
 import { sideNav } from './side-nav';
+import { progressMapping } from './progress';
 import { setTheme, toggleTheme, currentTheme } from './theme';
 
 window.Alpine = Alpine;
@@ -13,6 +14,7 @@ Alpine.data('radarChart', radarChart);
 Alpine.data('radarLab', radarLab);
 Alpine.data('radarToggle', radarToggle);
 Alpine.data('sideNav', sideNav);
+Alpine.data('progressMapping', progressMapping);
 
 // Nút đổi theme dùng chung cho mọi trang
 /**

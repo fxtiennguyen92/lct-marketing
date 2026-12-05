@@ -30,7 +30,7 @@ class RowParser
 
         for ($r = $dataStart; $r < count($rows); $r++) {
             $row = $rows[$r];
-            $get = fn (string $field) => $mapping[$field] !== null ? Cells::cell($row, $headerCol + $mapping[$field]) : null;
+            $get = fn (string $field) => ($mapping[$field] ?? null) !== null ? Cells::cell($row, $headerCol + $mapping[$field]) : null;
             $texts = array_values(array_filter(array_map(fn ($c) => Cells::text($c), $row)));
             if (! $texts) {
                 continue;
@@ -87,9 +87,10 @@ class RowParser
 
             $planKpiText = Cells::text($get('plan_kpi'));
             $actualKpiText = Cells::text($get('actual_kpi'));
-            $kpiPercent = Cells::percent($get('kpi_percent'));
-            if ($get('kpi_percent') && $kpiPercent === null) {
-                $warnings[] = '% KPIs: "'.Cells::text($get('kpi_percent')).'" không phải số.';
+            foreach (['plan_kpi' => $planKpi, 'actual_kpi' => $actualKpi] as $f => $n) {
+                if ($get($f) && $n === null) {
+                    $warnings[] = Fields::label($f).': "'.Cells::text($get($f)).'" không phải số, không tính được % hoàn thành.';
+                }
             }
 
             $values = [
@@ -106,7 +107,6 @@ class RowParser
                 'actual_end' => $dates['actual_end'],
                 'actual_kpi' => $actualKpi,
                 'actual_kpi_text' => $actualKpi === null ? $actualKpiText : null,
-                'kpi_percent' => $kpiPercent,
             ];
             $values += self::compute($values);
             if ($values['plan_start'] && $values['plan_end'] && $values['plan_end'] < $values['plan_start']) {
@@ -130,8 +130,9 @@ class RowParser
             ? (int) CarbonImmutable::parse($plan)->diffInDays(CarbonImmutable::parse($actual), false)
             : null;
 
-        $completion = $v['kpi_percent'] ?? null;
-        if ($completion === null && ($v['plan_kpi'] ?? 0) > 0 && ($v['actual_kpi'] ?? null) !== null) {
+        // % hoàn thành = KPI thực tế / KPI dự kiến (không đọc cột % KPIs trong file)
+        $completion = null;
+        if (($v['plan_kpi'] ?? 0) > 0 && ($v['actual_kpi'] ?? null) !== null) {
             $completion = round($v['actual_kpi'] / $v['plan_kpi'] * 100, 2);
         }
         if ($completion !== null) {

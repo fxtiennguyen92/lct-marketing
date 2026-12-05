@@ -15,7 +15,7 @@ class ProgressTask extends Model
     {
         return [
             'plan_start' => 'date', 'plan_end' => 'date', 'actual_start' => 'date', 'actual_end' => 'date',
-            'plan_kpi' => 'float', 'actual_kpi' => 'float', 'kpi_percent' => 'float', 'completion_percent' => 'float',
+            'plan_kpi' => 'float', 'actual_kpi' => 'float', 'completion_percent' => 'float',
             'warnings' => 'array', 'imported_at' => 'datetime',
         ];
     }
@@ -32,6 +32,11 @@ class ProgressTask extends Model
     {
         return $q->where(fn ($w) => $w->where('end_delay_days', '>', 0)
             ->orWhere(fn ($x) => $x->where('status', '!=', 'done')->whereNotNull('plan_end')->where('plan_end', '<', $today)));
+    }
+
+    public function source()
+    {
+        return $this->belongsTo(ProgressSource::class, 'source_id');
     }
 
     public function isStartLate(string $today): bool
