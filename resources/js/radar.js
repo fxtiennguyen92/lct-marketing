@@ -95,3 +95,51 @@ export function radarToggle(url, field, initial) {
         },
     };
 }
+
+/**
+ * Menu trái của Radar: thu gọn cả menu (chỉ còn icon) và thu gọn từng nhóm.
+ * Trạng thái nhớ trong localStorage (mỗi trình duyệt một trạng thái).
+ */
+export function radarNav() {
+    const KEY = 'radar.nav';
+    const load = () => {
+        try {
+            return JSON.parse(localStorage.getItem(KEY)) || {};
+        } catch {
+            return {};
+        }
+    };
+    const saved = load();
+    const mq = window.matchMedia('(min-width: 1024px)');
+
+    return {
+        collapsed: !!saved.collapsed,
+        closed: saved.closed || {},
+        desktop: mq.matches,
+        init() {
+            mq.addEventListener('change', (e) => (this.desktop = e.matches));
+            // Màn hình nhỏ: cuộn dải menu tới mục đang xem
+            if (!this.desktop) {
+                this.$nextTick(() => this.$el.querySelector('nav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
+            }
+        },
+        save() {
+            try {
+                localStorage.setItem(KEY, JSON.stringify({ collapsed: this.collapsed, closed: this.closed }));
+            } catch {
+                /* trình duyệt chặn lưu trữ: bỏ qua */
+            }
+        },
+        toggle() {
+            this.collapsed = !this.collapsed;
+            this.save();
+        },
+        isOpen(group) {
+            return !this.closed[group];
+        },
+        toggleGroup(group) {
+            this.closed = { ...this.closed, [group]: !this.closed[group] };
+            this.save();
+        },
+    };
+}
