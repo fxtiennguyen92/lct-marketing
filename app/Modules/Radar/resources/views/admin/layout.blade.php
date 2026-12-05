@@ -48,8 +48,8 @@
     Trạng thái được nhớ trong trình duyệt. Màn hình nhỏ: dải cuộn ngang như cũ.
 --}}
 <div x-data="radarNav" class="lg:grid lg:gap-6 items-start"
-     :class="collapsed ? 'lg:grid-cols-[52px_minmax(0,1fr)]' : 'lg:grid-cols-[232px_minmax(0,1fr)]'">
-    <aside class="lg:sticky lg:top-20 mb-4 lg:mb-0 min-w-0">
+     :class="collapsed ? 'lg:grid-cols-[60px_minmax(0,1fr)]' : 'lg:grid-cols-[232px_minmax(0,1fr)]'">
+    <aside class="lg:sticky lg:top-20 mb-4 lg:mb-0 min-w-0 lg:p-2 lg:rounded-lg lg:border lg:border-line lg:bg-[var(--lift-surface)] lg:shadow-[var(--lift-1)] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
         <nav aria-label="Radar"
              class="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 border-b border-line lg:border-0 -mx-1 px-1">
             <div class="hidden lg:flex items-center mb-1" :class="collapsed ? 'justify-center' : 'justify-end'">
@@ -68,7 +68,7 @@
                 <span class="lg:hidden w-px bg-line mx-1 shrink-0"></span>
                 {{-- Tiêu đề nhóm: bấm để thu gọn / mở --}}
                 <button type="button" x-show="!collapsed" @click="toggleGroup('{{ $gKey }}')" :aria-expanded="isOpen('{{ $gKey }}').toString()"
-                        class="hidden lg:flex w-full items-center gap-1 mt-4 mb-1 px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink-2 hover:bg-surface-3 transition-colors">
+                        class="hidden lg:flex w-full items-center gap-1 mt-3 mb-1 px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink-2 hover:bg-surface-3 transition-colors">
                     <span>{{ $gLabel }}</span>
                     <i class="ti ti-chevron-down ml-auto transition-transform duration-150" :class="isOpen('{{ $gKey }}') ? '' : '-rotate-90'"></i>
                 </button>
