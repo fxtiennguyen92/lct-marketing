@@ -43,12 +43,14 @@ class User extends Authenticatable
         return $this->belongsTo(Company::class, 'current_company_id');
     }
 
-    public const PALETTES = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    public const PALETTES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+    public const DEFAULT_PALETTE = 'h';
 
     /** Bảng màu hiển thị: chỉ người dùng thường mới có lựa chọn được lưu. */
     public function paletteChoice(): string
     {
-        return ! $this->isStaff() && in_array($this->palette, self::PALETTES, true) ? $this->palette : 'c';
+        return ! $this->isStaff() && in_array($this->palette, self::PALETTES, true) ? $this->palette : self::DEFAULT_PALETTE;
     }
 
     public function isStaff(): bool

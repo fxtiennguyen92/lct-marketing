@@ -55,10 +55,10 @@ Alpine.data('themeToggle', () => ({
     },
 }));
 
-// Đổi bảng màu A/B/C. Chỉ lưu lên server với tài khoản người dùng thường.
+// Đổi bảng màu (mặc định H — Mist blue). Chỉ lưu lên server với tài khoản người dùng thường.
 Alpine.data('paletteSwitcher', (saveUrl, persist) => ({
     open: false,
-    current: document.documentElement.dataset.palette || 'c',
+    current: document.documentElement.dataset.palette || 'h',
     choose(palette) {
         this.current = palette;
         this.open = false;
