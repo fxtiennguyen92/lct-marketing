@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-palette="{{ auth()->user()?->paletteChoice() ?? \App\Models\User::DEFAULT_PALETTE }}">
+<html lang="vi" data-palette="{{ auth()->user()?->paletteChoice() ?? \App\Models\User::DEFAULT_PALETTE }}"@if (auth()->user()?->isStaff()) data-palette-local @endif>
 <head>@include('partials.head')</head>
 <body class="min-h-screen">
 @php($user = auth()->user())

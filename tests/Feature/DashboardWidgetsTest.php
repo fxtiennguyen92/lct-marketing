@@ -236,8 +236,9 @@ class DashboardWidgetsTest extends TestCase
 
         $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'z'])->assertUnprocessable();
 
-        // Admin không lưu lựa chọn nên luôn thấy bảng mặc định Mist blue
-        $this->actingAs($admin)->get('/')->assertSee('data-palette="h"', false);
+        // Admin: server luôn trả bảng mặc định Mist blue, lựa chọn riêng đọc từ localStorage
+        $this->actingAs($admin)->get('/')->assertSee('data-palette="h" data-palette-local', false);
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="g">', false);
     }
 
     public function test_guide_is_for_staff_only(): void

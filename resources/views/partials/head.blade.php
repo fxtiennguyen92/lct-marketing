@@ -23,13 +23,20 @@
 <meta name="twitter:title" content="{{ config('app.name') }} · Kết quả marketing trên một màn hình">
 <meta name="twitter:description" content="{{ $shareDescription }}">
 <meta name="twitter:image" content="{{ asset('og-image.jpg') }}">
-{{-- Đặt theme trước khi vẽ trang để không bị nháy màu --}}
+{{-- Đặt theme và bảng màu trước khi vẽ trang để không bị nháy màu --}}
 <script>
     (function () {
         var t = null;
         try { t = localStorage.getItem('limar-theme'); } catch (e) {}
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
+        // Quản trị/quản lý: bảng màu lưu trên trình duyệt (khách hàng lưu theo tài khoản trên server)
+        var root = document.documentElement;
+        if (root.hasAttribute('data-palette-local')) {
+            var p = null;
+            try { p = localStorage.getItem('limar-palette'); } catch (e) {}
+            if (p && @js(\App\Models\User::PALETTES).indexOf(p) !== -1) root.dataset.palette = p;
+        }
     })();
 </script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])
