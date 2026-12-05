@@ -4,9 +4,9 @@ namespace App\Modules\Radar\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\CompanyModule;
 use App\Modules\Radar\Models\AiCall;
 use App\Modules\Radar\Models\Command;
-use App\Modules\Radar\Models\CompanyModule;
 use App\Modules\Radar\Models\Competitor;
 use App\Modules\Radar\Models\Idea;
 use App\Modules\Radar\Models\Industry;

@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Models\Company;
+use App\Models\CompanyModule;
 use App\Models\User;
-use App\Modules\Radar\Models\CompanyModule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

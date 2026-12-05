@@ -31,7 +31,7 @@
         @endisset
 
         <nav class="hidden lg:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
-            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'widgets.show', 'radar.company.*', 'progress.report')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'widgets.show', 'radar.company.*', 'progress.report', 'progress.tasks')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
             @if ($user->isStaff())
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                     <button type="button" class="nav-link" @click="open = !open" :aria-expanded="open" aria-haspopup="true" @if(request()->routeIs('sources.*', 'progress.setup.*')) aria-current="page" @endif>
@@ -39,7 +39,9 @@
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="menu left-0 top-10 w-72">
                         <a href="{{ route('sources.index') }}" class="menu-item"><i class="ti ti-chart-dots"></i><span>GA4, Search Console, Meta<span class="block text-xs text-ink-3">Số liệu website và mạng xã hội</span></span></a>
+                        @if (isset($currentCompany) && \App\Support\Packages::enabled($currentCompany, \App\Support\Packages::PROGRESS))
                         <a href="{{ route('progress.setup.index') }}" class="menu-item"><i class="ti ti-table"></i><span>Google Sheet tiến độ<span class="block text-xs text-ink-3">Các sheet Timeline → Tiến độ thực hiện</span></span></a>
+                        @endif
                     </div>
                 </div>
                 <a href="{{ route('admin.companies.index') }}" class="nav-link" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><i class="ti ti-building"></i>Công ty</a>
@@ -79,7 +81,9 @@
         <a href="{{ route('dashboard') }}" class="nav-link"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
         @if ($user->isStaff())
             <a href="{{ route('sources.index') }}" class="nav-link"><i class="ti ti-plug"></i>Nguồn: GA4, Search Console, Meta</a>
-            <a href="{{ route('progress.setup.index') }}" class="nav-link"><i class="ti ti-table"></i>Nguồn: Google Sheet tiến độ</a>
+            @if (isset($currentCompany) && \App\Support\Packages::enabled($currentCompany, \App\Support\Packages::PROGRESS))
+                <a href="{{ route('progress.setup.index') }}" class="nav-link"><i class="ti ti-table"></i>Nguồn: Google Sheet tiến độ</a>
+            @endif
             <a href="{{ route('admin.companies.index') }}" class="nav-link"><i class="ti ti-building"></i>Công ty</a>
             <a href="{{ route('admin.users.index') }}" class="nav-link"><i class="ti ti-users"></i>Người dùng</a>
             @if ($user->isAdmin())

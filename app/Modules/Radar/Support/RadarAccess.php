@@ -3,8 +3,8 @@
 namespace App\Modules\Radar\Support;
 
 use App\Models\Company;
+use App\Models\CompanyModule;
 use App\Models\User;
-use App\Modules\Radar\Models\CompanyModule;
 
 /** Ai được thấy Radar ở đâu. */
 class RadarAccess

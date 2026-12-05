@@ -4,10 +4,10 @@ namespace Tests\Feature\Radar;
 
 use App\Enums\Role;
 use App\Models\Company;
+use App\Models\CompanyModule;
 use App\Models\User;
 use App\Modules\Radar\Database\RadarSeeder;
 use App\Modules\Radar\Models\AiCall;
-use App\Modules\Radar\Models\CompanyModule;
 use App\Modules\Radar\Models\Idea;
 use App\Modules\Radar\Models\Industry;
 use App\Modules\Radar\Models\Plan;

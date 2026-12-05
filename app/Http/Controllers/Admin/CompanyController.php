@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Packages;
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
@@ -43,6 +44,16 @@ class CompanyController extends Controller
         $company->users()->sync($request->input('users', []));
 
         return redirect()->route('admin.companies.index')->with('status', "Đã cập nhật {$company->name}.");
+    }
+
+    /** Bật / tắt một gói của công ty. */
+    public function package(Request $request, Company $company, string $package)
+    {
+        $def = Packages::all()[$package] ?? abort(404);
+        $on = ! Packages::enabled($company, $package);
+        Packages::set($company, $package, $on, $request->user()->id);
+
+        return back()->with('status', ($on ? 'Đã bật' : 'Đã tắt').' gói "'.$def['name'].'" cho '.$company->name.($on ? '.' : '. Dữ liệu đã có được giữ lại.'));
     }
 
     public function destroy(Request $request, Company $company)

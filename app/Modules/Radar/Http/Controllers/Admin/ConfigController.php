@@ -4,8 +4,8 @@ namespace App\Modules\Radar\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\CompanyModule;
 use App\Models\Setting;
-use App\Modules\Radar\Models\CompanyModule;
 use App\Modules\Radar\Models\Competitor;
 use App\Modules\Radar\Models\Industry;
 use App\Modules\Radar\Models\Profile;

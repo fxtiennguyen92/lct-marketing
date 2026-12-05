@@ -74,6 +74,40 @@
         </div>
     </form>
 
+    @if ($company->exists)
+        {{-- Các gói của công ty --}}
+        <section class="mt-6">
+            <h2 class="font-semibold text-[15px] mb-1">Gói đang dùng</h2>
+            <p class="text-[13px] text-ink-2 mb-3">Gói chưa bật thì công ty không thấy menu và không cấu hình được. Tắt gói không xoá dữ liệu đã có.</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+                @foreach (\App\Support\Packages::all() as $key => $p)
+                    @php($on = \App\Support\Packages::enabled($company, $key))
+                    <div class="card p-4 flex flex-col gap-2 {{ $p['mode'] === 'coming_soon' ? 'opacity-70' : '' }}">
+                        <div class="flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-md flex items-center justify-center shrink-0 {{ $on ? 'bg-accent-soft text-accent' : 'bg-surface-3 text-ink-3' }}"><i class="ti {{ $p['icon'] }} text-lg"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-medium">{{ $p['name'] }}</div>
+                                <p class="text-xs text-ink-2 mt-0.5">{{ $p['description'] }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-auto pt-1 flex items-center">
+                            @if ($p['mode'] === 'always')
+                                <span class="badge badge-success">Luôn bật</span>
+                            @elseif ($p['mode'] === 'coming_soon')
+                                <span class="badge">Sắp ra mắt</span>
+                            @else
+                                <span class="badge {{ $on ? 'badge-success' : '' }}">{{ $on ? 'Đang bật' : 'Đang tắt' }}</span>
+                                <form method="POST" action="{{ route('admin.companies.package', [$company, $key]) }}" class="ml-auto">@csrf
+                                    <button class="btn btn-sm {{ $on ? 'btn-ghost' : 'btn-primary' }}">{{ $on ? 'Tắt' : 'Bật gói' }}</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if ($company->exists && auth()->user()->isAdmin())
         <form method="POST" action="{{ route('admin.companies.destroy', $company) }}" class="mt-6" onsubmit="return confirm('Xoá {{ $company->name }} cùng toàn bộ dữ liệu đã lưu? Không thể hoàn tác.')">
             @csrf @method('DELETE')

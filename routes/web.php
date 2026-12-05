@@ -80,6 +80,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware('staff')->group(function () {
         Route::resource('companies', CompanyController::class)->except('show');
+        Route::post('companies/{company}/packages/{package}', [CompanyController::class, 'package'])->name('companies.package');
         Route::resource('users', UserController::class)->except('show');
         Route::post('users/{user}/credentials', [UserController::class, 'resendCredentials'])->middleware('throttle:10,1')->name('users.credentials');
 
