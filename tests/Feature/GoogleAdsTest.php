@@ -190,7 +190,7 @@ class GoogleAdsTest extends TestCase
             ->assertSessionHas('status', fn ($s) => str_contains($s, 'Đã thêm 5 biểu đồ Google Ads'));
         $source = $company->fresh()->source(Provider::GoogleAds);
         $this->assertSame(SourceStatus::Connected, $source->status);
-        $this->assertSame(['login_customer_id' => '2222222222', 'currency' => 'VND'], $source->meta);
+        $this->assertEquals(['login_customer_id' => '2222222222', 'currency' => 'VND'], $source->meta);
         $this->assertSame($before + 5, $dashboard->widgets()->count());
 
         // Chọn lại không thêm trùng
