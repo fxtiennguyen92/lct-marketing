@@ -38,7 +38,7 @@
                         <i class="ti ti-plug"></i>Nguồn dữ liệu<i class="ti ti-chevron-down text-ink-3 -mr-1"></i>
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="menu left-0 top-10 w-72">
-                        <a href="{{ route('sources.index') }}" class="menu-item"><i class="ti ti-chart-dots"></i><span>GA4, Search Console, Meta<span class="block text-xs text-ink-3">Số liệu website và mạng xã hội</span></span></a>
+                        <a href="{{ route('sources.index') }}" class="menu-item"><i class="ti ti-chart-dots"></i><span>GA4, GSC, Ads, Meta<span class="block text-xs text-ink-3">Analytics, Search Console, Google Ads, Facebook/Instagram</span></span></a>
                         @if (isset($currentCompany) && \App\Support\Packages::enabled($currentCompany, \App\Support\Packages::PROGRESS))
                         <a href="{{ route('progress.setup.index') }}" class="menu-item"><i class="ti ti-table"></i><span>Google Sheet tiến độ<span class="block text-xs text-ink-3">Các sheet Timeline → Tiến độ thực hiện</span></span></a>
                         @endif
@@ -46,12 +46,23 @@
                 </div>
                 <a href="{{ route('admin.companies.index') }}" class="nav-link" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><i class="ti ti-building"></i>Công ty</a>
                 <a href="{{ route('admin.users.index') }}" class="nav-link" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif><i class="ti ti-users"></i>Người dùng</a>
-                @if ($user->isAdmin())
-                    <a href="{{ route('admin.settings') }}" class="nav-link" @if(request()->routeIs('admin.settings*')) aria-current="page" @endif><i class="ti ti-settings"></i>Cài đặt</a>
-                @endif
-                <a href="{{ route('guide') }}" class="nav-link" @if(request()->routeIs('guide')) aria-current="page" @endif><i class="ti ti-book"></i>Hướng dẫn</a>
+                {{-- Cài đặt: kết nối chung (quản trị), hướng dẫn thiết lập, khu vực vận hành Radar (quản trị) --}}
+                @php($radarOps = \App\Modules\Radar\Support\RadarAccess::canOperate($user))
+                <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
+                    <button type="button" class="nav-link" @click="open = !open" :aria-expanded="open" aria-haspopup="true" @if(request()->routeIs('admin.settings*', 'guide', 'radar.admin.*')) aria-current="page" @endif>
+                        <i class="ti ti-settings"></i>Cài đặt<i class="ti ti-chevron-down text-ink-3 -mr-1"></i>
+                    </button>
+                    <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="menu left-0 top-10 w-72">
+                        @if ($user->isAdmin())
+                            <a href="{{ route('admin.settings') }}" class="menu-item" @if(request()->routeIs('admin.settings*')) aria-current="page" @endif><i class="ti ti-key"></i><span>Kết nối GSA, Meta<span class="block text-xs text-ink-3">Google Service Account, Meta System User</span></span></a>
+                        @endif
+                        <a href="{{ route('guide') }}" class="menu-item" @if(request()->routeIs('guide')) aria-current="page" @endif><i class="ti ti-book"></i><span>Hướng dẫn<span class="block text-xs text-ink-3">Thiết lập khách hàng mới</span></span></a>
+                        @if ($radarOps)
+                            <a href="{{ route('radar.admin.overview') }}" class="menu-item" @if(request()->routeIs('radar.admin.*')) aria-current="page" @endif><i class="ti ti-radar"></i><span>Radar<span class="block text-xs text-ink-3">Vận hành: nguồn, trend, ngành, máy thu thập</span></span></a>
+                        @endif
+                    </div>
+                </div>
             @endif
-            @include('radar::partials.nav-link')
         </nav>
 
         <div class="ml-auto shrink-0 flex items-center gap-0.5 sm:gap-1">
@@ -80,18 +91,21 @@
     <nav x-show="nav" x-cloak x-transition.opacity class="lg:hidden border-t border-line px-4 py-2 flex flex-col gap-1" aria-label="Điều hướng (mobile)">
         <a href="{{ route('dashboard') }}" class="nav-link"><i class="ti ti-layout-dashboard"></i>Dashboard</a>
         @if ($user->isStaff())
-            <a href="{{ route('sources.index') }}" class="nav-link"><i class="ti ti-plug"></i>Nguồn: GA4, Search Console, Meta</a>
+            <a href="{{ route('sources.index') }}" class="nav-link"><i class="ti ti-plug"></i>Nguồn: GA4, GSC, Ads, Meta</a>
             @if (isset($currentCompany) && \App\Support\Packages::enabled($currentCompany, \App\Support\Packages::PROGRESS))
                 <a href="{{ route('progress.setup.index') }}" class="nav-link"><i class="ti ti-table"></i>Nguồn: Google Sheet tiến độ</a>
             @endif
             <a href="{{ route('admin.companies.index') }}" class="nav-link"><i class="ti ti-building"></i>Công ty</a>
             <a href="{{ route('admin.users.index') }}" class="nav-link"><i class="ti ti-users"></i>Người dùng</a>
+            <p class="px-2 pt-2 text-[11px] text-ink-3">Cài đặt</p>
             @if ($user->isAdmin())
-                <a href="{{ route('admin.settings') }}" class="nav-link"><i class="ti ti-settings"></i>Cài đặt</a>
+                <a href="{{ route('admin.settings') }}" class="nav-link"><i class="ti ti-key"></i>Kết nối GSA, Meta</a>
             @endif
             <a href="{{ route('guide') }}" class="nav-link"><i class="ti ti-book"></i>Hướng dẫn</a>
+            @if (\App\Modules\Radar\Support\RadarAccess::canOperate($user))
+                <a href="{{ route('radar.admin.overview') }}" class="nav-link"><i class="ti ti-radar"></i>Radar</a>
+            @endif
         @endif
-        @include('radar::partials.nav-link')
     </nav>
 </header>
 

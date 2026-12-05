@@ -5,7 +5,7 @@
     $groups = [
         'google' => ['label' => 'Google', 'icon' => 'ti-brand-google', 'providers' => [Provider::Ga4, Provider::Gsc],
             'shared' => $serviceAccountEmail ? 'Service Account '.$serviceAccountEmail : null,
-            'missing' => 'Thêm email service account làm Viewer trong GA4 và làm người dùng trong Search Console, rồi bấm "Làm mới danh sách".'],
+            'missing' => 'Thêm email service account làm Người xem (Viewer) trong GA4 và làm người dùng trong Search Console, rồi bấm "Làm mới danh sách".'],
         'google_ads' => ['label' => 'Google Ads', 'icon' => 'ti-ad-2', 'providers' => [Provider::GoogleAds],
             'shared' => $serviceAccountEmail ? 'Service Account '.$serviceAccountEmail : null,
             'missing' => 'Chọn "Qua GA4" nếu GA4 của khách đã liên kết Google Ads (cần chọn GA4 ở trên trước). Hoặc làm theo các bước bên dưới để đọc trực tiếp qua Google Ads API.'],
@@ -153,18 +153,18 @@
                     <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Cách kết nối Google Ads</summary>
                     <p class="mt-3 text-[13px] font-medium">Cách 1: qua GA4 (không cần xin quyền Google Ads API)</p>
                     <ol class="mt-2 list-decimal pl-5 space-y-2 text-[13px] text-ink-2">
-                        <li>Trong GA4 của khách: <b class="text-ink font-medium">Quản trị → Đường liên kết sản phẩm → Liên kết với Google Ads → Liên kết</b>, chọn tài khoản Ads (hoặc MCC), giữ <b class="text-ink font-medium">Bật tuỳ chọn tự động gắn thẻ</b> → <b class="text-ink font-medium">Gửi</b>.</li>
+                        <li>Trong GA4 của khách: <b class="text-ink font-medium">Quản trị (Admin) → Đường liên kết sản phẩm (Product links) → Liên kết với Google Ads (Google Ads links) → Liên kết (Link)</b>, chọn tài khoản Ads (hoặc MCC), giữ <b class="text-ink font-medium">Bật tuỳ chọn tự động gắn thẻ (Enable auto-tagging)</b> → <b class="text-ink font-medium">Gửi (Submit)</b>.</li>
                         <li>Chọn GA4 của công ty ở thẻ Google bên trên (nếu chưa).</li>
                         <li>Ở đây chọn <b class="text-ink font-medium">"Qua GA4: …"</b> → <b class="text-ink font-medium">Lưu và kiểm tra</b>. Kiểm tra thành công khi thấy số chiến dịch, chi phí và lượt click 30 ngày qua. Google cần tới 48 giờ sau khi liên kết mới có số.</li>
                     </ol>
                     <p class="help mt-2">Qua GA4: chuyển đổi là key event của GA4 trong các phiên đến từ Google Ads, có thể lệch với số chuyển đổi trong Google Ads.</p>
                     <p class="mt-4 text-[13px] font-medium">Cách 2: đọc trực tiếp qua Google Ads API (số liệu khớp Google Ads)</p>
                     <ol class="mt-2 list-decimal pl-5 space-y-2 text-[13px] text-ink-2">
-                        <li>Trong Google Cloud project của Service Account, bật <b class="text-ink font-medium">Google Ads API</b> (APIs &amp; Services → Library).</li>
+                        <li>Trong Google Cloud project của Service Account, bật <b class="text-ink font-medium">Google Ads API</b> (API và dịch vụ (APIs &amp; Services) → Thư viện (Library)).</li>
                         <li>Ở trang Google Ads API của project, xin quyền <b class="text-ink font-medium">Explorer</b>: mặc định chỉ có quyền Test, chưa đọc được tài khoản thật. Explorer đủ cho báo cáo. Không cần developer token.</li>
-                        <li>Trong Google Ads, vào <b class="text-ink font-medium">Quản trị → Quyền truy cập và bảo mật</b>, thêm email
+                        <li>Trong Google Ads, vào <b class="text-ink font-medium">Quản trị (Admin) → Quyền truy cập và bảo mật (Access and security)</b>, thêm email
                             @if ($serviceAccountEmail)<code class="font-mono text-xs bg-surface-2 rounded px-1 py-0.5 break-all">{{ $serviceAccountEmail }}</code>@else của Service Account @endif
-                            với quyền <b class="text-ink font-medium">Chỉ đọc</b>. Thêm ở tài khoản quản lý (MCC) một lần thì đọc được mọi tài khoản con.</li>
+                            với quyền <b class="text-ink font-medium">Chỉ đọc (Read only)</b>. Thêm ở tài khoản quản lý (MCC) một lần thì đọc được mọi tài khoản con.</li>
                         <li>Bấm <b class="text-ink font-medium">Làm mới danh sách</b> rồi chọn tài khoản ở trên. Tài khoản đi qua MCC có ghi "— MCC xxx-xxx-xxxx".</li>
                     </ol>
                     <p class="help mt-2">Số liệu lấy về: chi phí, hiển thị, click, chuyển đổi và giá trị chuyển đổi theo ngày; tách theo chiến dịch, loại chiến dịch, thiết bị và từ khoá tìm kiếm. Chuyển đổi của 14 ngày gần nhất được cập nhật lại mỗi lần đồng bộ vì Google còn ghi nhận muộn.</p>

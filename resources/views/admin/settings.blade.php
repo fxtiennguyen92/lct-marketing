@@ -1,7 +1,8 @@
-@extends('layouts.app', ['title' => 'Cài đặt kết nối'])
+@extends('layouts.app', ['title' => 'Kết nối GSA, Meta'])
 @section('content')
 <div class="max-w-3xl">
-    <h1 class="text-xl font-semibold tracking-tight">Cài đặt kết nối</h1>
+    <h1 class="text-xl font-semibold tracking-tight">Kết nối GSA, Meta</h1>
+    <p class="text-xs text-ink-3">GSA: Google Service Account (GA4, Search Console, Google Ads, Google Sheets) · Meta: System User token (Facebook, Instagram)</p>
     <p class="text-[13px] text-ink-2 mt-0.5 mb-5">Kết nối dùng chung cho mọi khách hàng. Cấu hình một lần, sau đó mỗi công ty chỉ cần chọn property, site và Page — không phải đăng nhập.</p>
 
     @include('partials.flash')
@@ -33,8 +34,8 @@
                 <div class="rounded-md bg-surface-2 p-4 text-[13px] space-y-2">
                     <p class="font-medium">Với mỗi khách hàng mới, thêm email trên vào:</p>
                     <ol class="list-decimal pl-5 space-y-1 text-ink-2">
-                        <li><b class="text-ink font-medium">GA4</b>: Admin → Property access management → <i class="ti ti-plus"></i> → dán email → vai trò <b class="text-ink font-medium">Viewer</b>.</li>
-                        <li><b class="text-ink font-medium">Search Console</b>: Settings → Users and permissions → Add user → dán email → quyền <b class="text-ink font-medium">Restricted</b>.</li>
+                        <li><b class="text-ink font-medium">GA4</b>: Quản trị (Admin) → Quản lý quyền truy cập (Property access management) → <i class="ti ti-plus"></i> → dán email → vai trò <b class="text-ink font-medium">Người xem (Viewer)</b>.</li>
+                        <li><b class="text-ink font-medium">Search Console</b>: Cài đặt (Settings) → Người dùng và quyền (Users and permissions) → Thêm người dùng (Add user) → dán email → quyền <b class="text-ink font-medium">Người dùng bị hạn chế (Restricted)</b>.</li>
                         <li>Vào <b class="text-ink font-medium">Nguồn dữ liệu</b> của công ty đó, chọn property và site trong danh sách.</li>
                     </ol>
                 </div>
@@ -56,9 +57,9 @@
                 <div class="mt-3 rounded-md bg-surface-2 p-4 text-[13px] text-ink-2 space-y-1">
                     <p>Cách tạo (làm một lần):</p>
                     <ol class="list-decimal pl-5 space-y-1">
-                        <li>Google Cloud Console → tạo hoặc chọn project → <b class="text-ink font-medium">APIs &amp; Services → Library</b>: bật <i>Google Analytics Data API</i>, <i>Google Analytics Admin API</i>, <i>Google Search Console API</i>.</li>
-                        <li><b class="text-ink font-medium">IAM &amp; Admin → Service Accounts → Create service account</b> (không cần cấp role).</li>
-                        <li>Mở service account → <b class="text-ink font-medium">Keys → Add key → JSON</b> → tải file về.</li>
+                        <li>Google Cloud Console → tạo hoặc chọn project → <b class="text-ink font-medium">API và dịch vụ (APIs &amp; Services) → Thư viện (Library)</b>: bật <i>Google Analytics Data API</i>, <i>Google Analytics Admin API</i>, <i>Google Search Console API</i>.</li>
+                        <li><b class="text-ink font-medium">IAM và quản trị (IAM &amp; Admin) → Tài khoản dịch vụ (Service Accounts) → Tạo tài khoản dịch vụ (Create service account)</b> (không cần cấp vai trò).</li>
+                        <li>Mở service account → <b class="text-ink font-medium">Khoá (Keys) → Thêm khoá (Add key) → JSON</b> → tải file về.</li>
                     </ol>
                 </div>
                 <form method="POST" action="{{ route('admin.settings.google') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
@@ -111,9 +112,9 @@
                 <div class="mt-3 rounded-md bg-surface-2 p-4 text-[13px] text-ink-2 space-y-1">
                     <p>Cách tạo (làm một lần; app Meta loại Business gắn với doanh nghiệp của bạn, không cần gửi Meta duyệt):</p>
                     <ol class="list-decimal pl-5 space-y-1">
-                        <li><b class="text-ink font-medium">business.facebook.com → Business Settings → Users → System users → Add</b> (vai trò Admin hoặc Employee).</li>
-                        <li><b class="text-ink font-medium">Add assets</b>: chọn các Page của khách hàng, bật quyền xem nội dung và Insights.</li>
-                        <li><b class="text-ink font-medium">Generate new token</b>: chọn app của bạn, hạn <i>Never</i>, tích các quyền <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>read_insights</code>, <code>instagram_basic</code>, <code>instagram_manage_insights</code>.</li>
+                        <li><b class="text-ink font-medium">business.facebook.com → Cài đặt doanh nghiệp (Business Settings) → Người dùng (Users) → Người dùng hệ thống (System users) → Thêm (Add)</b> (vai trò Quản trị viên (Admin) hoặc Nhân viên (Employee)).</li>
+                        <li><b class="text-ink font-medium">Chỉ định tài sản (Assign assets)</b>: chọn các Page của khách hàng, bật quyền xem Nội dung (Content) và Thông tin chi tiết (Insights).</li>
+                        <li><b class="text-ink font-medium">Tạo mã mới (Generate new token)</b>: chọn app của bạn, hạn <i>Không bao giờ (Never)</i>, tích các quyền <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>read_insights</code>, <code>instagram_basic</code>, <code>instagram_manage_insights</code>.</li>
                     </ol>
                 </div>
                 <form method="POST" action="{{ route('admin.settings.meta') }}" class="mt-3 space-y-3">
