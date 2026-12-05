@@ -6,6 +6,7 @@ enum Provider: string
 {
     case Ga4 = 'ga4';
     case Gsc = 'gsc';
+    case GoogleAds = 'google_ads';
     case Facebook = 'facebook';
     case Instagram = 'instagram';
 
@@ -14,6 +15,7 @@ enum Provider: string
         return match ($this) {
             self::Ga4 => 'Google Analytics 4',
             self::Gsc => 'Search Console',
+            self::GoogleAds => 'Google Ads',
             self::Facebook => 'Facebook Page',
             self::Instagram => 'Instagram',
         };
@@ -24,6 +26,7 @@ enum Provider: string
         return match ($this) {
             self::Ga4 => 'GA4',
             self::Gsc => 'GSC',
+            self::GoogleAds => 'Ads',
             self::Facebook => 'FB',
             self::Instagram => 'IG',
         };
@@ -33,7 +36,7 @@ enum Provider: string
     public function connectionProvider(): string
     {
         return match ($this) {
-            self::Ga4, self::Gsc => 'google',
+            self::Ga4, self::Gsc, self::GoogleAds => 'google',
             self::Facebook, self::Instagram => 'facebook',
         };
     }
@@ -43,6 +46,7 @@ enum Provider: string
         return match ($this) {
             self::Ga4 => 'ti-chart-line',
             self::Gsc => 'ti-search',
+            self::GoogleAds => 'ti-ad-2',
             self::Facebook => 'ti-brand-facebook',
             self::Instagram => 'ti-brand-instagram',
         };

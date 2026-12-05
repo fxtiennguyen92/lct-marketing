@@ -6,6 +6,7 @@
         'cong-ty' => '1. Tạo công ty và người dùng',
         'ga4' => '2. Google Analytics 4',
         'gsc' => '3. Search Console',
+        'google-ads' => '3b. Google Ads',
         'facebook' => '4. Facebook Page',
         'token-rieng' => '4c. Khi khách không duyệt được',
         'instagram' => '5. Instagram',
@@ -111,6 +112,19 @@
                 <li>Chọn quyền <b>Restricted</b> → <b>Add</b>.</li>
             </ol>
             <p class="note">Nên dùng property dạng <b>Domain</b> (<code>sc-domain:tenmien.vn</code>) vì gồm cả http/https và mọi subdomain. Nếu khách chỉ có property dạng URL-prefix, vẫn dùng được bình thường.</p>
+        </section>
+
+        <section id="google-ads" class="scroll-mt-20">
+            <h2>3b. Google Ads</h2>
+            <p>Dùng chung Service Account với GA4 và Search Console. Hai bước đầu chỉ làm <b>một lần</b> cho cả hệ thống.</p>
+            <ol>
+                <li>Mở <a href="https://console.cloud.google.com/apis/library/googleads.googleapis.com" target="_blank" rel="noopener">Google Ads API</a> trong đúng Cloud project chứa Service Account → <b>Enable</b>.</li>
+                <li>Ở trang tổng quan Google Ads API của project, xin quyền <b>Explorer</b>. Project mới chỉ có quyền Test (chỉ đọc được tài khoản thử nghiệm). Explorer đủ cho báo cáo. Từ 9/2026 Google không còn yêu cầu developer token.</li>
+                <li>Mở <a href="https://ads.google.com" target="_blank" rel="noopener">ads.google.com</a>, chọn tài khoản quản lý (MCC) của bạn nếu khách đã liên kết vào MCC, hoặc chọn tài khoản của khách.</li>
+                <li><b>Quản trị</b> → <b>Quyền truy cập và bảo mật</b> → nút <b>+</b>, dán email Service Account, chọn quyền <b>Chỉ đọc</b> → <b>Thêm tài khoản</b>.</li>
+                <li>Vào <b>Nguồn dữ liệu</b> của công ty → <b>Làm mới danh sách</b> → chọn tài khoản quảng cáo.</li>
+            </ol>
+            <p class="note">Thêm Service Account vào MCC một lần là đọc được mọi tài khoản con, không cần làm lại cho từng khách. Khi kết nối thành công, các biểu đồ Google Ads tự được thêm vào cuối dashboard của công ty.</p>
         </section>
 
         {{-- 4 --}}

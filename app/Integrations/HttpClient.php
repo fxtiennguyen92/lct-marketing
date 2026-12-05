@@ -4,6 +4,7 @@ namespace App\Integrations;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -41,6 +42,10 @@ class HttpClient
     {
         try {
             return $send(self::make());
+        } catch (RequestException $e) {
+            // Khi có cấu hình thử lại, Laravel có thể ném lỗi HTTP thay vì trả về: trả response để nơi gọi
+            // đổi sang thông báo dễ hiểu như mọi lỗi HTTP khác (không để trang bị lỗi 500)
+            return $e->response;
         } catch (ConnectionException $e) {
             $reason = str_contains($e->getMessage(), 'timed out') || str_contains($e->getMessage(), 'Timeout')
                 ? 'quá thời gian chờ'

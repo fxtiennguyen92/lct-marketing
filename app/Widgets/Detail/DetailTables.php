@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
  * Bảng dữ liệu cho trang chi tiết widget và file Excel.
  *
  * Một bảng: ['title', 'columns' => [cột], 'rows' => [dòng], 'granularity' => day|week|month]
- * Một cột:  ['key', 'label', 'format' => text|date|number|percent|decimal|position|signed|duration|url,
+ * Một cột:  ['key', 'label', 'format' => text|date|number|percent|decimal|money|position|signed|duration|url,
  *            'align' => left|right, 'hidden' => bool (ẩn mặc định, vẫn xuất Excel)]
  * Định dạng riêng từng ô (ví dụ cột "Giá trị" của bảng KPI): $row["{$key}__format"].
  */
@@ -90,7 +90,7 @@ class DetailTables
     {
         $rows = array_map(fn ($it) => [
             'label' => $it['label'],
-            'source' => strtoupper(['facebook' => 'fb', 'instagram' => 'ig'][$it['source'] ?? ''] ?? ($it['source'] ?? '')),
+            'source' => strtoupper(['facebook' => 'fb', 'instagram' => 'ig', 'google_ads' => 'ads'][$it['source'] ?? ''] ?? ($it['source'] ?? '')),
             'value' => $it['value'],
             'value__format' => $it['format'],
             'previous' => $it['previous'] ?? null,

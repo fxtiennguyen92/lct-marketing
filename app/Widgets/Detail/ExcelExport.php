@@ -56,7 +56,7 @@ class ExcelExport
 
         return match ($format) {
             'percent' => round((float) $v * 100, 2),
-            'position', 'decimal', 'signed_decimal' => round((float) $v, 2),
+            'position', 'decimal', 'signed_decimal', 'money' => round((float) $v, 2),
             'number', 'signed', 'duration' => is_numeric($v) ? round((float) $v, ((float) $v == (int) $v) ? 0 : 2) : $v,
             'date' => self::date((string) $v, $granularity),
             'datetime' => CarbonImmutable::parse($v)->setTimezone(config('app.timezone'))->format('d/m/Y H:i'),

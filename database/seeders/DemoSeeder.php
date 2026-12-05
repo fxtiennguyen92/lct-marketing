@@ -39,8 +39,10 @@ class DemoSeeder extends Seeder
         $gsc = $make(Provider::Gsc, 'sc-domain:demo.example.vn');
         $fb = $make(Provider::Facebook, 'Demo Fanpage');
         $ig = $make(Provider::Instagram, '@demo.vn');
+        $ads = $make(Provider::GoogleAds, 'Demo Ads — 123-456-7890');
+        $ads->update(['meta' => ['login_customer_id' => null, 'currency' => 'VND']]);
 
-        foreach ([$ga, $gsc, $fb, $ig] as $s) {
+        foreach ([$ga, $gsc, $fb, $ig, $ads] as $s) {
             DB::table('metrics_daily')->where('data_source_id', $s->id)->delete();
             DB::table('gsc_queries_daily')->where('data_source_id', $s->id)->delete();
             $s->posts()->delete();
@@ -64,6 +66,18 @@ class DemoSeeder extends Seeder
         $pages = ['/', '/san-pham', '/san-pham/dong-ho-thong-minh', '/blog/cach-chon-dong-ho', '/lien-he', '/khuyen-mai', '/blog/xu-huong-2026', '/gioi-thieu'];
         $aiSources = ['chatgpt.com' => 0.58, 'gemini.google.com' => 0.19, 'perplexity.ai' => 0.12, 'claude.ai' => 0.08, 'copilot.microsoft.com' => 0.03];
         $followers = 18400;
+        // [loại, tỷ trọng chi phí, tỷ trọng chuyển đổi]
+        $adsCampaigns = [
+            'Search - Thương hiệu' => ['SEARCH', 0.12, 0.25], 'Search - Đồng hồ thông minh' => ['SEARCH', 0.33, 0.30],
+            'PMax - Toàn bộ sản phẩm' => ['PERFORMANCE_MAX', 0.35, 0.35], 'Display - Remarketing' => ['DISPLAY', 0.10, 0.07],
+            'YouTube - Ra mắt BST mùa đông' => ['VIDEO', 0.10, 0.03],
+        ];
+        // [từ khoá, tỷ trọng click, tỷ lệ chuyển đổi]
+        $adsTerms = [
+            ['đồng hồ thông minh', 0.14, 0.04], ['demo store', 0.09, 0.09], ['đồng hồ thông minh giá rẻ', 0.08, 0.02], ['mua đồng hồ trả góp', 0.05, 0.05],
+            ['đồng hồ gps', 0.04, 0.03], ['đồng hồ trẻ em', 0.04, 0.015], ['đồng hồ thông minh cũ', 0.035, 0], ['cách sửa đồng hồ', 0.03, 0],
+            ['đồng hồ nữ đẹp', 0.03, 0.02], ['đồng hồ thể thao chống nước', 0.025, 0.03], ['tải ứng dụng đồng hồ', 0.02, 0], ['khuyến mãi đồng hồ', 0.02, 0.05],
+        ];
 
         $i = 0;
         foreach ($days as $day) {
@@ -141,6 +155,47 @@ class DemoSeeder extends Seeder
             $push($fb, $d, 'page_daily_unfollows_unique', $unf);
             $push($fb, $d, 'page_follows', $followers);
 
+            // Google Ads: chi phí VND, chiến dịch / loại / thiết bị cộng lại xấp xỉ tổng
+            $adsDay = ['cost' => 2_800_000 * $trend * $weekly * $noise(0.15), 'impressions' => 42000 * $trend * $weekly * $noise(0.12)];
+            $adsDay['clicks'] = $adsDay['impressions'] * 0.031 * $noise(0.1);
+            $adsDay['conversions'] = $adsDay['clicks'] * 0.029 * $noise(0.3);
+            $adsDay['conversions_value'] = $adsDay['conversions'] * 650_000 * $noise(0.2);
+            foreach ($adsDay as $m => $v) {
+                $push($ads, $d, $m, in_array($m, ['conversions', 'cost', 'conversions_value']) ? round($v, 2) : round($v));
+            }
+            $types = [];
+            foreach ($adsCampaigns as $name => [$type, $costShare, $convShare]) {
+                $c = ['cost' => $adsDay['cost'] * $costShare, 'impressions' => $adsDay['impressions'] * $costShare * ($type === 'DISPLAY' || $type === 'VIDEO' ? 2.5 : 0.7),
+                    'clicks' => $adsDay['clicks'] * $costShare * ($type === 'DISPLAY' ? 0.6 : 1.05), 'conversions' => $adsDay['conversions'] * $convShare,
+                    'conversions_value' => $adsDay['conversions_value'] * $convShare];
+                foreach ($c as $m => $v) {
+                    $v = round($v * $noise(0.1), 2);
+                    $push($ads, $d, $m, $v, 'campaign', $name);
+                    $types[$type][$m] = ($types[$type][$m] ?? 0) + $v;
+                }
+            }
+            foreach ($types as $type => $c) {
+                foreach ($c as $m => $v) {
+                    $push($ads, $d, $m, $v, 'channel_type', $type);
+                }
+            }
+            foreach (['MOBILE' => [0.62, 0.8], 'DESKTOP' => [0.33, 1.4], 'TABLET' => [0.05, 0.7]] as $dev => [$share, $cr]) {
+                foreach (['cost' => $share, 'impressions' => $share, 'clicks' => $share, 'conversions' => $share * $cr, 'conversions_value' => $share * $cr] as $m => $k) {
+                    $push($ads, $d, $m, round($adsDay[$m] * $k * $noise(0.08), 2), 'device', $dev);
+                }
+            }
+            if ($i > 400 - 120) {
+                foreach ($adsTerms as $ti => [$term, $share, $cr]) {
+                    $clk = round($adsDay['clicks'] * $share * $noise(0.3));
+                    $push($ads, $d, 'clicks', $clk, 'search_term', $term);
+                    $push($ads, $d, 'impressions', round($clk * 14 * $noise(0.2)), 'search_term', $term);
+                    $push($ads, $d, 'cost', round($clk * 2100 * (1 + $ti / 10) * $noise(0.15)), 'search_term', $term);
+                    $conv = round($clk * $cr * $noise(0.6), 2);
+                    $push($ads, $d, 'conversions', $conv, 'search_term', $term);
+                    $push($ads, $d, 'conversions_value', round($conv * 650_000), 'search_term', $term);
+                }
+            }
+
             $igViews = 5400 * $trend * $noise(0.3);
             $push($ig, $d, 'views', round($igViews));
             $push($ig, $d, 'reach', round($igViews * 0.55));
@@ -217,6 +272,6 @@ class DemoSeeder extends Seeder
 
         $company->dashboard?->delete();
         $company->load('dashboard');
-        $company->getOrCreateDashboard();
+        $company->getOrCreateDashboard()->appendProviderWidgets(Provider::GoogleAds);
     }
 }

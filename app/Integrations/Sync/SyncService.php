@@ -18,6 +18,7 @@ class SyncService
         return app(match ($provider) {
             Provider::Ga4 => Ga4Syncer::class,
             Provider::Gsc => GscSyncer::class,
+            Provider::GoogleAds => GoogleAdsSyncer::class,
             Provider::Facebook => FacebookSyncer::class,
             Provider::Instagram => InstagramSyncer::class,
         });

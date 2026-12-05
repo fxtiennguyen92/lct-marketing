@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Provider;
 use App\Enums\SourceStatus;
 use App\Integrations\ConnectionTester;
+use App\Integrations\Google\GoogleAdsApi;
 use App\Integrations\Google\GoogleApi;
 use App\Integrations\Google\ServiceAccount;
 use App\Integrations\IntegrationException;
@@ -25,6 +26,7 @@ class DataSourceController extends Controller
         private ConnectionTester $tester,
         private ServiceAccount $serviceAccount,
         private MetaCredentials $metaCredentials,
+        private GoogleAdsApi $ads,
     ) {}
 
     public function index(Request $request, Company $company)
@@ -47,7 +49,7 @@ class DataSourceController extends Controller
 
         return view('sources.index', [
             'company' => $company,
-            'connections' => ['google' => null, 'facebook' => $facebook],
+            'connections' => ['google' => null, 'google_ads' => null, 'facebook' => $facebook],
             'serviceAccountEmail' => $this->serviceAccount->email(),
             'hasSystemToken' => (bool) $this->metaCredentials->systemToken(),
             'sources' => collect(Provider::cases())->mapWithKeys(fn ($p) => [$p->value => $company->source($p)]),
@@ -85,6 +87,10 @@ class DataSourceController extends Controller
             'name' => $option['name'],
             'page_token' => $option['token'] ?? null,
             'status' => SourceStatus::Pending,
+            // Google Ads: mã MCC phải gửi kèm khi đọc tài khoản con, và đơn vị tiền của tài khoản
+            'meta' => $provider === Provider::GoogleAds
+                ? ['login_customer_id' => $option['login'] ?? null, 'currency' => $option['currency'] ?? null]
+                : $source->meta,
         ])->save();
 
         if ($provider === Provider::Facebook) {
@@ -92,12 +98,16 @@ class DataSourceController extends Controller
         }
 
         $result = $this->tester->test($source);
+        $added = 0;
         if ($result['ok']) {
             $this->queueSync($source->fresh());
+            // Nguồn mới (chưa có widget trên dashboard): thêm sẵn các biểu đồ của nguồn này
+            $added = $company->getOrCreateDashboard()->appendProviderWidgets($provider);
         }
 
         return back()->with('status', $result['ok']
             ? "Đã chọn {$option['name']}. Đang lấy dữ liệu ".config('integrations.backfill_days').' ngày gần nhất ở chế độ nền.'
+                .($added ? " Đã thêm {$added} biểu đồ {$provider->label()} vào cuối dashboard." : '')
             : "Đã chọn {$option['name']} nhưng kiểm tra thất bại: {$result['message']}");
     }
 
@@ -177,10 +187,11 @@ class DataSourceController extends Controller
             Cache::forget($key);
         }
 
-        return Cache::remember($key, 600, fn () => collect($provider === Provider::Ga4
-            ? $this->google->ga4Properties()
-            : $this->google->gscSites())
-            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
+        return Cache::remember($key, 600, fn () => collect(match ($provider) {
+            Provider::Ga4 => $this->google->ga4Properties(),
+            Provider::GoogleAds => $this->ads->accounts(),
+            default => $this->google->gscSites(),
+        })->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
     }
 
     /**

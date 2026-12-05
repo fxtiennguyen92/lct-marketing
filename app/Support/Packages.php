@@ -26,7 +26,7 @@ class Packages
             self::WEB => [
                 'name' => 'Quản lý Web & Fanpage',
                 'icon' => 'ti-layout-dashboard',
-                'description' => 'Dashboard số liệu GA4, Search Console, Facebook, Instagram.',
+                'description' => 'Dashboard số liệu GA4, Search Console, Google Ads, Facebook, Instagram.',
                 'mode' => 'always',
             ],
             self::PROGRESS => [
