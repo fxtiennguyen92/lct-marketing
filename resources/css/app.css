@@ -756,6 +756,12 @@
     .table tbody tr:last-child td {
         border-bottom: 0;
     }
+    /* Đang kéo để cuộn bảng (resources/js/drag-scroll.js) */
+    .drag-scrolling,
+    .drag-scrolling * {
+        cursor: grabbing !important;
+        user-select: none !important;
+    }
     /* Cột đầu tiên luôn cố định khi bảng cuộn ngang */
     .table th:first-child,
     .table td:first-child {

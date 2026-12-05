@@ -149,9 +149,10 @@ class ProgressFlowTest extends TestCase
         // Báo cáo, tất cả thời gian (hôm nay 15/12/2026), chỉ file quý 1 → xoá tạm file quý 2 ở bước sau
         $res = $this->get(route('progress.report', ['from' => '', 'to' => '']))->assertOk();
         $summary = $res->viewData('summary');
-        $this->assertSame([10, 4, 2, 4, 4, 2.0], [$summary['total'], $summary['done'], $summary['in_progress'], $summary['start_late'], $summary['end_late'], $summary['avg_end_delay']]);
+        // Hoàn thành chậm chỉ xét task đã bắt đầu: "Video Tết" chưa thực hiện nên chỉ là Bắt đầu chậm
+        $this->assertSame([10, 4, 2, 4, 2, 2.0], [$summary['total'], $summary['done'], $summary['in_progress'], $summary['start_late'], $summary['end_late'], $summary['avg_end_delay']]);
         $this->assertSame(65.0, $summary['avg_completion']);
-        $this->assertSame(2, $res->viewData('channels')['TikTok']['end_late']);
+        $this->assertSame([2, 0], [$res->viewData('channels')['TikTok']['start_late'], $res->viewData('channels')['TikTok']['end_late']]);
 
         // Mặc định 1 tháng (15/11 → 15/12): chỉ 4 task của T11/T12 giao với khoảng này
         $default = $this->get(route('progress.report'))->assertOk();
@@ -162,9 +163,10 @@ class ProgressFlowTest extends TestCase
 
         // Trang chi tiết: mới nhất trước, nhãn trễ cạnh trạng thái
         $tasks = $this->get(route('progress.tasks', ['from' => '', 'to' => '', 'status' => 'end_late']))->assertOk()
-            ->assertSee('Video Tết')->assertSee('Quá ngày hoàn thành 40 ngày')->assertSee('Quá ngày bắt đầu 44 ngày')
-            ->assertSee('Hoàn thành trễ 2 ngày')->assertDontSee('Bài SEO');
-        $this->assertSame(4, $tasks->viewData('list')->total());
+            ->assertSee('Hoàn thành trễ 2 ngày')->assertDontSee('Video Tết')->assertDontSee('Bài SEO');
+        $this->assertSame(2, $tasks->viewData('list')->total());
+        $this->get(route('progress.tasks', ['from' => '', 'to' => '', 'status' => 'start_late']))->assertOk()
+            ->assertSee('Video Tết')->assertSee('Quá ngày bắt đầu 44 ngày')->assertDontSee('Quá ngày hoàn thành');
         $all = $this->get(route('progress.tasks', ['from' => '', 'to' => '']))->viewData('list');
         $this->assertSame('Bài SEO', $all->first()->task, 'task có ngày gần nhất đứng đầu');
 
@@ -200,7 +202,7 @@ class ProgressFlowTest extends TestCase
         // Trang chi tiết: cột mới, lọc nhóm việc + nghiệp vụ, nền nhóm Thực tế
         $this->get(route('progress.tasks', $all + ['work_group' => 'Content', 'business' => 'Sáng tạo nội dung']))->assertOk()
             ->assertSee('Nhóm việc')->assertSee('Nghiệp vụ')->assertSee('Hoàn thành KPIs')->assertSee('Viết 8 bài')->assertSee('Thiết kế 8 ảnh')
-            ->assertDontSee('Bài SEO Tết')->assertSee('bg-surface-3 text-ink">Thực tế', false);
+            ->assertDontSee('Bài SEO Tết')->assertSee('bg-surface-2 text-ink">Thực tế', false);
         $this->assertSame(1, $this->get(route('progress.tasks', $all + ['work_group' => 'Quảng cáo']))->viewData('list')->total());
     }
 

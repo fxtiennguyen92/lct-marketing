@@ -5,6 +5,7 @@ import { radarChart, radarLab, radarToggle } from './radar';
 import { sideNav } from './side-nav';
 import { progressMapping } from './progress';
 import { setTheme, toggleTheme, currentTheme } from './theme';
+import './drag-scroll';
 
 window.Alpine = Alpine;
 
