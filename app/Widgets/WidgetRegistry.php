@@ -111,6 +111,46 @@ class WidgetRegistry
                 'class' => Types\GscBrandSplit::class,
                 'w' => 6, 'h' => 5, 'min_w' => 4, 'min_h' => 4,
             ],
+            'ads_performance' => [
+                'title' => 'Hiệu quả Google Ads',
+                'description' => 'Chi phí, click, chuyển đổi theo ngày; CTR, CPC, CPA, ROAS so với kỳ trước.',
+                'provider' => Provider::GoogleAds,
+                'group' => 'Quảng cáo (Google Ads)',
+                'class' => Types\AdsPerformance::class,
+                'w' => 8, 'h' => 5, 'min_w' => 4, 'min_h' => 4,
+            ],
+            'ads_campaign_types' => [
+                'title' => 'Loại chiến dịch Ads',
+                'description' => 'Tỷ trọng chi phí so với tỷ trọng chuyển đổi: Tìm kiếm, Performance Max, Hiển thị, Video…',
+                'provider' => Provider::GoogleAds,
+                'group' => 'Quảng cáo (Google Ads)',
+                'class' => Types\AdsCampaignTypes::class,
+                'w' => 4, 'h' => 5, 'min_w' => 3, 'min_h' => 4,
+            ],
+            'ads_campaigns' => [
+                'title' => 'Chiến dịch Google Ads',
+                'description' => 'Chi phí, click, chuyển đổi, CPA và ROAS của từng chiến dịch.',
+                'provider' => Provider::GoogleAds,
+                'group' => 'Quảng cáo (Google Ads)',
+                'class' => Types\AdsCampaigns::class,
+                'w' => 12, 'h' => 5, 'min_w' => 6, 'min_h' => 4,
+            ],
+            'ads_search_terms' => [
+                'title' => 'Từ khoá tìm kiếm trên Ads',
+                'description' => 'Từ khoá khách thực sự gõ trước khi bấm quảng cáo, và phần chi phí chưa ra chuyển đổi.',
+                'provider' => Provider::GoogleAds,
+                'group' => 'Quảng cáo (Google Ads)',
+                'class' => Types\AdsSearchTerms::class,
+                'w' => 7, 'h' => 6, 'min_w' => 4, 'min_h' => 4,
+            ],
+            'ads_devices' => [
+                'title' => 'Thiết bị trên Ads',
+                'description' => 'Chi phí, tỷ lệ chuyển đổi và CPA theo điện thoại, máy tính, máy tính bảng.',
+                'provider' => Provider::GoogleAds,
+                'group' => 'Quảng cáo (Google Ads)',
+                'class' => Types\AdsDevices::class,
+                'w' => 5, 'h' => 6, 'min_w' => 3, 'min_h' => 3,
+            ],
             'fb_views' => [
                 'title' => 'Lượt xem Facebook',
                 'description' => 'Lượt xem và người xem nội dung của Page theo ngày.',
@@ -205,6 +245,24 @@ class WidgetRegistry
             ['type' => 'fb_content_types', 'x' => 0, 'y' => 29, 'w' => 6, 'h' => 5],
             ['type' => 'fb_audience_split', 'x' => 6, 'y' => 29, 'w' => 6, 'h' => 5],
         ];
+    }
+
+    /**
+     * Cụm widget thêm vào cuối dashboard khi một nguồn được kết nối lần đầu (y tính từ cuối dashboard).
+     * Nguồn đã nằm trong bố cục mặc định thì không cần.
+     */
+    public static function providerLayout(Provider $provider): array
+    {
+        return match ($provider) {
+            Provider::GoogleAds => [
+                ['type' => 'ads_performance', 'x' => 0, 'y' => 0, 'w' => 8, 'h' => 5],
+                ['type' => 'ads_campaign_types', 'x' => 8, 'y' => 0, 'w' => 4, 'h' => 5],
+                ['type' => 'ads_campaigns', 'x' => 0, 'y' => 5, 'w' => 12, 'h' => 5],
+                ['type' => 'ads_search_terms', 'x' => 0, 'y' => 10, 'w' => 7, 'h' => 6],
+                ['type' => 'ads_devices', 'x' => 7, 'y' => 10, 'w' => 5, 'h' => 6],
+            ],
+            default => [],
+        };
     }
 
     /** Danh mục cho hộp thoại "Thêm widget", nhóm theo nguồn. */

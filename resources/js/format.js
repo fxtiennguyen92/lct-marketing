@@ -1,6 +1,7 @@
 // Định dạng số theo kiểu Việt Nam: 12.874 ; 8,2%
 const nf0 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nfc = new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 });
 
 export function fmt(value, format = 'number') {
@@ -16,6 +17,9 @@ export function fmt(value, format = 'number') {
             return (v > 0 ? '+' : '') + nf0.format(v);
         case 'signed_decimal':
             return (v > 0 ? '+' : '') + nf1.format(v);
+        case 'money':
+            // Tiền theo đơn vị của tài khoản: số nhỏ (USD…) giữ 2 số lẻ, số lớn (VND…) làm tròn
+            return Math.abs(v) < 100 ? nf2.format(v) : nf0.format(v);
         case 'compact':
             return Math.abs(v) >= 10000 ? nfc.format(v) : nf0.format(v);
         case 'duration': {
@@ -79,7 +83,7 @@ export function countUp(el, to, format, duration = 650) {
         return;
     }
     const start = performance.now();
-    const isRatio = format === 'percent' || format === 'position' || format === 'decimal';
+    const isRatio = format === 'percent' || format === 'position' || format === 'decimal' || format === 'money';
     const step = (now) => {
         const t = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - t, 3);

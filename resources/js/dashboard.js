@@ -99,7 +99,7 @@ export function dashboard(config) {
                 <header class="widget-head">
                     <i class="ti ti-grip-vertical widget-drag text-ink-3 text-base -ml-1" aria-hidden="true" style="display:none"></i>
                     <h2 class="widget-title" title="${esc(w.description)}">${esc(w.title)}</h2>
-                    ${w.provider ? `<span class="source-tag">${({ ga4: 'GA4', gsc: 'GSC', facebook: 'FB', instagram: 'IG' })[w.provider]}</span>` : ''}
+                    ${w.provider ? `<span class="source-tag">${({ ga4: 'GA4', gsc: 'GSC', google_ads: 'Ads', facebook: 'FB', instagram: 'IG' })[w.provider]}</span>` : ''}
                     <span class="ml-auto hidden sm:inline text-[11px] text-ink-3 truncate" data-meta></span>
                     <div class="widget-actions ml-auto sm:ml-0 flex items-center">
                         <button type="button" class="btn btn-ghost btn-icon btn-sm" data-detail title="Xem chi tiết và dữ liệu" aria-label="Xem chi tiết và dữ liệu"><i class="ti ti-table"></i></button>

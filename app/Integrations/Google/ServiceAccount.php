@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Xác thực Google bằng Service Account: không cần đăng nhập, không hết hạn.
- * Với mỗi khách hàng chỉ cần thêm email của service account làm Viewer trong GA4
- * và làm người dùng trong Search Console.
+ * Với mỗi khách hàng chỉ cần thêm email của service account làm Viewer trong GA4,
+ * làm người dùng trong Search Console và làm người dùng Chỉ đọc trong Google Ads (hoặc MCC).
  */
 class ServiceAccount
 {
@@ -18,8 +18,9 @@ class ServiceAccount
 
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
-    // Phạm vi truy cập (chỉ đọc): GA4, Search Console, Google Sheets (bảng tiến độ)
-    private const SCOPES = 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/spreadsheets.readonly';
+    // Phạm vi truy cập: GA4, Search Console, Google Sheets (bảng tiến độ) chỉ đọc; Google Ads không có phạm vi
+    // chỉ đọc riêng, quyền đọc/ghi thực tế do vai trò của Service Account trong tài khoản Ads quyết định (Chỉ đọc)
+    private const SCOPES = 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/adwords';
 
     /** @return array{client_email: string, private_key: string, project_id?: string}|null */
     public function credentials(): ?array

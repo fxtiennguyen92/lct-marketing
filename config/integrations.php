@@ -63,6 +63,18 @@ return [
         'page_row_limit' => 1000,
     ],
 
+    'google_ads' => [
+        // Phiên bản REST API (Google ra bản mới vài tháng một lần, bản cũ bị tắt sau khoảng 1 năm)
+        'api_version' => env('GOOGLE_ADS_API_VERSION', 'v26'),
+        // Không còn bắt buộc từ 9/2026 (quyền truy cập tính theo Cloud project của Service Account).
+        // Chỉ điền nếu project vẫn dùng developer token cũ.
+        'developer_token' => env('GOOGLE_ADS_DEVELOPER_TOKEN'),
+        // Chuyển đổi được ghi về ngày click và còn cập nhật nhiều ngày sau → giữ cửa sổ ghi đè dài hơn GA4
+        'final_after_days' => 14,
+        // Từ khoá tìm kiếm (search terms): chỉ lấy các từ có click, tối đa số dòng này mỗi lần đồng bộ
+        'search_term_limit' => 5000,
+    ],
+
     'facebook' => [
         'final_after_days' => 3,
         'post_tracking_days' => 28,

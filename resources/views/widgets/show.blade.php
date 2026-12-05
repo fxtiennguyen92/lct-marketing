@@ -16,7 +16,7 @@
             'dashboard' => route('dashboard'),
         ],
     ];
-    $sourceTag = ['ga4' => 'GA4', 'gsc' => 'GSC', 'facebook' => 'FB', 'instagram' => 'IG'][$widget['provider']] ?? null;
+    $sourceTag = ['ga4' => 'GA4', 'gsc' => 'GSC', 'google_ads' => 'Ads', 'facebook' => 'FB', 'instagram' => 'IG'][$widget['provider']] ?? null;
 @endphp
 <div x-data="widgetDetail(@js($config))">
     {{-- Tiêu đề --}}

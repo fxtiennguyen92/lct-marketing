@@ -6,12 +6,17 @@
         'google' => ['label' => 'Google', 'icon' => 'ti-brand-google', 'providers' => [Provider::Ga4, Provider::Gsc],
             'shared' => $serviceAccountEmail ? 'Service Account '.$serviceAccountEmail : null,
             'missing' => 'Thêm email service account làm Viewer trong GA4 và làm người dùng trong Search Console, rồi bấm "Làm mới danh sách".'],
+        'google_ads' => ['label' => 'Google Ads', 'icon' => 'ti-ad-2', 'providers' => [Provider::GoogleAds],
+            'shared' => $serviceAccountEmail ? 'Service Account '.$serviceAccountEmail : null,
+            'missing' => 'Làm theo các bước cấp quyền bên dưới, rồi bấm "Làm mới danh sách".'],
         'facebook' => ['label' => 'Meta', 'icon' => 'ti-brand-meta', 'providers' => [Provider::Facebook, Provider::Instagram],
             'shared' => $hasSystemToken ? 'System User token của Business Manager' : null,
             'missing' => 'Gán Page của khách cho System User trong Business Settings, rồi bấm "Làm mới danh sách". Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business hoặc Creator.'],
     ];
+    // Trái: Google (GA4, Search Console, Google Ads) · Phải: Meta
+    $columns = [['google', 'google_ads'], ['facebook']];
 @endphp
-<div class="max-w-4xl">
+<div class="max-w-6xl">
     <div class="flex flex-wrap items-end gap-3 mb-5">
         <div>
             <h1 class="text-xl font-semibold tracking-tight">Nguồn dữ liệu</h1>
@@ -25,8 +30,11 @@
 
     @include('partials.flash')
 
-    <div class="space-y-6">
-    @foreach ($groups as $key => $g)
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
+    @foreach ($columns as $column)
+    <div class="space-y-6 min-w-0">
+    @foreach ($column as $key)
+        @php($g = $groups[$key])
         @php($conn = $connections[$key])
         @php($usable = $conn || $g['shared'])
         <section class="card">
@@ -51,7 +59,7 @@
             @if ($usable && ! $conn)
                 <p class="px-5 pt-3 text-xs text-ink-3">Không thấy tài khoản cần chọn? {{ $g['missing'] }}</p>
             @elseif (! $usable)
-                <p class="px-5 pt-3 text-xs text-ink-3">Chưa cấu hình kết nối chung ({{ $key === 'google' ? 'Service Account' : 'System User token' }}). {{ auth()->user()->isAdmin() ? '' : 'Liên hệ quản trị viên.' }}</p>
+                <p class="px-5 pt-3 text-xs text-ink-3">Chưa cấu hình kết nối chung ({{ $key === 'facebook' ? 'System User token' : 'Service Account' }}). {{ auth()->user()->isAdmin() ? '' : 'Liên hệ quản trị viên.' }}</p>
             @endif
 
             <div class="divide-y divide-line">
@@ -77,7 +85,7 @@
                         <form method="POST" action="{{ route('sources.update', $provider->value) }}" class="flex flex-col sm:flex-row gap-2">
                             @csrf @method('PUT')
                             <select name="external_id" class="select sm:max-w-md" required aria-label="Chọn tài khoản {{ $provider->label() }}">
-                                <option value="">— Chọn {{ $provider === Provider::Ga4 ? 'property' : ($provider === Provider::Gsc ? 'site' : 'Page') }} —</option>
+                                <option value="">— Chọn {{ match ($provider) { Provider::Ga4 => 'property', Provider::Gsc => 'site', Provider::GoogleAds => 'tài khoản quảng cáo', default => 'Page' } }} —</option>
                                 @foreach ($options[$provider->value] as $opt)
                                     <option value="{{ $opt['id'] }}" @selected($source?->external_id === $opt['id'])>{{ $opt['name'] }}</option>
                                 @endforeach
@@ -140,6 +148,21 @@
             @endforeach
             </div>
 
+            @if ($key === 'google_ads')
+                <details class="border-t border-line px-5 py-3" @if (! $sources['google_ads']?->isReady()) open @endif>
+                    <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Cách cấp quyền Google Ads (làm một lần)</summary>
+                    <ol class="mt-3 list-decimal pl-5 space-y-2 text-[13px] text-ink-2">
+                        <li>Trong Google Cloud project của Service Account, bật <b class="text-ink font-medium">Google Ads API</b> (APIs &amp; Services → Library).</li>
+                        <li>Ở trang Google Ads API của project, xin quyền <b class="text-ink font-medium">Explorer</b>: mặc định chỉ có quyền Test, chưa đọc được tài khoản thật. Explorer đủ cho báo cáo. Không cần developer token.</li>
+                        <li>Trong Google Ads, vào <b class="text-ink font-medium">Quản trị → Quyền truy cập và bảo mật</b>, thêm email
+                            @if ($serviceAccountEmail)<code class="font-mono text-xs bg-surface-2 rounded px-1 py-0.5 break-all">{{ $serviceAccountEmail }}</code>@else của Service Account @endif
+                            với quyền <b class="text-ink font-medium">Chỉ đọc</b>. Thêm ở tài khoản quản lý (MCC) một lần thì đọc được mọi tài khoản con.</li>
+                        <li>Bấm <b class="text-ink font-medium">Làm mới danh sách</b> rồi chọn tài khoản ở trên. Tài khoản đi qua MCC có ghi "— MCC xxx-xxx-xxxx".</li>
+                    </ol>
+                    <p class="help mt-2">Số liệu lấy về: chi phí, hiển thị, click, chuyển đổi và giá trị chuyển đổi theo ngày; tách theo chiến dịch, loại chiến dịch, thiết bị và từ khoá tìm kiếm. Chuyển đổi của 14 ngày gần nhất được cập nhật lại mỗi lần đồng bộ vì Google còn ghi nhận muộn.</p>
+                </details>
+            @endif
+
             @if ($key === 'facebook')
                 <details class="border-t border-line px-5 py-3" @if ($conn) open @endif>
                     <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Token Meta riêng cho công ty này (tuỳ chọn)</summary>
@@ -181,6 +204,8 @@
                 </details>
             @endif
         </section>
+    @endforeach
+    </div>
     @endforeach
     </div>
 </div>

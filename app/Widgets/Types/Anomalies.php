@@ -18,6 +18,8 @@ class Anomalies extends BaseWidget
         [Provider::Ga4, 'keyEvents', 'Chuyển đổi'],
         [Provider::Gsc, 'clicks', 'Lượt nhấp tự nhiên'],
         [Provider::Gsc, 'impressions', 'Lượt hiển thị Google'],
+        [Provider::GoogleAds, 'clicks', 'Click Google Ads'],
+        [Provider::GoogleAds, 'conversions', 'Chuyển đổi Google Ads'],
         [Provider::Facebook, 'page_media_view', 'Lượt xem Facebook'],
         [Provider::Facebook, 'page_post_engagements', 'Tương tác Facebook'],
         [Provider::Instagram, 'views', 'Lượt xem Instagram'],

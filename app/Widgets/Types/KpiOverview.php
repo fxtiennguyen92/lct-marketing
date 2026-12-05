@@ -38,6 +38,20 @@ class KpiOverview extends BaseWidget
                 $this->metrics->series($gsc, 'impressions', $range));
         }
 
+        if ($ads = $this->source($company, Provider::GoogleAds)) {
+            $currency = ($ads->meta['currency'] ?? null) ? ' ('.$ads->meta['currency'].')' : '';
+            $items[] = $this->item('Chi phí Ads'.$currency, 'google_ads', 'money',
+                $this->metrics->sum($ads, 'cost', $range),
+                $prev ? $this->metrics->sum($ads, 'cost', $prev) : null,
+                $this->metrics->series($ads, 'cost', $range));
+            $items[] = $this->item('Chuyển đổi từ Ads', 'google_ads', 'decimal',
+                $this->metrics->sum($ads, 'conversions', $range),
+                $prev ? $this->metrics->sum($ads, 'conversions', $prev) : null,
+                $this->metrics->series($ads, 'conversions', $range));
+            $cpa = fn ($r) => M::safeDiv($this->metrics->sum($ads, 'cost', $r), $this->metrics->sum($ads, 'conversions', $r));
+            $items[] = $this->item('CPA Google Ads', 'google_ads', 'money', $cpa($range), $prev ? $cpa($prev) : null, [], invert: true);
+        }
+
         if ($fb = $this->source($company, Provider::Facebook)) {
             $items[] = $this->item('Lượt xem Facebook', 'facebook', 'number',
                 $this->metrics->sum($fb, 'page_media_view', $range),
@@ -61,9 +75,10 @@ class KpiOverview extends BaseWidget
         return ['kind' => 'kpis', 'items' => $items];
     }
 
-    private function item(string $label, string $source, string $format, ?float $current, ?float $previous, array $spark, bool $points = false): array
+    private function item(string $label, string $source, string $format, ?float $current, ?float $previous, array $spark, bool $points = false, bool $invert = false): array
     {
         return [
+            'invert' => $invert,
             'label' => $label,
             'source' => $source,
             'format' => $format,

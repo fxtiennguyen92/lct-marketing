@@ -7,7 +7,7 @@ import { palette } from './theme';
 
 echarts.use([LineChart, BarChart, HeatmapChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, VisualMapComponent, CanvasRenderer]);
 
-const SOURCE_LABEL = { ga4: 'GA4', gsc: 'GSC', facebook: 'FB', instagram: 'IG' };
+const SOURCE_LABEL = { ga4: 'GA4', gsc: 'GSC', google_ads: 'Ads', facebook: 'FB', instagram: 'IG' };
 
 /**
  * Vẽ dữ liệu widget vào container. Trả về danh sách chart ECharts để resize/xuất ảnh.

@@ -4,6 +4,7 @@ namespace App\Integrations;
 
 use App\Enums\Provider;
 use App\Enums\SourceStatus;
+use App\Integrations\Google\GoogleAdsApi;
 use App\Integrations\Google\GoogleApi;
 use App\Integrations\Google\ServiceAccount;
 use App\Integrations\Meta\MetaApi;
@@ -16,7 +17,7 @@ use Throwable;
  */
 class ConnectionTester
 {
-    public function __construct(private GoogleApi $google, private MetaApi $meta, private ServiceAccount $serviceAccount) {}
+    public function __construct(private GoogleApi $google, private MetaApi $meta, private ServiceAccount $serviceAccount, private GoogleAdsApi $ads) {}
 
     /** @return array{ok: bool, status: string, message: string} */
     public function test(DataSource $source): array
@@ -43,6 +44,7 @@ class ConnectionTester
             $message = match ($source->provider) {
                 Provider::Ga4 => $this->testGa4($source),
                 Provider::Gsc => $this->testGsc($source),
+                Provider::GoogleAds => $this->testGoogleAds($source),
                 Provider::Facebook => $this->testFacebook($source),
                 Provider::Instagram => $this->testInstagram($source),
             };
@@ -76,6 +78,17 @@ class ConnectionTester
         ]);
 
         return 'Search Console phản hồi. Lượt nhấp 7 ngày: '.number_format((float) ($rows[0]['clicks'] ?? 0), 0, ',', '.');
+    }
+
+    private function testGoogleAds(DataSource $s): string
+    {
+        $rows = $this->ads->search($s->external_id, $s->meta['login_customer_id'] ?? null,
+            'SELECT customer.currency_code, metrics.cost_micros, metrics.clicks FROM customer WHERE segments.date DURING LAST_7_DAYS');
+        $cost = array_sum(array_map(fn ($r) => (float) ($r['metrics']['costMicros'] ?? 0), $rows)) / 1_000_000;
+        $clicks = array_sum(array_map(fn ($r) => (float) ($r['metrics']['clicks'] ?? 0), $rows));
+        $currency = $rows[0]['customer']['currencyCode'] ?? ($s->meta['currency'] ?? '');
+
+        return 'Google Ads phản hồi. 7 ngày qua: chi phí '.number_format($cost, 0, ',', '.')." {$currency}, ".number_format($clicks, 0, ',', '.').' lượt click.';
     }
 
     private function testFacebook(DataSource $s): string
