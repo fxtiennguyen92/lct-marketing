@@ -8,7 +8,7 @@
             'missing' => 'Thêm email service account làm Viewer trong GA4 và làm người dùng trong Search Console, rồi bấm "Làm mới danh sách".'],
         'google_ads' => ['label' => 'Google Ads', 'icon' => 'ti-ad-2', 'providers' => [Provider::GoogleAds],
             'shared' => $serviceAccountEmail ? 'Service Account '.$serviceAccountEmail : null,
-            'missing' => 'Làm theo các bước cấp quyền bên dưới, rồi bấm "Làm mới danh sách".'],
+            'missing' => 'Chọn "Qua GA4" nếu GA4 của khách đã liên kết Google Ads (cần chọn GA4 ở trên trước). Hoặc làm theo các bước bên dưới để đọc trực tiếp qua Google Ads API.'],
         'facebook' => ['label' => 'Meta', 'icon' => 'ti-brand-meta', 'providers' => [Provider::Facebook, Provider::Instagram],
             'shared' => $hasSystemToken ? 'System User token của Business Manager' : null,
             'missing' => 'Gán Page của khách cho System User trong Business Settings, rồi bấm "Làm mới danh sách". Instagram được nhận tự động nếu Page đã liên kết tài khoản Instagram Business hoặc Creator.'],
@@ -150,8 +150,16 @@
 
             @if ($key === 'google_ads')
                 <details class="border-t border-line px-5 py-3" @if (! $sources['google_ads']?->isReady()) open @endif>
-                    <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Cách cấp quyền Google Ads (làm một lần)</summary>
-                    <ol class="mt-3 list-decimal pl-5 space-y-2 text-[13px] text-ink-2">
+                    <summary class="text-[13px] text-ink-2 cursor-pointer select-none hover:text-ink">Cách kết nối Google Ads</summary>
+                    <p class="mt-3 text-[13px] font-medium">Cách 1: qua GA4 (không cần xin quyền Google Ads API)</p>
+                    <ol class="mt-2 list-decimal pl-5 space-y-2 text-[13px] text-ink-2">
+                        <li>Trong GA4 của khách: <b class="text-ink font-medium">Quản trị → Đường liên kết sản phẩm → Liên kết với Google Ads → Liên kết</b>, chọn tài khoản Ads (hoặc MCC), giữ <b class="text-ink font-medium">Bật tuỳ chọn tự động gắn thẻ</b> → <b class="text-ink font-medium">Gửi</b>.</li>
+                        <li>Chọn GA4 của công ty ở thẻ Google bên trên (nếu chưa).</li>
+                        <li>Ở đây chọn <b class="text-ink font-medium">"Qua GA4: …"</b> → <b class="text-ink font-medium">Lưu và kiểm tra</b>. Kiểm tra thành công khi thấy số chiến dịch, chi phí và lượt click 30 ngày qua. Google cần tới 48 giờ sau khi liên kết mới có số.</li>
+                    </ol>
+                    <p class="help mt-2">Qua GA4: chuyển đổi là key event của GA4 trong các phiên đến từ Google Ads, có thể lệch với số chuyển đổi trong Google Ads.</p>
+                    <p class="mt-4 text-[13px] font-medium">Cách 2: đọc trực tiếp qua Google Ads API (số liệu khớp Google Ads)</p>
+                    <ol class="mt-2 list-decimal pl-5 space-y-2 text-[13px] text-ink-2">
                         <li>Trong Google Cloud project của Service Account, bật <b class="text-ink font-medium">Google Ads API</b> (APIs &amp; Services → Library).</li>
                         <li>Ở trang Google Ads API của project, xin quyền <b class="text-ink font-medium">Explorer</b>: mặc định chỉ có quyền Test, chưa đọc được tài khoản thật. Explorer đủ cho báo cáo. Không cần developer token.</li>
                         <li>Trong Google Ads, vào <b class="text-ink font-medium">Quản trị → Quyền truy cập và bảo mật</b>, thêm email

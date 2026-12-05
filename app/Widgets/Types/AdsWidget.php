@@ -19,9 +19,16 @@ abstract class AdsWidget extends BaseWidget
         'SEARCH' => 'Tìm kiếm', 'PERFORMANCE_MAX' => 'Performance Max', 'DISPLAY' => 'Hiển thị', 'VIDEO' => 'Video (YouTube)',
         'SHOPPING' => 'Mua sắm', 'DEMAND_GEN' => 'Demand Gen', 'DISCOVERY' => 'Demand Gen', 'MULTI_CHANNEL' => 'Ứng dụng',
         'LOCAL' => 'Địa phương', 'SMART' => 'Thông minh', 'LOCAL_SERVICES' => 'Dịch vụ địa phương', 'HOTEL' => 'Khách sạn', 'TRAVEL' => 'Du lịch',
+        // Tên GA4 trả về khi đọc qua GA4
+        'Search' => 'Tìm kiếm', 'Performance Max' => 'Performance Max', 'Display' => 'Hiển thị', 'Video' => 'Video (YouTube)',
+        'Shopping' => 'Mua sắm', 'Demand Gen' => 'Demand Gen', 'Discovery' => 'Demand Gen', 'App' => 'Ứng dụng', 'Smart' => 'Thông minh',
+        'Local' => 'Địa phương', 'Hotel' => 'Khách sạn', 'Cross-network' => 'Performance Max',
     ];
 
-    protected const DEVICES = ['MOBILE' => 'Điện thoại', 'DESKTOP' => 'Máy tính', 'TABLET' => 'Máy tính bảng', 'CONNECTED_TV' => 'TV', 'OTHER' => 'Khác'];
+    protected const DEVICES = [
+        'MOBILE' => 'Điện thoại', 'DESKTOP' => 'Máy tính', 'TABLET' => 'Máy tính bảng', 'CONNECTED_TV' => 'TV', 'OTHER' => 'Khác',
+        'mobile' => 'Điện thoại', 'desktop' => 'Máy tính', 'tablet' => 'Máy tính bảng', 'smart tv' => 'TV',
+    ];
 
     protected function ads(Company $company): ?DataSource
     {
