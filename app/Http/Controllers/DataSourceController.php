@@ -46,6 +46,9 @@ class DataSourceController extends Controller
                 $errors[$p->value] = $e->getMessage();
             }
         }
+        if ($this->adsApiError) {
+            $errors['google_ads'] = 'Chưa đọc trực tiếp qua Google Ads API được ('.$this->adsApiError.'). Vẫn dùng được cách "Qua GA4".';
+        }
 
         return view('sources.index', [
             'company' => $company,
@@ -88,8 +91,9 @@ class DataSourceController extends Controller
             'page_token' => $option['token'] ?? null,
             'status' => SourceStatus::Pending,
             // Google Ads: mã MCC phải gửi kèm khi đọc tài khoản con, và đơn vị tiền của tài khoản
+            // (đọc qua GA4 thì đơn vị tiền lấy từ property GA4 ở lần đồng bộ đầu)
             'meta' => $provider === Provider::GoogleAds
-                ? ['login_customer_id' => $option['login'] ?? null, 'currency' => $option['currency'] ?? null]
+                ? array_filter(['login_customer_id' => $option['login'] ?? null, 'currency' => $option['currency'] ?? null])
                 : $source->meta,
         ])->save();
 
@@ -182,6 +186,35 @@ class DataSourceController extends Controller
         if (! $this->serviceAccount->configured()) {
             return [];
         }
+
+        // Google Ads: thêm lựa chọn đọc qua GA4 của công ty (khi Cloud project chưa được duyệt Google Ads API).
+        // Lỗi của Google Ads API chỉ báo ra khi không có lựa chọn GA4 nào.
+        if ($provider === Provider::GoogleAds) {
+            $ga4 = $company->source(Provider::Ga4);
+            $via = $ga4?->external_id && ! $ga4->isDemo()
+                ? [['id' => 'ga4:'.$ga4->external_id, 'name' => 'Qua GA4: '.($ga4->name ?: $ga4->external_id).' (GA4 đã liên kết Google Ads)']]
+                : [];
+            try {
+                $api = $this->googleOptions($provider, $refresh);
+            } catch (IntegrationException $e) {
+                if (! $via) {
+                    throw $e;
+                }
+                $this->adsApiError = $e->getMessage();
+                $api = [];
+            }
+
+            return [...$via, ...$api];
+        }
+
+        return $this->googleOptions($provider, $refresh);
+    }
+
+    /** Lỗi khi đọc danh sách tài khoản qua Google Ads API (vẫn chọn được cách qua GA4). */
+    private ?string $adsApiError = null;
+
+    private function googleOptions(Provider $provider, bool $refresh): array
+    {
         $key = "options:sa:{$provider->value}:".md5((string) $this->serviceAccount->email());
         if ($refresh) {
             Cache::forget($key);

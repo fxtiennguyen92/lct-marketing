@@ -8,6 +8,7 @@ use App\Integrations\Google\GoogleAdsApi;
 use App\Integrations\Google\GoogleApi;
 use App\Integrations\Google\ServiceAccount;
 use App\Integrations\Meta\MetaApi;
+use App\Integrations\Sync\GoogleAdsSyncer;
 use App\Models\DataSource;
 use Throwable;
 
@@ -82,6 +83,16 @@ class ConnectionTester
 
     private function testGoogleAds(DataSource $s): string
     {
+        if (GoogleAdsSyncer::viaGa4($s)) {
+            $r = app(GoogleAdsSyncer::class)->ga4Check(substr($s->external_id, 4));
+            if ($r['cost'] <= 0 && $r['clicks'] <= 0) {
+                throw new IntegrationException('GA4 đọc được nhưng chưa có số liệu Google Ads trong 30 ngày qua. Kiểm tra GA4 → Quản trị → Đường liên kết sản phẩm → Liên kết với Google Ads. Sau khi liên kết, Google cần tới 48 giờ để đổ số liệu sang GA4.');
+            }
+
+            return 'Liên kết GA4 ↔ Google Ads đang chạy. 30 ngày qua: '.$r['campaigns'].' chiến dịch, chi phí '
+                .number_format($r['cost'], 0, ',', '.').' '.($r['currency'] ?? '').', '.number_format($r['clicks'], 0, ',', '.').' lượt click.';
+        }
+
         $rows = $this->ads->search($s->external_id, $s->meta['login_customer_id'] ?? null,
             'SELECT customer.currency_code, metrics.cost_micros, metrics.clicks FROM customer WHERE segments.date DURING LAST_7_DAYS');
         $cost = array_sum(array_map(fn ($r) => (float) ($r['metrics']['costMicros'] ?? 0), $rows)) / 1_000_000;
