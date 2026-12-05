@@ -19,26 +19,57 @@ use RuntimeException;
 /** Radar của công ty đang chọn: trend dành cho công ty, ý tưởng, kế hoạch tháng. */
 class CompanyRadarController extends Controller
 {
-    public function show(Request $request, Company $company)
+    /** /radar → trang đầu tiên của nhóm Radar. */
+    public function show()
+    {
+        return redirect()->route('radar.company.trends');
+    }
+
+    public function trends(Request $request, Company $company)
     {
         $this->authorizeView($request, $company);
 
         $scores = Score::with('trend.industry:id,name')->where('company_id', $company->id)->where('rule_pass', true)
             ->whereHas('trend', fn ($q) => $q->where('is_hidden', false))
             ->whereIn('status', $request->boolean('all') ? array_keys(Score::STATUSES) : ['new', 'used'])
-            ->orderByDesc('final_score')->limit(30)->get();
+            ->orderByDesc('final_score')->limit(50)->get();
 
-        return view('radar::company.show', [
-            'company' => $company,
-            'enabled' => RadarAccess::companyHasModule($company),
-            'profile' => Profile::where('company_id', $company->id)->first(),
-            'scores' => $scores,
-            'ideas' => Idea::with('trend:id,label,stage,post_before')->where('company_id', $company->id)
-                ->where('status', '!=', 'skipped')->latest()->limit(30)->get(),
-            'plan' => Plan::where('company_id', $company->id)->whereDate('month', now()->startOfMonth())->first(),
-            'nextPlan' => Plan::where('company_id', $company->id)->whereDate('month', now()->addMonthNoOverflow()->startOfMonth())->first(),
+        return view('radar::company.trends', $this->common($company) + ['scores' => $scores]);
+    }
+
+    public function ideas(Request $request, Company $company)
+    {
+        $this->authorizeView($request, $company);
+        $status = $request->input('status');
+
+        $ideas = Idea::with('trend:id,label,stage,post_before')->where('company_id', $company->id)
+            ->when($status, fn ($q) => $q->where('status', $status), fn ($q) => $q->where('status', '!=', 'skipped'))
+            ->latest()->paginate(20)->withQueryString();
+
+        return view('radar::company.ideas', $this->common($company) + [
+            'ideas' => $ideas,
+            'status' => $status,
             'canRewrite' => AiClient::configured(),
         ]);
+    }
+
+    public function plans(Request $request, Company $company)
+    {
+        $this->authorizeView($request, $company);
+
+        return view('radar::company.plans', $this->common($company) + [
+            'plan' => Plan::where('company_id', $company->id)->whereDate('month', now()->startOfMonth())->first(),
+            'nextPlan' => Plan::where('company_id', $company->id)->whereDate('month', now()->addMonthNoOverflow()->startOfMonth())->first(),
+            'older' => Plan::where('company_id', $company->id)->whereDate('month', '<', now()->startOfMonth())->orderByDesc('month')->limit(6)->get(['id', 'month']),
+        ]);
+    }
+
+    private function common(Company $company): array
+    {
+        return [
+            'company' => $company,
+            'enabled' => RadarAccess::companyHasModule($company),
+        ];
     }
 
     public function feedback(Request $request, Company $company, Score $score)

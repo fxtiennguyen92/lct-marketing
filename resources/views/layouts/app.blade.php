@@ -31,7 +31,7 @@
         @endisset
 
         <nav class="hidden lg:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
-            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'widgets.show', 'radar.company.*')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
             @if ($user->isStaff())
                 <a href="{{ route('sources.index') }}" class="nav-link" @if(request()->routeIs('sources.*')) aria-current="page" @endif><i class="ti ti-plug"></i>Nguồn dữ liệu</a>
                 <a href="{{ route('admin.companies.index') }}" class="nav-link" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><i class="ti ti-building"></i>Công ty</a>

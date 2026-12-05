@@ -1,5 +1,5 @@
-@extends('layouts.app', ['title' => 'Dashboard'])
-@section('content')
+@extends('layouts.company', ['title' => 'Dashboard'])
+@section('page')
 @php
     $presets = \App\Support\DateRange::PRESETS;
     $groups = \App\Support\DateRange::GROUPS;

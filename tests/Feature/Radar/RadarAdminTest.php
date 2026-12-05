@@ -84,7 +84,10 @@ class RadarAdminTest extends TestCase
 
         // Trang Radar của công ty: admin luôn thấy
         $admin->update(['current_company_id' => $d['company']->id]);
-        $this->get(route('radar.company.show'))->assertOk()->assertSee('Bánh kem bắp 15 giây')->assertSee('Video làm bánh');
+        $this->get(route('radar.company.show'))->assertRedirect(route('radar.company.trends'));
+        $this->get(route('radar.company.trends'))->assertOk()->assertSee('#banhkem')->assertSee('Hợp với tiệm bánh');
+        $this->get(route('radar.company.ideas'))->assertOk()->assertSee('Bánh kem bắp 15 giây');
+        $this->get(route('radar.company.plans'))->assertOk()->assertSee('Video làm bánh');
         $this->get('/')->assertSee(route('radar.admin.overview'));
     }
 
@@ -98,16 +101,18 @@ class RadarAdminTest extends TestCase
         $this->actingAs($manager)->get(route('radar.admin.overview'))->assertForbidden();
 
         config(['radar.customer_access' => false]);
-        $this->actingAs($customer)->get(route('radar.company.show'))->assertForbidden();
+        $this->actingAs($customer)->get(route('radar.company.trends'))->assertForbidden();
 
         config(['radar.customer_access' => true]);
-        $this->actingAs($customer)->get(route('radar.company.show'))->assertOk()->assertSee('#banhkem');
-        // Menu có link Radar (gọi '/' một lần duy nhất trong test vì dashboard tự tạo layout ở lần đầu)
-        $this->actingAs($customer)->get('/')->assertOk()->assertSee(route('radar.company.show'));
+        $this->actingAs($customer)->get(route('radar.company.trends'))->assertOk()->assertSee('#banhkem');
+        $this->actingAs($customer)->get(route('radar.company.ideas'))->assertOk();
+        $this->actingAs($customer)->get(route('radar.company.plans'))->assertOk();
+        // Menu trái của dashboard có nhóm Radar (gọi '/' một lần duy nhất trong test vì dashboard tự tạo layout ở lần đầu)
+        $this->actingAs($customer)->get('/')->assertOk()->assertSee(route('radar.company.trends'))->assertSee('Ý tưởng nội dung')->assertDontSee(route('radar.admin.overview'));
 
         // Công ty chưa bật module → khách không thấy dù đã mở cho khách
         CompanyModule::query()->delete();
-        $this->actingAs($customer)->get(route('radar.company.show'))->assertForbidden();
+        $this->actingAs($customer)->get(route('radar.company.trends'))->assertForbidden();
     }
 
     public function test_admin_manages_config_and_trends(): void

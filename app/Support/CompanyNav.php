@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Company;
+use App\Models\User;
+use Closure;
+
+/**
+ * Menu trái của khu vực làm việc theo công ty (Dashboard + các module được bật).
+ *
+ * Mỗi module tự đăng ký nhóm menu của mình trong service provider:
+ *
+ *   CompanyNav::register(function (User $user, Company $company) {
+ *       if (! module bật cho công ty) return null;
+ *       return ['key' => 'radar', 'label' => 'Radar', 'items' => [
+ *           CompanyNav::item(route('radar.company.trends'), 'ti-trending-up', 'Trend cho bạn', 'radar.company.trends'),
+ *       ]];
+ *   });
+ *
+ * Công ty chưa mở gói nào thì menu chỉ có Dashboard; mở thêm gói thì thêm nhóm mới.
+ */
+class CompanyNav
+{
+    /** @var array<int, Closure(User, Company): ?array> */
+    private static array $resolvers = [];
+
+    public static function register(Closure $resolver): void
+    {
+        self::$resolvers[] = $resolver;
+    }
+
+    /** Dùng trong test. */
+    public static function flush(): void
+    {
+        self::$resolvers = [];
+    }
+
+    /**
+     * Một mục menu.
+     *
+     * @param  string|array<int, string>  $activeRoutes  tên route (có thể dùng *) để đánh dấu đang xem
+     */
+    public static function item(string $href, string $icon, string $text, string|array $activeRoutes, array $extra = []): array
+    {
+        return [
+            'href' => $href,
+            'icon' => $icon,
+            'text' => $text,
+            'active' => request()->routeIs(...(array) $activeRoutes),
+        ] + $extra;
+    }
+
+    /** @return array{top: array, groups: array} */
+    public static function for(User $user, Company $company): array
+    {
+        $groups = [];
+        foreach (self::$resolvers as $resolver) {
+            $group = $resolver($user, $company);
+            if ($group && ! empty($group['items'])) {
+                $groups[] = $group;
+            }
+        }
+
+        return [
+            'top' => [self::item(route('dashboard'), 'ti-layout-dashboard', 'Dashboard', ['dashboard', 'widgets.show'])],
+            'groups' => $groups,
+        ];
+    }
+}

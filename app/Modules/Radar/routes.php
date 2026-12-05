@@ -72,6 +72,9 @@ Route::middleware('web')->group(function () {
     // Radar của công ty đang chọn (admin luôn thấy; khách thấy khi được bật và đã mở cho khách)
     Route::middleware(['auth', 'company'])->prefix('radar')->name('radar.company.')->group(function () {
         Route::get('/', [CompanyRadarController::class, 'show'])->name('show');
+        Route::get('trends', [CompanyRadarController::class, 'trends'])->name('trends');
+        Route::get('ideas', [CompanyRadarController::class, 'ideas'])->name('ideas');
+        Route::get('plans', [CompanyRadarController::class, 'plans'])->name('plans');
         Route::post('scores/{score}/feedback', [CompanyRadarController::class, 'feedback'])->name('feedback');
         Route::post('ideas/{idea}/status', [CompanyRadarController::class, 'ideaStatus'])->name('ideas.status');
         Route::post('ideas/{idea}/rewrite', [CompanyRadarController::class, 'rewrite'])->middleware('throttle:20,1')->name('ideas.rewrite');
