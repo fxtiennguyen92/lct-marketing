@@ -10,46 +10,52 @@
     )])
 @php($fmt = fn ($d) => $d?->format('d/m/Y') ?? '')
 @php($num = fn ($n) => $n === null ? null : rtrim(rtrim(number_format($n, 2, ',', '.'), '0'), ','))
-{{-- Cột thuộc nhóm Thực tế: nền đậm hơn để tách khỏi Dự kiến. Viền trái từng ô tiêu đề (bảng gộp viền nên không bị đôi). --}}
+{{--
+    Viền dọc chỉ ở: sau cột Công việc, đầu nhóm Dự kiến, đầu nhóm Thực tế, hai bên cột % HT.
+    Bảng dùng border-separate (không gộp viền) để viền của cột cố định Công việc đi theo cột khi cuộn ngang.
+    Nhóm Thực tế: ô dữ liệu nền đậm, tiêu đề nền nhạt hơn.
+--}}
 @php($actual = 'bg-surface-3')
-@php($bl = 'border-l border-line')
+@php($actualHead = 'bg-surface-2 text-ink')
+@php($line = 'border-line')
 
-<section class="card overflow-x-auto">
+<section class="card">
     <header class="px-4 py-3 border-b border-line"><h2 class="font-semibold text-[14px]">{{ number_format($list->total(), 0, ',', '.') }} task <span class="font-normal text-ink-3 text-xs">· mới nhất trước</span></h2></header>
-    <table class="table text-[13px]">
+    <div class="overflow-x-auto">
+    <table class="table text-[13px] border-separate border-spacing-0">
         <thead>
             <tr>
-                <th rowspan="2" class="align-middle">Công việc</th>
-                <th rowspan="2" class="align-middle {{ $bl }}">Kênh</th>
-                <th rowspan="2" class="align-middle {{ $bl }}">Nhóm việc</th>
-                <th rowspan="2" class="align-middle {{ $bl }}">Nghiệp vụ</th>
-                <th rowspan="2" class="align-middle {{ $bl }}">Ưu tiên</th>
-                <th colspan="3" class="text-center {{ $bl }}">Dự kiến</th>
-                <th colspan="3" class="text-center {{ $bl }} bg-surface-3 text-ink">Thực tế</th>
-                <th rowspan="2" class="align-middle text-right {{ $bl }}" title="Hoàn thành KPIs ÷ KPIs dự kiến">% HT</th>
-                <th rowspan="2" class="align-middle {{ $bl }}">Trạng thái</th>
+                <th rowspan="2" class="align-middle border-r {{ $line }}">Công việc</th>
+                <th rowspan="2" class="align-middle">Kênh</th>
+                <th rowspan="2" class="align-middle">Nhóm việc</th>
+                <th rowspan="2" class="align-middle">Nghiệp vụ</th>
+                <th rowspan="2" class="align-middle">Ưu tiên</th>
+                <th colspan="3" class="text-center border-l {{ $line }}">Dự kiến</th>
+                <th colspan="3" class="text-center border-l {{ $line }} {{ $actualHead }}">Thực tế</th>
+                <th rowspan="2" class="align-middle text-right border-l border-r {{ $line }}" title="Hoàn thành KPIs ÷ KPIs dự kiến">% HT</th>
+                <th rowspan="2" class="align-middle">Trạng thái</th>
             </tr>
             <tr>
                 {{-- left-auto: ô đầu của dòng tiêu đề thứ 2 không phải cột Công việc nên không ghim khi cuộn ngang --}}
-                <th class="{{ $bl }} left-auto">Ngày bắt đầu</th><th class="{{ $bl }}">Ngày hoàn thành</th><th class="text-right {{ $bl }}">KPIs</th>
-                <th class="{{ $bl }} bg-surface-3 text-ink">Ngày bắt đầu</th><th class="{{ $bl }} bg-surface-3 text-ink">Ngày hoàn thành</th><th class="text-right {{ $bl }} bg-surface-3 text-ink">Hoàn thành KPIs</th>
+                <th class="left-auto shadow-none border-l {{ $line }}">Ngày bắt đầu</th><th>Ngày hoàn thành</th><th class="text-right">KPIs</th>
+                <th class="border-l {{ $line }} {{ $actualHead }}">Ngày bắt đầu</th><th class="{{ $actualHead }}">Ngày hoàn thành</th><th class="text-right {{ $actualHead }}">Hoàn thành KPIs</th>
             </tr>
         </thead>
         <tbody>
         @forelse ($list as $t)
             <tr>
-                <td class="min-w-[220px] max-w-[320px]"><div class="font-medium">{{ \Illuminate\Support\Str::limit($t->task, 120) ?: '(không tên)' }}</div>
+                <td class="min-w-[220px] max-w-[320px] border-r {{ $line }}"><div class="font-medium">{{ \Illuminate\Support\Str::limit($t->task, 120) ?: '(không tên)' }}</div>
                     <div class="text-xs text-ink-3">{{ $files->count() > 1 ? $t->source?->title.' · ' : '' }}{{ $t->sheet_title }} · dòng {{ $t->row_number }}{{ $t->group_name ? ' · '.$t->group_name : '' }}</div>
                     @if ($t->warnings)<div class="text-xs text-warning" title="{{ implode(' · ', $t->warnings) }}"><i class="ti ti-alert-triangle"></i> {{ count($t->warnings) }} ô trong file cần xem lại</div>@endif</td>
                 <td class="whitespace-nowrap">{{ $t->channel }}</td>
                 <td class="whitespace-nowrap">{{ $t->work_group }}</td>
                 <td class="whitespace-nowrap">{{ $t->business }}</td>
                 <td class="whitespace-nowrap">{{ $t->priority }}</td>
-                <td class="whitespace-nowrap">{{ $fmt($t->plan_start) }}</td><td class="whitespace-nowrap">{{ $fmt($t->plan_end) }}</td>
+                <td class="whitespace-nowrap border-l {{ $line }}">{{ $fmt($t->plan_start) }}</td><td class="whitespace-nowrap">{{ $fmt($t->plan_end) }}</td>
                 <td class="text-right num">{{ $num($t->plan_kpi) ?? $t->plan_kpi_text }}</td>
-                <td class="whitespace-nowrap {{ $actual }}">{{ $fmt($t->actual_start) }}</td><td class="whitespace-nowrap {{ $actual }}">{{ $fmt($t->actual_end) }}</td>
+                <td class="whitespace-nowrap border-l {{ $line }} {{ $actual }}">{{ $fmt($t->actual_start) }}</td><td class="whitespace-nowrap {{ $actual }}">{{ $fmt($t->actual_end) }}</td>
                 <td class="text-right num {{ $actual }}">{{ $num($t->actual_kpi) ?? $t->actual_kpi_text }}</td>
-                <td class="text-right num">{{ $t->completion_percent !== null ? round($t->completion_percent).'%' : '' }}</td>
+                <td class="text-right num border-l border-r {{ $line }}">{{ $t->completion_percent !== null ? round($t->completion_percent).'%' : '' }}</td>
                 <td>
                     <div class="flex flex-wrap gap-1">
                         <span class="badge {{ ['done' => 'badge-success', 'in_progress' => 'badge-accent'][$t->status] ?? '' }}">{{ \App\Modules\Progress\Models\ProgressTask::STATUSES[$t->status] }}</span>
@@ -62,6 +68,7 @@
         @endforelse
         </tbody>
     </table>
+    </div>
 </section>
 <div class="mt-4">{{ $list->links() }}</div>
 @endsection

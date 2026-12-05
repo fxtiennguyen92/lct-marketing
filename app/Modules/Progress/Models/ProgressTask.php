@@ -31,11 +31,14 @@ class ProgressTask extends Model
             ->orWhere(fn ($x) => $x->whereNull('actual_start')->where('status', 'not_started')->whereNotNull('plan_start')->where('plan_start', '<', $today)));
     }
 
-    /** Hoàn thành chậm: xong sau deadline, hoặc đã quá deadline mà chưa xong. */
+    /**
+     * Hoàn thành chậm: xong sau ngày hoàn thành dự kiến, hoặc đang thực hiện mà đã quá ngày đó.
+     * Task chưa thực hiện chỉ tính "Bắt đầu chậm", không xét ngày hoàn thành.
+     */
     public function scopeEndLate(Builder $q, string $today): Builder
     {
         return $q->where(fn ($w) => $w->where('end_delay_days', '>', 0)
-            ->orWhere(fn ($x) => $x->where('status', '!=', 'done')->whereNotNull('plan_end')->where('plan_end', '<', $today)));
+            ->orWhere(fn ($x) => $x->where('status', 'in_progress')->whereNotNull('plan_end')->where('plan_end', '<', $today)));
     }
 
     public function source()
@@ -59,7 +62,7 @@ class ProgressTask extends Model
         }
         if (($this->end_delay_days ?? 0) > 0) {
             $out[] = ["Hoàn thành trễ {$this->end_delay_days} ngày", 'danger'];
-        } elseif ($this->status !== 'done' && $this->plan_end && $this->plan_end->toDateString() < $today) {
+        } elseif ($this->status === 'in_progress' && $this->plan_end && $this->plan_end->toDateString() < $today) {
             $out[] = ['Quá ngày hoàn thành '.$days($this->plan_end).' ngày', 'danger'];
         }
 
@@ -73,6 +76,6 @@ class ProgressTask extends Model
 
     public function isEndLate(string $today): bool
     {
-        return ($this->end_delay_days ?? 0) > 0 || ($this->status !== 'done' && $this->plan_end && $this->plan_end->toDateString() < $today);
+        return ($this->end_delay_days ?? 0) > 0 || ($this->status === 'in_progress' && $this->plan_end && $this->plan_end->toDateString() < $today);
     }
 }
