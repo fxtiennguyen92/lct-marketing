@@ -27,7 +27,7 @@ class Anomalies extends BaseWidget
 
     public function data(Company $company, DateRange $range, array $settings = []): array
     {
-        $rows = $this->measure($company, $range);
+        $rows = $this->measure($company, $range, $settings['providers'] ?? null);
         if ($rows === null) {
             return $this->empty('Cần ít nhất 5 tuần dữ liệu để phát hiện bất thường.');
         }
@@ -56,7 +56,7 @@ class Anomalies extends BaseWidget
     /** Trang chi tiết: mức thay đổi của mọi chỉ số đang theo dõi, chỉ số bất thường được tô màu. */
     public function detailChart(Company $company, DateRange $range, array $settings = []): array
     {
-        $rows = $this->measure($company, $range);
+        $rows = $this->measure($company, $range, $settings['providers'] ?? null);
         if ($rows === null) {
             return $this->empty('Cần ít nhất 5 tuần dữ liệu để phát hiện bất thường.');
         }
@@ -79,7 +79,7 @@ class Anomalies extends BaseWidget
 
     public function detail(Company $company, DateRange $range, array $settings = []): array
     {
-        $rows = $this->measure($company, $range) ?? [];
+        $rows = $this->measure($company, $range, $settings['providers'] ?? null) ?? [];
 
         return [[
             'title' => 'Chỉ số theo dõi',
@@ -107,7 +107,7 @@ class Anomalies extends BaseWidget
      *
      * @return list<array{label: string, source: string, recent: float, baseline: float, change: float, z: float, flagged: bool}>|null
      */
-    private function measure(Company $company, DateRange $range): ?array
+    private function measure(Company $company, DateRange $range, ?array $only = null): ?array
     {
         $recent = new DateRange($range->to->subDays(6), $range->to, 'none');
         $base = new DateRange($range->to->subDays(34), $range->to->subDays(7), 'none');
@@ -115,6 +115,10 @@ class Anomalies extends BaseWidget
         $checked = 0;
 
         foreach (self::WATCH as [$provider, $metric, $label]) {
+            // Dashboard kênh: chỉ xét nguồn của kênh
+            if ($only !== null && ! in_array($provider->value, $only, true)) {
+                continue;
+            }
             $src = $this->source($company, $provider);
             if (! $src) {
                 continue;

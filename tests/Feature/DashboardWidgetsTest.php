@@ -242,11 +242,11 @@ class DashboardWidgetsTest extends TestCase
         $customer->companies()->attach(Company::factory()->create());
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'b'])->assertJson(['saved' => true]);
-        $this->assertSame('b', $customer->fresh()->palette);
-        $this->actingAs($customer)->get('/')->assertSee('data-palette="b"', false);
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'e'])->assertJson(['saved' => true]);
+        $this->assertSame('e', $customer->fresh()->palette);
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="e"', false);
 
-        $this->actingAs($admin)->postJson(route('preferences.palette'), ['palette' => 'a'])->assertJson(['saved' => false]);
+        $this->actingAs($admin)->postJson(route('preferences.palette'), ['palette' => 'c'])->assertJson(['saved' => false]);
         $this->assertNull($admin->fresh()->palette);
 
         $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'g'])->assertJson(['saved' => true]);
@@ -257,6 +257,11 @@ class DashboardWidgetsTest extends TestCase
         // Admin: server luôn trả bảng mặc định Mist blue, lựa chọn riêng đọc từ localStorage
         $this->actingAs($admin)->get('/')->assertSee('data-palette="h" data-palette-local', false);
         $this->actingAs($customer)->get('/')->assertSee('data-palette="g">', false);
+
+        // Bảng màu đã bỏ (Graphite và Cobalt, Ink và Vermilion): không chọn được nữa, tài khoản còn lưu thì về mặc định
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'a'])->assertUnprocessable();
+        $customer->forceFill(['palette' => 'b'])->save();
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="h"', false);
     }
 
     public function test_guide_is_for_staff_only(): void

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Channel;
 use App\Enums\Provider;
 use App\Widgets\WidgetRegistry;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Dashboard extends Model
 {
-    protected $fillable = ['company_id', 'name'];
+    protected $fillable = ['company_id', 'channel', 'name'];
+
+    /** Kênh của dashboard; null với dashboard tổng. */
+    public function channelEnum(): ?Channel
+    {
+        return Channel::tryFrom((string) $this->channel);
+    }
+
+    /** Đường dẫn xem dashboard này. */
+    public function url(array $query = []): string
+    {
+        $channel = $this->channelEnum();
+
+        return $channel ? route('dashboard.channel', ['channel' => $channel->value] + $query) : route('dashboard', $query);
+    }
 
     public function company(): BelongsTo
     {
@@ -25,7 +40,8 @@ class Dashboard extends Model
     /** Bố cục mặc định cho công ty mới. */
     public function seedDefaultWidgets(): void
     {
-        foreach (WidgetRegistry::defaultLayout() as $item) {
+        $channel = $this->channelEnum();
+        foreach ($channel ? WidgetRegistry::channelLayout($channel) : WidgetRegistry::defaultLayout() as $item) {
             $this->widgets()->create($item);
         }
     }

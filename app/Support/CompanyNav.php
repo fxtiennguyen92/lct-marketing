@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\Channel;
 use App\Models\Company;
 use App\Models\User;
 use Closure;
@@ -59,7 +60,7 @@ class CompanyNav
      */
     public static function for(User $user, Company $company): array
     {
-        $top = [self::item(route('dashboard'), 'ti-layout-dashboard', 'Dashboard', ['dashboard', 'widgets.show'])];
+        $top = [self::dashboardItem($company)];
         $groups = [];
         $resolved = [];
         foreach (self::$resolvers as $resolver) {
@@ -78,5 +79,36 @@ class CompanyNav
         }
 
         return ['top' => $top, 'groups' => $groups];
+    }
+
+    /**
+     * Mục Dashboard (tổng) kèm menu con theo kênh: chỉ kênh đã có nguồn được kết nối.
+     * Liên kết giữ nguyên khoảng thời gian đang xem (range.js cập nhật lại khi đổi khoảng).
+     */
+    private static function dashboardItem(Company $company): array
+    {
+        $query = request()->only(['range', 'from', 'to', 'compare', 'group']);
+        $widget = request()->route('widget');
+        // Trang chi tiết widget: đánh dấu đúng dashboard chứa widget
+        $widgetChannel = request()->routeIs('widgets.show') && is_object($widget) ? $widget->dashboard?->channel : null;
+        $currentChannel = request()->routeIs('dashboard.channel') ? request()->route('channel') : null;
+        $currentChannel = $currentChannel instanceof Channel ? $currentChannel->value : $currentChannel;
+
+        $children = [];
+        foreach (Channel::connectedFor($company) as $channel) {
+            $children[] = [
+                'href' => route('dashboard.channel', ['channel' => $channel->value] + $query),
+                'icon' => $channel->icon(),
+                'text' => $channel->label(),
+                'active' => $currentChannel === $channel->value || $widgetChannel === $channel->value,
+                'keep_range' => true,
+            ];
+        }
+
+        $item = self::item(route('dashboard', $query), 'ti-layout-dashboard', 'Dashboard', 'dashboard', ['keep_range' => true]);
+        $item['active'] = $item['active'] || ($widgetChannel === Channel::OVERVIEW);
+        $item['children'] = $children;
+
+        return $item;
     }
 }

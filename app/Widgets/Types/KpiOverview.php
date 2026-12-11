@@ -14,8 +14,11 @@ class KpiOverview extends BaseWidget
     {
         $prev = $range->previous();
         $items = [];
+        // Dashboard kênh: chỉ các nguồn của kênh (WidgetController truyền vào settings.providers)
+        $only = $settings['providers'] ?? null;
+        $use = fn (Provider $p) => $only === null || in_array($p->value, $only, true);
 
-        if ($ga = $this->source($company, Provider::Ga4)) {
+        if ($use(Provider::Ga4) && $ga = $this->source($company, Provider::Ga4)) {
             foreach ([['sessions', 'Phiên truy cập'], ['keyEvents', 'Chuyển đổi']] as [$metric, $label]) {
                 $items[] = $this->item($label, 'ga4', 'number',
                     $this->metrics->sum($ga, $metric, $range),
@@ -27,7 +30,7 @@ class KpiOverview extends BaseWidget
             $items[] = $this->item('Tỷ lệ tương tác', 'ga4', 'percent', $er, $erPrev, [], points: true);
         }
 
-        if ($gsc = $this->source($company, Provider::Gsc)) {
+        if ($use(Provider::Gsc) && $gsc = $this->source($company, Provider::Gsc)) {
             $items[] = $this->item('Lượt nhấp tự nhiên', 'gsc', 'number',
                 $this->metrics->sum($gsc, 'clicks', $range),
                 $prev ? $this->metrics->sum($gsc, 'clicks', $prev) : null,
@@ -38,7 +41,7 @@ class KpiOverview extends BaseWidget
                 $this->metrics->series($gsc, 'impressions', $range));
         }
 
-        if ($ads = $this->source($company, Provider::GoogleAds)) {
+        if ($use(Provider::GoogleAds) && $ads = $this->source($company, Provider::GoogleAds)) {
             $currency = ($ads->meta['currency'] ?? null) ? ' ('.$ads->meta['currency'].')' : '';
             $items[] = $this->item('Chi phí Ads'.$currency, 'google_ads', 'money',
                 $this->metrics->sum($ads, 'cost', $range),
@@ -52,7 +55,7 @@ class KpiOverview extends BaseWidget
             $items[] = $this->item('CPA Google Ads', 'google_ads', 'money', $cpa($range), $prev ? $cpa($prev) : null, [], invert: true);
         }
 
-        if ($fb = $this->source($company, Provider::Facebook)) {
+        if ($use(Provider::Facebook) && $fb = $this->source($company, Provider::Facebook)) {
             $items[] = $this->item('Lượt xem Facebook', 'facebook', 'number',
                 $this->metrics->sum($fb, 'page_media_view', $range),
                 $prev ? $this->metrics->sum($fb, 'page_media_view', $prev) : null,
@@ -61,7 +64,7 @@ class KpiOverview extends BaseWidget
             $items[] = $this->item('Theo dõi mới (ròng)', 'facebook', 'number', $net($range), $prev ? $net($prev) : null, []);
         }
 
-        if ($ig = $this->source($company, Provider::Instagram)) {
+        if ($use(Provider::Instagram) && $ig = $this->source($company, Provider::Instagram)) {
             $items[] = $this->item('Lượt xem Instagram', 'instagram', 'number',
                 $this->metrics->sum($ig, 'views', $range),
                 $prev ? $this->metrics->sum($ig, 'views', $prev) : null,
@@ -72,7 +75,14 @@ class KpiOverview extends BaseWidget
             return $this->empty('Chưa có nguồn dữ liệu nào được kết nối.');
         }
 
-        return ['kind' => 'kpis', 'items' => $items];
+        // Gom theo nguồn: mỗi nhóm một khối có tiêu đề (GA4, Search Console, Google Ads…), giữ thứ tự ở trên
+        $groups = [];
+        foreach (array_unique(array_column($items, 'source')) as $source) {
+            $provider = Provider::from($source);
+            $groups[] = ['source' => $source, 'label' => $provider->label(), 'icon' => $provider->icon()];
+        }
+
+        return ['kind' => 'kpis', 'items' => $items, 'groups' => $groups];
     }
 
     private function item(string $label, string $source, string $format, ?float $current, ?float $previous, array $spark, bool $points = false, bool $invert = false): array

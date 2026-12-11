@@ -100,14 +100,11 @@ function deltaHtml(delta, unit, invert) {
 }
 
 /* ---------------- KPI ---------------- */
-function renderKpis(el, data) {
-    el.innerHTML = `<div class="grid gap-x-5 gap-y-4" style="grid-template-columns: repeat(auto-fit, minmax(132px, 1fr))">
-        ${data.items
-            .map(
-                (it, i) => `<div class="reveal min-w-0" style="animation-delay:${i * 40}ms">
+function kpiTile(it, i, withSource) {
+    return `<div class="reveal min-w-0" style="animation-delay:${i * 40}ms">
             <div class="flex items-center gap-1.5 text-xs text-ink-2 mb-1">
-                ${it.source ? `<span class="source-tag">${SOURCE_LABEL[it.source] || ''}</span>` : ''}
-                <span class="truncate">${esc(it.label)}</span>
+                ${withSource && it.source ? `<span class="source-tag">${SOURCE_LABEL[it.source] || ''}</span>` : ''}
+                <span class="truncate" title="${esc(it.label)}">${esc(it.label)}</span>
             </div>
             <div class="flex items-end justify-between gap-2">
                 <div class="min-w-0">
@@ -116,10 +113,31 @@ function renderKpis(el, data) {
                 </div>
                 ${it.spark && it.spark.length > 2 ? `<div class="w-[72px] h-[30px] shrink-0" data-spark="${i}"></div>` : ''}
             </div>
-        </div>`,
-            )
-            .join('')}
-    </div>`;
+        </div>`;
+}
+
+function renderKpis(el, data) {
+    const indexed = data.items.map((it, i) => [it, i]);
+
+    if (data.groups?.length) {
+        // Gom theo nguồn: mỗi nguồn một khối có tiêu đề; khối rộng theo số chỉ số bên trong
+        el.innerHTML = `<div class="kpi-groups">${data.groups
+            .map((g) => {
+                const items = indexed.filter(([it]) => it.source === g.source);
+                if (!items.length) return '';
+                return `<section class="kpi-group" style="--n:${items.length}">
+                    <h4 class="kpi-group-title"><i class="ti ${esc(g.icon || '')}" aria-hidden="true"></i><span class="truncate">${esc(g.label)}</span></h4>
+                    <div class="grid gap-x-5 gap-y-3" style="grid-template-columns: repeat(auto-fit, minmax(128px, 1fr))">
+                        ${items.map(([it, i]) => kpiTile(it, i, false)).join('')}
+                    </div>
+                </section>`;
+            })
+            .join('')}</div>`;
+    } else {
+        el.innerHTML = `<div class="grid gap-x-5 gap-y-4" style="grid-template-columns: repeat(auto-fit, minmax(132px, 1fr))">
+            ${indexed.map(([it, i]) => kpiTile(it, i, true)).join('')}
+        </div>`;
+    }
 
     const charts = [];
     data.items.forEach((it, i) => {

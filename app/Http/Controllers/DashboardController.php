@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Channel;
 use App\Enums\Provider;
 use App\Models\Company;
 use App\Support\DateRange;
@@ -12,13 +13,27 @@ class DashboardController extends Controller
 {
     public function show(Request $request, Company $company)
     {
-        $dashboard = $company->getOrCreateDashboard()->load('widgets');
+        return $this->render($request, $company, null);
+    }
+
+    /** Dashboard của một kênh: chỉ hiện khi kênh đã có nguồn được kết nối. */
+    public function channel(Request $request, Company $company, Channel $channel)
+    {
+        abort_unless($channel->isConnected($company), 404);
+
+        return $this->render($request, $company, $channel);
+    }
+
+    private function render(Request $request, Company $company, ?Channel $channel)
+    {
+        $dashboard = $company->getOrCreateDashboard($channel)->load('widgets');
 
         return view('dashboard.show', [
             'company' => $company,
             'dashboard' => $dashboard,
+            'channel' => $channel,
             'widgets' => $dashboard->widgets->map(fn ($w) => $this->widgetPayload($w))->filter()->values(),
-            'catalog' => WidgetRegistry::catalog(),
+            'catalog' => WidgetRegistry::catalog($channel),
             'sources' => collect(Provider::cases())->mapWithKeys(fn (Provider $p) => [$p->value => [
                 'label' => $p->label(),
                 'status' => $company->source($p)?->status->value ?? 'missing',

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Channel;
 use App\Models\Company;
+use App\Models\Dashboard;
 use App\Models\Widget;
 use App\Support\Bucketizer;
 use App\Support\DateRange;
@@ -19,7 +21,7 @@ class WidgetController extends Controller
     {
         $data = $request->validate(['type' => ['required', Rule::in(array_keys(WidgetRegistry::all()))]]);
         $def = WidgetRegistry::get($data['type']);
-        $dashboard = $company->getOrCreateDashboard();
+        $dashboard = $this->dashboardFor($request, $company);
 
         // Thêm vào cuối dashboard
         $y = (int) $dashboard->widgets()->selectRaw('MAX(y + h) as bottom')->value('bottom');
@@ -50,7 +52,7 @@ class WidgetController extends Controller
             'items.*.h' => ['required', 'integer', 'min:1', 'max:20'],
         ])['items'];
 
-        $dashboard = $company->getOrCreateDashboard();
+        $dashboard = $this->dashboardFor($request, $company);
         $widgets = $dashboard->widgets()->get()->keyBy('id');
         foreach ($items as $item) {
             $widgets->get($item['id'])?->update(collect($item)->only(['x', 'y', 'w', 'h'])->all());
@@ -84,9 +86,13 @@ class WidgetController extends Controller
         $range = DateRange::fromRequest($request);
         $preset = $request->get('range', '1m');
 
+        $channel = $widget->dashboard->channelEnum();
+
         return view('widgets.show', [
             'company' => $company,
             'widget' => DashboardController::widgetPayload($widget),
+            'dashboardUrl' => $widget->dashboard->url(),
+            'dashboardLabel' => $channel ? 'Dashboard '.$channel->label() : 'Dashboard',
             'range' => $range,
             'preset' => $preset === 'custom' || isset(DateRange::PRESETS[$preset]) ? $preset : '1m',
         ]);
@@ -142,7 +148,7 @@ class WidgetController extends Controller
         }
 
         $type = WidgetRegistry::make($widget->type);
-        $settings = $widget->settings ?? [];
+        $settings = $this->settings($widget);
         $payload = Bucketizer::apply(
             $detail ? $type->detailChart($company, $range, $settings) : $type->data($company, $range, $settings),
             $range->group,
@@ -162,7 +168,15 @@ class WidgetController extends Controller
         $version = $company->dataSources->max('last_synced_at')?->timestamp ?? 0;
         $key = implode(':', ['wd', $widget->id, $widget->type, $range->fromString(), $range->toString(), $range->compare, $range->group, $version]);
 
-        return Cache::remember($key, now()->addMinutes(30), fn () => WidgetRegistry::make($widget->type)->detail($company, $range, $widget->settings ?? []));
+        return Cache::remember($key, now()->addMinutes(30), fn () => WidgetRegistry::make($widget->type)->detail($company, $range, $this->settings($widget)));
+    }
+
+    /** Cài đặt của widget, kèm danh sách nguồn của kênh khi widget nằm trên dashboard kênh. */
+    private function settings(Widget $widget): array
+    {
+        $channel = $widget->dashboard->channelEnum();
+
+        return ($widget->settings ?? []) + ($channel ? ['providers' => $channel->providerValues()] : []);
     }
 
     /** Trả về JSON "chưa kết nối" nếu nguồn dữ liệu của widget chưa sẵn sàng, ngược lại null. */
@@ -196,13 +210,22 @@ class WidgetController extends Controller
         return response()->noContent();
     }
 
-    public function reset(Company $company)
+    public function reset(Request $request, Company $company)
     {
-        $dashboard = $company->getOrCreateDashboard();
+        $dashboard = $this->dashboardFor($request, $company);
         $dashboard->widgets()->delete();
         $dashboard->seedDefaultWidgets();
 
-        return redirect()->route('dashboard')->with('status', 'Đã khôi phục bố cục mặc định.');
+        return redirect($dashboard->url())->with('status', 'Đã khôi phục bố cục mặc định.');
+    }
+
+    /** Dashboard đang thao tác: dashboard tổng, hoặc dashboard kênh khi gửi kèm "channel". */
+    private function dashboardFor(Request $request, Company $company): Dashboard
+    {
+        $channel = $request->filled('channel') ? Channel::tryFrom((string) $request->input('channel')) : null;
+        abort_if($request->filled('channel') && ! $channel, 404);
+
+        return $company->getOrCreateDashboard($channel);
     }
 
     private function authorizeWidget(Company $company, Widget $widget): void

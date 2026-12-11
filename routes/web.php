@@ -49,6 +49,8 @@ Route::middleware('auth')->group(function () {
     // Mọi thứ bên dưới gắn với công ty đang chọn
     Route::middleware('company')->group(function () {
         Route::get('/', [DashboardController::class, 'show'])->name('dashboard');
+        // Dashboard riêng của từng kênh (Google Web, Google Ads, Facebook, Instagram)
+        Route::get('channels/{channel}', [DashboardController::class, 'channel'])->name('dashboard.channel');
 
         Route::post('widgets', [WidgetController::class, 'store'])->name('widgets.store');
         Route::put('widgets/layout', [WidgetController::class, 'layout'])->name('widgets.layout');

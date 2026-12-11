@@ -13,14 +13,14 @@
         'urls' => [
             'detail' => route('widgets.detail', $widget['id']),
             'export' => route('widgets.export', $widget['id']),
-            'dashboard' => route('dashboard'),
+            'dashboard' => $dashboardUrl,
         ],
     ];
     $sourceTag = ['ga4' => 'GA4', 'gsc' => 'GSC', 'google_ads' => 'Ads', 'facebook' => 'FB', 'instagram' => 'IG'][$widget['provider']] ?? null;
 @endphp
 <div x-data="widgetDetail(@js($config))">
     {{-- Tiêu đề --}}
-    <a :href="backUrl()" href="{{ route('dashboard') }}" class="text-[13px] text-ink-2 hover:text-ink inline-flex items-center gap-1 mb-3"><i class="ti ti-arrow-left"></i>Dashboard</a>
+    <a :href="backUrl()" href="{{ $dashboardUrl }}" class="text-[13px] text-ink-2 hover:text-ink inline-flex items-center gap-1 mb-3"><i class="ti ti-arrow-left"></i>{{ $dashboardLabel }}</a>
     <div class="flex flex-wrap items-start gap-3 mb-4">
         <div class="min-w-0">
             <h1 class="text-xl font-semibold tracking-tight flex items-center gap-2.5">

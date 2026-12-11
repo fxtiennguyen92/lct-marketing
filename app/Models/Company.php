@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Channel;
 use App\Enums\Provider;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -61,9 +62,16 @@ class Company extends Model
         return $this->hasMany(DataSource::class);
     }
 
+    /** Dashboard tổng (mọi kênh). */
     public function dashboard(): HasOne
     {
-        return $this->hasOne(Dashboard::class);
+        return $this->hasOne(Dashboard::class)->where('channel', Channel::OVERVIEW);
+    }
+
+    /** Dashboard tổng và dashboard của từng kênh. */
+    public function dashboards(): HasMany
+    {
+        return $this->hasMany(Dashboard::class);
     }
 
     public function annotations(): HasMany
@@ -81,8 +89,18 @@ class Company extends Model
         return $this->connections->firstWhere('provider', $provider);
     }
 
-    public function getOrCreateDashboard(): Dashboard
+    /** Dashboard tổng (không truyền kênh) hoặc dashboard của một kênh; tạo kèm bố cục mặc định khi mở lần đầu. */
+    public function getOrCreateDashboard(?Channel $channel = null): Dashboard
     {
-        return $this->dashboard ?? tap($this->dashboard()->create(), fn (Dashboard $d) => $d->seedDefaultWidgets());
+        if (! $channel) {
+            if (! $this->dashboard) {
+                $this->setRelation('dashboard', tap($this->dashboard()->create(['channel' => Channel::OVERVIEW]), fn (Dashboard $d) => $d->seedDefaultWidgets()));
+            }
+
+            return $this->dashboard;
+        }
+
+        return $this->dashboards()->firstWhere('channel', $channel->value)
+            ?? tap($this->dashboards()->create(['channel' => $channel->value]), fn (Dashboard $d) => $d->seedDefaultWidgets());
     }
 }

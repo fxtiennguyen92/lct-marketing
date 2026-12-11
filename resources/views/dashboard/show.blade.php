@@ -1,4 +1,4 @@
-@extends('layouts.company', ['title' => 'Dashboard'])
+@extends('layouts.company', ['title' => $channel ? 'Dashboard '.$channel->label() : 'Dashboard'])
 @section('page')
 @php
     $presets = \App\Support\DateRange::PRESETS;
@@ -18,9 +18,11 @@
             'from' => $range->fromString(),
             'to' => $range->toString(),
         ],
+        'channel' => $channel?->value,
         'urls' => [
-            'store' => route('widgets.store'),
-            'layout' => route('widgets.layout'),
+            // Dashboard kênh: gửi kèm ?channel= để thêm widget / lưu bố cục vào đúng dashboard
+            'store' => route('widgets.store', array_filter(['channel' => $channel?->value])),
+            'layout' => route('widgets.layout', array_filter(['channel' => $channel?->value])),
         ],
     ];
 @endphp
@@ -31,6 +33,10 @@
             <h1 class="text-xl font-semibold tracking-tight flex items-center gap-2.5 min-w-0">
                 <x-company-logo :company="$company" :size="30" />
                 <span class="truncate">{{ $company->name }}</span>
+                @if ($channel)
+                    <span class="text-ink-3 font-normal shrink-0">/</span>
+                    <span class="inline-flex items-center gap-1.5 shrink-0"><i class="ti {{ $channel->icon() }} text-accent"></i>{{ $channel->label() }}</span>
+                @endif
             </h1>
             <p class="text-[13px] text-ink-2 mt-0.5 num">
                 <span x-text="rangeLabel()"></span>
@@ -49,7 +55,7 @@
                     <button type="button" class="menu-item" @click="menu = false; toggleEdit()"><i class="ti ti-layout-grid"></i>Chỉnh sửa bố cục</button>
                     <div class="h-px bg-line my-1"></div>
                     <button type="button" class="menu-item" @click="menu = false; $dispatch('open-annotations')"><i class="ti ti-flag"></i>Ghi chú sự kiện</button>
-                    <form method="POST" action="{{ route('widgets.reset') }}" onsubmit="return confirm('Khôi phục bố cục mặc định? Các widget hiện tại sẽ bị thay thế.')">@csrf
+                    <form method="POST" action="{{ route('widgets.reset', array_filter(['channel' => $channel?->value])) }}" onsubmit="return confirm('Khôi phục bố cục mặc định? Các widget hiện tại sẽ bị thay thế.')">@csrf
                         <button class="menu-item"><i class="ti ti-restore"></i>Khôi phục mặc định</button>
                     </form>
                 </div>
@@ -79,7 +85,7 @@
         <div class="card py-16 flex flex-col items-center text-center gap-3">
             <i class="ti ti-layout-dashboard text-3xl text-ink-3"></i>
             <p class="font-medium">Dashboard đang trống</p>
-            <p class="text-[13px] text-ink-2 max-w-sm">Thêm widget để theo dõi số liệu từ GA4, Search Console, Facebook và Instagram.</p>
+            <p class="text-[13px] text-ink-2 max-w-sm">{{ $channel ? 'Thêm widget để theo dõi số liệu kênh '.$channel->label().'.' : 'Thêm widget để theo dõi số liệu từ GA4, Search Console, Google Ads, Facebook và Instagram.' }}</p>
             <button type="button" class="btn btn-primary mt-1" @click="addOpen = true"><i class="ti ti-plus"></i>Thêm widget</button>
         </div>
     </template>

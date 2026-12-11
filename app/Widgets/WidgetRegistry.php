@@ -2,6 +2,7 @@
 
 namespace App\Widgets;
 
+use App\Enums\Channel;
 use App\Enums\Provider;
 
 /**
@@ -17,15 +18,15 @@ class WidgetRegistry
         return [
             'kpi_overview' => [
                 'title' => 'Chỉ số chính',
-                'description' => 'Các chỉ số quan trọng nhất từ mọi nguồn, so với kỳ trước.',
+                'description' => 'Các chỉ số quan trọng nhất, gom theo nguồn (GA4, Search Console, Ads…), so với kỳ trước. Trên dashboard kênh chỉ hiện nguồn của kênh đó.',
                 'provider' => null,
                 'group' => 'Tổng quan',
                 'class' => Types\KpiOverview::class,
-                'w' => 12, 'h' => 3, 'min_w' => 4, 'min_h' => 2,
+                'w' => 12, 'h' => 5, 'min_w' => 4, 'min_h' => 2,
             ],
             'anomalies' => [
                 'title' => 'Biến động bất thường',
-                'description' => 'Các chỉ số lệch mạnh so với 28 ngày trước đó.',
+                'description' => 'Các chỉ số lệch mạnh so với 28 ngày trước đó. Trên dashboard kênh chỉ xét nguồn của kênh đó.',
                 'provider' => null,
                 'group' => 'Tổng quan',
                 'class' => Types\Anomalies::class,
@@ -239,21 +240,64 @@ class WidgetRegistry
     public static function defaultLayout(): array
     {
         return [
-            ['type' => 'kpi_overview', 'x' => 0, 'y' => 0, 'w' => 12, 'h' => 3],
-            ['type' => 'ga4_traffic', 'x' => 0, 'y' => 3, 'w' => 8, 'h' => 5],
-            ['type' => 'anomalies', 'x' => 8, 'y' => 3, 'w' => 4, 'h' => 5],
-            ['type' => 'gsc_performance', 'x' => 0, 'y' => 8, 'w' => 8, 'h' => 5],
-            ['type' => 'ga4_channels', 'x' => 8, 'y' => 8, 'w' => 4, 'h' => 5],
-            ['type' => 'gsc_opportunities', 'x' => 0, 'y' => 13, 'w' => 6, 'h' => 5],
-            ['type' => 'gsc_rank_buckets', 'x' => 6, 'y' => 13, 'w' => 6, 'h' => 5],
-            ['type' => 'fb_views', 'x' => 0, 'y' => 18, 'w' => 8, 'h' => 5],
-            ['type' => 'fb_followers', 'x' => 8, 'y' => 18, 'w' => 4, 'h' => 5],
-            ['type' => 'fb_top_posts', 'x' => 0, 'y' => 23, 'w' => 6, 'h' => 6],
-            ['type' => 'fb_heatmap', 'x' => 6, 'y' => 23, 'w' => 6, 'h' => 6],
-            ['type' => 'fb_content_types', 'x' => 0, 'y' => 29, 'w' => 6, 'h' => 5],
-            ['type' => 'fb_audience_split', 'x' => 6, 'y' => 29, 'w' => 6, 'h' => 5],
-            ['type' => 'ga4_hours', 'x' => 0, 'y' => 34, 'w' => 6, 'h' => 5],
+            ['type' => 'kpi_overview', 'x' => 0, 'y' => 0, 'w' => 12, 'h' => 5],
+            ['type' => 'ga4_traffic', 'x' => 0, 'y' => 5, 'w' => 8, 'h' => 5],
+            ['type' => 'anomalies', 'x' => 8, 'y' => 5, 'w' => 4, 'h' => 5],
+            ['type' => 'gsc_performance', 'x' => 0, 'y' => 10, 'w' => 8, 'h' => 5],
+            ['type' => 'ga4_channels', 'x' => 8, 'y' => 10, 'w' => 4, 'h' => 5],
+            ['type' => 'gsc_opportunities', 'x' => 0, 'y' => 15, 'w' => 6, 'h' => 5],
+            ['type' => 'gsc_rank_buckets', 'x' => 6, 'y' => 15, 'w' => 6, 'h' => 5],
+            ['type' => 'fb_views', 'x' => 0, 'y' => 20, 'w' => 8, 'h' => 5],
+            ['type' => 'fb_followers', 'x' => 8, 'y' => 20, 'w' => 4, 'h' => 5],
+            ['type' => 'fb_top_posts', 'x' => 0, 'y' => 25, 'w' => 6, 'h' => 6],
+            ['type' => 'fb_heatmap', 'x' => 6, 'y' => 25, 'w' => 6, 'h' => 6],
+            ['type' => 'fb_content_types', 'x' => 0, 'y' => 31, 'w' => 6, 'h' => 5],
+            ['type' => 'fb_audience_split', 'x' => 6, 'y' => 31, 'w' => 6, 'h' => 5],
+            ['type' => 'ga4_hours', 'x' => 0, 'y' => 36, 'w' => 6, 'h' => 5],
         ];
+    }
+
+    /**
+     * Bố cục mặc định của dashboard một kênh: Chỉ số chính (chỉ nguồn của kênh) ở đầu,
+     * rồi mọi widget của các nguồn thuộc kênh theo thứ tự trong danh mục, xếp lần lượt từng hàng 12 cột.
+     * Hàng còn thừa chỗ thì widget cuối hàng được kéo rộng ra cho kín.
+     */
+    public static function channelLayout(Channel $channel): array
+    {
+        $providers = $channel->providers();
+        $types = array_keys(array_filter(static::all(), fn ($def) => in_array($def['provider'], $providers, true)));
+        // Một kênh có tối đa 2 nguồn → các khối chỉ số nằm trên một hàng, thấp hơn dashboard tổng
+        $items = [['type' => 'kpi_overview', 'x' => 0, 'y' => 0, 'w' => 12, 'h' => 3]];
+        $y = $items[0]['h'];
+        $row = [];
+
+        // Đóng một hàng: widget cuối kéo rộng cho kín 12 cột, mọi widget trong hàng cao bằng nhau
+        $flush = function () use (&$row, &$items, &$y) {
+            if (! $row) {
+                return;
+            }
+            $used = array_sum(array_column($row, 'w'));
+            $row[count($row) - 1]['w'] += 12 - $used;
+            $h = max(array_column($row, 'h'));
+            foreach ($row as $item) {
+                $items[] = ['h' => $h] + $item;
+            }
+            $y += $h;
+            $row = [];
+        };
+
+        foreach ($types as $type) {
+            $def = static::get($type);
+            $x = array_sum(array_column($row, 'w'));
+            if ($x + $def['w'] > 12) {
+                $flush();
+                $x = 0;
+            }
+            $row[] = ['type' => $type, 'x' => $x, 'y' => $y, 'w' => $def['w'], 'h' => $def['h']];
+        }
+        $flush();
+
+        return $items;
     }
 
     /**
@@ -274,11 +318,17 @@ class WidgetRegistry
         };
     }
 
-    /** Danh mục cho hộp thoại "Thêm widget", nhóm theo nguồn. */
-    public static function catalog(): array
+    /**
+     * Danh mục cho hộp thoại "Thêm widget", nhóm theo nguồn.
+     * Dashboard kênh: chỉ widget tổng quan và widget của nguồn thuộc kênh.
+     */
+    public static function catalog(?Channel $channel = null): array
     {
         $out = [];
         foreach (static::all() as $type => $def) {
+            if ($channel && $def['provider'] && ! in_array($def['provider'], $channel->providers(), true)) {
+                continue;
+            }
             $out[$def['group']][] = [
                 'type' => $type,
                 'title' => $def['title'],

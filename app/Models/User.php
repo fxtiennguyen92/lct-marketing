@@ -43,7 +43,8 @@ class User extends Authenticatable
         return $this->belongsTo(Company::class, 'current_company_id');
     }
 
-    public const PALETTES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    // Đã bỏ: 'a' (Graphite và Cobalt), 'b' (Ink và Vermilion). Tài khoản còn lưu hai giá trị này tự về mặc định.
+    public const PALETTES = ['c', 'd', 'e', 'f', 'g', 'h'];
 
     public const DEFAULT_PALETTE = 'h';
 

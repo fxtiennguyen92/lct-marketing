@@ -79,7 +79,14 @@ export function rangeControls() {
         },
 
         applyRange() {
-            history.replaceState(null, '', `?${this.query()}`);
+            const query = this.query();
+            history.replaceState(null, '', `?${query}`);
+            // Menu Dashboard / Dashboard theo kênh giữ nguyên khoảng thời gian đang xem
+            document.querySelectorAll('a[data-keep-range]').forEach((a) => {
+                const url = new URL(a.href, window.location.origin);
+                url.search = query;
+                a.href = url.toString();
+            });
             this.onRangeChange();
         },
 

@@ -1,5 +1,5 @@
 @props([
-    // Mục đứng riêng ở đầu menu: [['href', 'icon', 'text', 'active', 'count'?, 'badge'?, 'title'?], ...]
+    // Mục đứng riêng ở đầu menu: [['href', 'icon', 'text', 'active', 'count'?, 'badge'?, 'title'?, 'children'? => [...mục con], 'keep_range'?], ...]
     'top' => [],
     // Nhóm có thể thu gọn: [['key', 'label', 'items' => [...mục như trên]], ...]
     'groups' => [],
@@ -24,6 +24,14 @@
 
         @foreach ($top as $it)
             @include('components.side-nav-item', ['it' => $it, 'group' => null])
+            {{-- Menu con (vd. Dashboard theo kênh): thụt vào, có đường dẫn hướng bên trái --}}
+            @if (! empty($it['children']))
+                <div class="nav-sub flex lg:flex-col gap-1 shrink-0" :class="collapsed && 'is-collapsed'">
+                    @foreach ($it['children'] as $child)
+                        @include('components.side-nav-item', ['it' => $child, 'group' => null, 'sub' => true])
+                    @endforeach
+                </div>
+            @endif
         @endforeach
 
         @foreach ($groups as $g)

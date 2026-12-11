@@ -283,7 +283,7 @@ class DemoSeeder extends Seeder
         $company->annotations()->create(['date' => CarbonImmutable::today()->subDays(30), 'label' => 'Campaign Black Friday']);
         $company->annotations()->create(['date' => CarbonImmutable::today()->subDays(75), 'label' => 'Ra mắt website mới']);
 
-        $company->dashboard?->delete();
+        $company->dashboards()->delete();
         $company->load('dashboard');
         $company->getOrCreateDashboard()->appendProviderWidgets(Provider::GoogleAds);
     }
