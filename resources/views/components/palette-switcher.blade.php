@@ -1,6 +1,7 @@
 @php
     $palettes = [
         'h' => ['Mist blue', ['#4f86c6', '#8fb8de', '#e3a587', '#7fb7a4']],
+        'i' => ['Lavender mist', ['#7c5cc4', '#b9a5e8', '#e39a8b', '#6fb3a0']],
         'c' => ['Midnight và Cyan', ['#0a1022', '#0891b2', '#e0607e', '#e8a33d']],
         'd' => ['Tropical', ['#118ab2', '#ef476f', '#06d6a0', '#ffd166']],
         'e' => ['Sorbet', ['#fb8500', '#219ebc', '#90be6d', '#ffb703']],

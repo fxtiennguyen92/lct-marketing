@@ -260,6 +260,8 @@ class DashboardWidgetsTest extends TestCase
 
         // Bảng màu đã bỏ (Graphite và Cobalt, Ink và Vermilion): không chọn được nữa, tài khoản còn lưu thì về mặc định
         $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'a'])->assertUnprocessable();
+        $this->actingAs($customer)->postJson(route('preferences.palette'), ['palette' => 'i'])->assertJson(['saved' => true]);
+        $this->actingAs($customer)->get('/')->assertSee('data-palette="i"', false);
         $customer->forceFill(['palette' => 'b'])->save();
         $this->actingAs($customer)->get('/')->assertSee('data-palette="h"', false);
     }

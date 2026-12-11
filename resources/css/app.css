@@ -14,7 +14,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /*
- * Bảng màu C — Midnight và Cyan (giá trị gốc trong :root). Các bảng D–H khai báo ngay bên dưới;
+ * Bảng màu C — Midnight và Cyan (giá trị gốc trong :root). Các bảng D–I khai báo ngay bên dưới;
  * mặc định hiển thị là H — Mist blue (xem User::DEFAULT_PALETTE).
  * Mọi màu đều đọc từ biến CSS để Tailwind, ECharts và bản in dùng chung một nguồn.
  */
@@ -388,6 +388,66 @@
     --series-5: #bdb1e6;
     --series-6: #8b98ad;
     --focus: 0 0 0 3px rgb(127 176 230 / 0.3);
+}
+
+/* Bảng màu I — Lavender mist: tím oải hương dịu, cùng tinh thần Mist blue */
+[data-palette='i'] {
+    --bg: #f6f5fb;
+    --surface: #ffffff;
+    --surface-2: #faf9fd;
+    --surface-3: #efecf7;
+    --border: #e4e0f0;
+    --border-strong: #cdc6e0;
+    --text: #1d1830;
+    --text-2: #635c7d;
+    --text-3: #8a84a3;
+    --accent: #7c5cc4;
+    --accent-strong: #6447a8;
+    --accent-soft: rgb(124 92 196 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgb(220 38 38 / 0.1);
+    --warning: #b45309;
+    --warning-soft: rgb(217 119 6 / 0.12);
+    --compare: #d0cadf;
+    --series-1: #7c5cc4;
+    --series-2: #b9a5e8;
+    --series-3: #e39a8b;
+    --series-4: #6fb3a0;
+    --series-5: #a3b5d6;
+    --series-6: #e2b65c;
+    --focus: 0 0 0 3px rgb(124 92 196 / 0.25);
+}
+[data-palette='i'][data-theme='dark'] {
+    --bg: #100d1a;
+    --surface: #181427;
+    --surface-2: #1d182f;
+    --surface-3: #241e39;
+    --border: #2a2440;
+    --border-strong: #3b3358;
+    --text: #ece8f7;
+    --text-2: #9d96b8;
+    --text-3: #6f6890;
+    --accent: #a78bfa;
+    --accent-strong: #c4b5fd;
+    --accent-soft: rgb(167 139 250 / 0.14);
+    --on-accent: #160f2b;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #3a3354;
+    --series-1: #a78bfa;
+    --series-2: #d4c6f7;
+    --series-3: #f0ad9f;
+    --series-4: #86ccb7;
+    --series-5: #8095bd;
+    --series-6: #efc574;
+    --focus: 0 0 0 3px rgb(167 139 250 / 0.3);
 }
 
 @theme inline {
