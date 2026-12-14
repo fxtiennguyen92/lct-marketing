@@ -51,6 +51,19 @@
     --lift-2: 0 2px 4px rgb(10 16 34 / 0.07), 0 14px 32px -10px rgb(10 16 34 / 0.26);
     --lift-drag: 0 4px 8px rgb(10 16 34 / 0.08), 0 24px 48px -12px rgb(10 16 34 / 0.35);
     --lift-surface: var(--surface);
+    /* Menu trái: bóng đổ chạy theo hình khối (có hốc ở mục đang xem) và pill của mục đang xem */
+    --nav-drop: drop-shadow(0 1px 1px rgb(10 16 34 / 0.06)) drop-shadow(0 6px 12px rgb(10 16 34 / 0.13));
+    --nav-pill: var(--surface);
+    --nav-pill-shadow: 0 1px 2px rgb(10 16 34 / 0.08), 0 4px 12px -2px rgb(10 16 34 / 0.2);
+    /* Nền màu của khối menu (màn hình rộng): màu nhấn đậm của bảng màu, chữ trắng */
+    --nav-bg: var(--accent-strong);
+    --nav-stroke: transparent;
+    --nav-ink: rgb(255 255 255 / 0.76);
+    --nav-ink-strong: #ffffff;
+    --nav-ink-muted: rgb(255 255 255 / 0.55);
+    --nav-line: rgb(255 255 255 / 0.2);
+    --nav-hover: rgb(255 255 255 / 0.13);
+    --nav-toggle-line: rgb(255 255 255 / 0.6);
     color-scheme: light;
 }
 
@@ -87,6 +100,18 @@
     --lift-drag: 0 4px 10px rgb(0 0 0 / 0.5), 0 28px 56px -12px rgb(0 0 0 / 0.8);
     /* Nền tối: vật "nổi" lên thì sáng hơn một bậc, vì bóng đổ khó thấy trên nền tối */
     --lift-surface: var(--surface-2);
+    --nav-drop: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.5));
+    --nav-pill: var(--surface-3);
+    --nav-pill-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 14px -2px rgb(0 0 0 / 0.55);
+    /* Tối: nền menu pha một chút màu nhấn, chữ theo màu chữ thường */
+    --nav-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    --nav-stroke: color-mix(in srgb, var(--accent) 22%, var(--border));
+    --nav-ink: var(--text-2);
+    --nav-ink-strong: var(--text);
+    --nav-ink-muted: var(--text-3);
+    --nav-line: color-mix(in srgb, var(--accent) 20%, var(--border));
+    --nav-hover: rgb(255 255 255 / 0.07);
+    --nav-toggle-line: color-mix(in srgb, var(--accent) 55%, transparent);
     color-scheme: dark;
 }
 
@@ -813,29 +838,253 @@
         background: var(--surface-3);
     }
 
-    /* Menu con dưới một mục (Dashboard theo kênh) */
-    .nav-link-sub {
-        height: 30px;
-        font-weight: 400;
-    }
-    .nav-link-sub .ti {
-        font-size: 15px;
-        color: var(--text-3);
-    }
-    .nav-link-sub[aria-current='page'] {
+    /*
+     * Menu trái (components/side-nav). Mỗi mục là một pill cao 40px, bo tròn hai đầu; icon 20px cách mép trái
+     * pill 10px nên khi thu gọn thành pill tròn 40 × 40 icon vẫn đứng yên. Menu rộng = pill + 16px mỗi bên
+     * (mở rộng 200 = 168 + 32, thu gọn 72 = 40 + 32). Mục đang xem: pill nổi trong hốc lõm (side-nav.js vẽ hốc).
+     * Màn hình rộng: khối menu có nền màu (--nav-bg, theo màu nhấn của bảng màu); thu gọn / mở rộng có chuyển động.
+     */
+    .side-link {
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 16px 0 10px;
+        border-radius: 20px;
+        font-size: 13px;
         font-weight: 500;
+        color: var(--text-2);
+        white-space: nowrap;
+        transition: color 0.15s, background-color 0.15s, box-shadow 0.2s;
     }
-    .nav-link-sub[aria-current='page'] .ti {
+    .side-link .ti {
+        flex: none;
+        width: 20px;
+        font-size: 20px;
+        text-align: center;
+        transition: transform 0.25s var(--ease-out), color 0.15s;
+    }
+    /* Hover: nền "quét" từ đầu icon sang phải (bản thu gọn: nở từ tâm), icon nhích nhẹ */
+    .side-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--surface-3);
+        opacity: 0;
+        clip-path: inset(0 100% 0 0 round 20px);
+        transition: clip-path 0.3s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+    .side-link:hover {
+        color: var(--text);
+    }
+    .side-link:not([aria-current='page']):hover::before {
+        opacity: 1;
+        clip-path: inset(0 0 0 0 round 20px);
+    }
+    .side-link:not([aria-current='page']):hover .ti {
+        transform: translateX(2px);
+    }
+    /* Viền focus vẽ vào trong pill để không đè lên thành hốc của mục bên cạnh */
+    .side-link:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .side-link[aria-current='page'] {
+        color: var(--text);
+        background: var(--nav-pill);
+        box-shadow: var(--nav-pill-shadow);
+    }
+    .side-link[aria-current='page']:focus-visible {
+        box-shadow: var(--nav-pill-shadow), inset 0 0 0 2px var(--accent);
+    }
+    .side-link[aria-current='page'] .ti {
         color: var(--accent);
     }
+    .side-count {
+        color: var(--text-3);
+    }
+
+    /* Menu con dưới một mục (Dashboard theo kênh): pill thấp hơn (36px), cùng nguyên tắc */
+    .side-link-sub {
+        height: 36px;
+        border-radius: 18px;
+        padding: 0 14px 0 9px;
+        font-weight: 400;
+    }
+    .side-link-sub .ti {
+        width: 18px;
+        font-size: 18px;
+        color: var(--text-3);
+    }
+    .side-link-sub[aria-current='page'] {
+        font-weight: 500;
+    }
+
+    .side-nav-shape {
+        display: none;
+    }
+
     @media (min-width: 1024px) {
-        .nav-sub:not(.is-collapsed) {
-            margin: 0 0 2px 17px;
-            padding-left: 8px;
-            border-left: 1px solid var(--border);
+        /* Lưới trang: cột menu co giãn mượt khi thu gọn / mở rộng */
+        .side-nav-grid {
+            transition: grid-template-columns 0.32s var(--ease-out);
         }
-        .nav-sub:not(.is-collapsed) .nav-link-sub {
-            padding: 0 8px;
+        .side-nav {
+            position: relative;
+        }
+        /* Nền khối menu: SVG nằm dưới nội dung, bóng đổ theo đúng hình (kể cả hốc) */
+        .side-nav-shape {
+            display: block;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+            filter: var(--nav-drop);
+        }
+        .side-nav-shape path {
+            fill: var(--nav-bg);
+            stroke: var(--nav-stroke);
+            stroke-width: 1;
+            transition: fill 0.2s var(--ease-out);
+        }
+        /* Chưa vẽ được hình (JS chưa chạy): nền phẳng tạm thời */
+        .side-nav:not(.is-shaped) {
+            background: var(--nav-bg);
+            border-radius: 16px;
+        }
+        /* Lề phải lùi ra 16px ngoài khối menu để pill đang xem chạm mép phải mà bóng của nó không bị cắt.
+           Đệm trên/dưới 28px: mục đầu hoặc cuối đang xem vẫn đủ chỗ cho hốc và hai chỗ bo ở mép phải. */
+        .side-nav-scroll {
+            position: relative;
+            margin-right: -16px;
+            padding: 12px 32px 28px 16px;
+            max-height: calc(100vh - 6rem);
+            overflow-x: hidden;
+            overflow-y: auto;
+            /* Thanh cuộn sẽ nằm đè lên hốc ở mép phải: ẩn đi, vẫn cuộn được bằng chuột/bàn di */
+            scrollbar-width: none;
+        }
+        .side-nav-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Màu chữ, icon, đường kẻ trên nền màu của khối menu (pill đang xem giữ màu thường) */
+        .side-nav .side-link:not([aria-current='page']) {
+            color: var(--nav-ink);
+        }
+        .side-nav .side-link:not([aria-current='page']):hover {
+            color: var(--nav-ink-strong);
+        }
+        .side-nav .side-link::before {
+            background: var(--nav-hover);
+        }
+        .side-nav .side-link:not([aria-current='page']):focus-visible {
+            box-shadow: inset 0 0 0 2px var(--nav-ink-strong);
+        }
+        .side-nav .side-link-sub:not([aria-current='page']) .ti,
+        .side-nav .side-link:not([aria-current='page']) .side-count {
+            color: var(--nav-ink-muted);
+        }
+        .side-nav .side-link-sub:not([aria-current='page']):hover .ti {
+            color: var(--nav-ink-strong);
+        }
+        .side-group {
+            color: var(--nav-ink-muted);
+            transition: color 0.15s, background-color 0.15s;
+        }
+        .side-group:hover {
+            color: var(--nav-ink-strong);
+            background: var(--nav-hover);
+        }
+        .side-sep {
+            background: var(--nav-line);
+        }
+
+        /* Nút thu gọn / mở rộng: vòng tròn viền, nằm phải khi mở rộng và trượt về giữa khi thu gọn */
+        .side-toggle-row {
+            justify-content: flex-end;
+            margin-bottom: 4px;
+        }
+        .side-toggle {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 1.5px solid var(--nav-toggle-line);
+            color: var(--nav-ink-strong);
+            background: transparent;
+            transition: margin 0.32s var(--ease-out), background-color 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .side-toggle .ti {
+            font-size: 16px;
+            transition: transform 0.32s var(--ease-out);
+        }
+        .side-toggle:hover {
+            background: var(--nav-ink-strong);
+            border-color: var(--nav-ink-strong);
+            color: var(--nav-bg);
+        }
+        .side-nav.is-collapsed .side-toggle {
+            margin-right: 6px;
+        }
+        .side-nav.is-collapsed .side-toggle .ti {
+            transform: rotate(180deg);
+        }
+
+        /* Bề rộng mục theo cột menu (co giãn cùng lưới); chữ mờ dần khi thu gọn, icon giữ nguyên chỗ */
+        .side-nav .side-link {
+            width: 100%;
+            overflow: hidden;
+            transition: color 0.15s, background-color 0.15s, box-shadow 0.2s, width 0.32s var(--ease-out), margin 0.32s var(--ease-out);
+        }
+        .side-label,
+        .side-extra {
+            transition: opacity 0.2s var(--ease-out);
+        }
+        .side-nav.is-collapsed .side-label,
+        .side-nav.is-collapsed .side-extra {
+            opacity: 0;
+        }
+        .side-nav.is-collapsed .side-link {
+            padding-right: 0;
+        }
+
+        /* Mục đang xem: cách hai mục kề thêm 8px để thành hốc và chỗ bo ở mép phải không chạm nền hover
+           hay viền focus của chúng; khi có chữ, pill kéo dài tới đúng mép phải của menu */
+        .side-nav .side-link[aria-current='page'] {
+            margin-block: 8px;
+        }
+        .side-nav:not(.is-collapsed) .side-link[aria-current='page'] {
+            width: calc(100% + 16px);
+            margin-right: -16px;
+        }
+        .side-nav.is-collapsed .side-link::before {
+            clip-path: circle(0 at 50% 50%);
+        }
+        .side-nav.is-collapsed .side-link:not([aria-current='page']):hover::before {
+            clip-path: circle(50% at 50% 50%);
+        }
+        .side-nav.is-collapsed .side-link:not([aria-current='page']):hover .ti {
+            transform: none;
+        }
+
+        /* Menu con: thụt vào, đường dẫn hướng thẳng hàng với tâm icon của mục cha; thu gọn thì về giữa */
+        .nav-sub {
+            margin-left: 19px;
+            padding-left: 8px;
+            border-left: 1px solid var(--nav-line);
+            transition: margin 0.32s var(--ease-out), padding 0.32s var(--ease-out), border-color 0.2s;
+        }
+        .nav-sub.is-collapsed {
+            margin: 0 2px;
+            padding-left: 0;
+            border-left-color: transparent;
         }
     }
 
