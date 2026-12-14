@@ -16,7 +16,12 @@ class HostIsolationTest extends TestCase
     public function test_public_domain_serves_the_tool_home(): void
     {
         $this->get(self::PUBLIC.'/')->assertOk()->assertSee('ChatGPT có đọc được website của bạn không?')
-            ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/">', false);
+            ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/">', false)
+            ->assertSee('<meta property="og:image" content="https://check-seo.licortech.com/og-check-seo.png">', false)
+            ->assertSee('<meta property="og:url" content="https://check-seo.licortech.com/">', false)
+            ->assertSee('<meta property="og:title" content="Kiểm tra SEO cho Google và AI search">', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
+        $this->assertFileExists(public_path('og-check-seo.png'));
     }
 
     public function test_criteria_page_explains_every_scored_check(): void
