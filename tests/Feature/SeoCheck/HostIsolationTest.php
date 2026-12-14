@@ -25,8 +25,13 @@ class HostIsolationTest extends TestCase
             ->assertSee('Công cụ kiểm tra những gì, và vì sao')
             ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/tieu-chi">', false);
         foreach (array_keys(config('seocheck.weights')) as $id) {
-            $this->assertTrue(collect(Criteria::groups())->flatMap(fn ($g) => array_column($g['items'], 'id'))->contains($id) || $id === 'page_status', "Thiếu mô tả tiêu chí {$id}");
+            $this->assertTrue(collect(Criteria::groups())->flatMap(fn ($g) => array_column($g['items'], 'id'))->contains($id) || in_array($id, ['page_status', 'home_status'], true), "Thiếu mô tả tiêu chí {$id}");
         }
+        $res->assertSee('Theo tài liệu chính thức')->assertSee('Quy ước của ngành')->assertSee('https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt', false);
+
+        // Ngưỡng hiển thị đọc từ cùng file cấu hình với code kiểm tra
+        config(['seocheck.thresholds.freshness_months' => 18]);
+        $this->get(self::PUBLIC.'/tieu-chi')->assertSee('cập nhật gần nhất trong 18 tháng');
         $this->get(self::PUBLIC.'/sitemap.xml')->assertSee('https://check-seo.licortech.com/tieu-chi');
         $this->get('http://localhost/tieu-chi')->assertNotFound();
     }

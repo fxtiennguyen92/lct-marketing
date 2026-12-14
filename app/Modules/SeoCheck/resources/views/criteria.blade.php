@@ -13,9 +13,9 @@
         $w = $weights[$id] ?? 1;
 
         return match (true) {
-            $w >= 5 => ['Rất quan trọng', 'badge badge-danger'],
-            $w >= 3 => ['Quan trọng', 'badge badge-warning'],
-            default => ['Nên có', 'badge badge-accent'],
+            $w >= 4 => ['Rất quan trọng', 'badge badge-danger'],
+            $w >= 2 => ['Quan trọng', 'badge badge-warning'],
+            default => ['Nên có', 'badge'],
         };
     };
 @endphp
@@ -35,7 +35,13 @@
         <p class="mt-2 text-ink-2">
             Điểm sẵn sàng cho AI search từ 0 đến 100, là trung bình có trọng số của các tiêu chí: <span class="text-success font-medium">đạt</span> được trọn điểm,
             <span class="text-warning font-medium">nên sửa</span> được một nửa, <span class="text-danger font-medium">lỗi</span> không được điểm.
-            Tiêu chí ghi "Rất quan trọng" nặng gấp 5 lần tiêu chí "Nên có". Mục thông tin không tính điểm.
+            Tiêu chí ghi "Rất quan trọng" nặng gấp 4–5 lần tiêu chí "Nên có". Mục thông tin không tính điểm.
+        </p>
+        <p class="mt-2 text-ink-2">
+            Google không công bố một bộ tiêu chuẩn có con số để chấm điểm website. Vì vậy mỗi tiêu chí đều ghi rõ nguồn.
+            Chỉ tiêu chí <span class="font-medium text-ink">theo tài liệu chính thức</span> mới có trọng số cao và có thể bị đánh "lỗi".
+            Tiêu chí theo <span class="font-medium text-ink">quy ước của ngành</span> (ví dụ độ dài title) hoặc <span class="font-medium text-ink">từ nghiên cứu AI search</span> chỉ có trọng số thấp và nặng nhất là "nên sửa".
+            Các con số này là lựa chọn của công cụ, có thể thay đổi khi có tài liệu hoặc nghiên cứu mới.
         </p>
         <p class="mt-2 text-ink-2">Từ 80 điểm: website đã sẵn sàng. 50–79: còn vài lỗi đáng sửa. Dưới 50: có lỗi khiến AI khó đọc hoặc bỏ qua website.</p>
     </section>
@@ -57,7 +63,11 @@
                     <article class="py-5 lg:grid lg:grid-cols-[260px_1fr] lg:gap-8">
                         <div>
                             <h3 class="font-semibold">{{ $item['title'] }}</h3>
-                            <span class="{{ $badge }} mt-1.5">{{ $label }}</span>
+                            <div class="mt-1.5 flex flex-wrap gap-1.5">
+                                <span class="{{ $badge }}">{{ $label }}</span>
+                                @php([$sourceLabel, $sourceBadge] = \App\Modules\SeoCheck\Support\Criteria::SOURCES[$item['source']])
+                                <span class="{{ $sourceBadge }}">{{ $sourceLabel }}</span>
+                            </div>
                         </div>
                         <dl class="mt-3 space-y-2.5 lg:mt-0 text-[14px] leading-6">
                             <div class="sm:grid sm:grid-cols-[110px_1fr] sm:gap-3">
@@ -72,6 +82,16 @@
                                 <dt class="text-ink-3">Tác dụng</dt>
                                 <dd class="text-ink-2">{{ $item['why'] }}</dd>
                             </div>
+                            @if (! empty($item['links']))
+                                <div class="sm:grid sm:grid-cols-[110px_1fr] sm:gap-3">
+                                    <dt class="text-ink-3">Nguồn</dt>
+                                    <dd class="flex flex-wrap gap-x-4 gap-y-1">
+                                        @foreach ($item['links'] as [$linkLabel, $href])
+                                            <a href="{{ $href }}" target="_blank" rel="noopener" class="text-accent hover:underline">{{ $linkLabel }}</a>
+                                        @endforeach
+                                    </dd>
+                                </div>
+                            @endif
                         </dl>
                     </article>
                 @endforeach

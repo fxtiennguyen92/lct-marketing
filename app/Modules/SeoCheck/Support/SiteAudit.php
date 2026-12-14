@@ -123,18 +123,20 @@ class SiteAudit
 
     private function rawHtml(HtmlDoc $doc): array
     {
+        $t = config('seocheck.thresholds');
         $length = mb_strlen($doc->visibleText());
         $detail = 'HTML gốc (chưa chạy JavaScript) có khoảng '.number_format($length, 0, ',', '.').' ký tự chữ.';
-        $fix = 'Nhiều bot AI (ChatGPT, Claude, Perplexity) không chạy JavaScript. Hãy để nội dung chính có sẵn trong HTML: dùng render phía máy chủ (SSR) hoặc tạo trang tĩnh (Next.js, Nuxt đều hỗ trợ), hoặc dùng dịch vụ prerender.';
+        $fix = 'Nhiều bot AI (ChatGPT, Claude, Perplexity) không chạy JavaScript. Hãy để nội dung chính có sẵn trong HTML: dùng render phía máy chủ (SSR) hoặc tạo trang tĩnh (Next.js, Nuxt đều hỗ trợ), hoặc dùng dịch vụ prerender. Googlebot thì có chạy JavaScript.';
 
-        if ($length >= 600) {
+        if ($length >= $t['raw_html_pass_chars']) {
             return Check::make('raw_html', Check::PASS, 'Nội dung có sẵn trong HTML', $detail.' Bot không chạy JavaScript vẫn đọc được.');
         }
-        if ($length >= 150 && ! $doc->looksLikeJsShell()) {
+        if ($length >= $t['raw_html_warn_chars'] && ! $doc->looksLikeJsShell()) {
             return Check::make('raw_html', Check::WARN, 'HTML gốc có ít chữ', $detail.' Có thể trang chủ chủ yếu là hình ảnh, hoặc một phần nội dung chỉ hiện khi chạy JavaScript.', $fix);
         }
 
-        return Check::make('raw_html', Check::FAIL, 'Nội dung chỉ hiện khi chạy JavaScript', $detail.($doc->looksLikeJsShell() ? ' Trang có dạng khung rỗng của ứng dụng JavaScript (React/Vue/Next…).' : ''), $fix);
+        // Tiêu chí theo nghiên cứu (không phải tài liệu chính thức) nên nặng nhất là "nên sửa"
+        return Check::make('raw_html', Check::WARN, 'Nội dung chỉ hiện khi chạy JavaScript', $detail.($doc->looksLikeJsShell() ? ' Trang có dạng khung rỗng của ứng dụng JavaScript (React/Vue/Next…).' : '').' ChatGPT, Claude, Perplexity có thể thấy một trang gần như trắng.', $fix);
     }
 
     private function title(HtmlDoc $doc): array
@@ -144,8 +146,9 @@ class SiteAudit
             return Check::make('title', Check::FAIL, 'Thiếu thẻ tiêu đề (title)', 'Trang chủ không có thẻ <title>.', 'Đặt tiêu đề gồm tên thương hiệu và lĩnh vực chính, khoảng 30–60 ký tự.');
         }
         $length = mb_strlen($title);
-        if ($length < 15 || $length > 70) {
-            return Check::make('title', Check::WARN, 'Tiêu đề '.($length < 15 ? 'quá ngắn' : 'quá dài'), "\"{$title}\" ({$length} ký tự).", 'Nên dài khoảng 30–60 ký tự, có tên thương hiệu và nói rõ bạn làm gì.');
+        [$min, $max] = config('seocheck.thresholds.site_title');
+        if ($length < $min || $length > $max) {
+            return Check::make('title', Check::WARN, 'Tiêu đề '.($length < $min ? 'quá ngắn' : 'quá dài'), "\"{$title}\" ({$length} ký tự).", 'Google không giới hạn độ dài title, nhưng title quá dài bị cắt khi hiển thị, quá ngắn thì không nói rõ bạn làm gì. Nên có tên thương hiệu và lĩnh vực chính.');
         }
 
         return Check::make('title', Check::PASS, 'Có tiêu đề phù hợp', "\"{$title}\" ({$length} ký tự).");
@@ -158,9 +161,10 @@ class SiteAudit
             return Check::make('meta_description', Check::WARN, 'Thiếu mô tả (meta description)', 'Google và AI sẽ tự trích một đoạn bất kỳ trên trang.', 'Viết 1–2 câu (khoảng 120–160 ký tự) nói rõ doanh nghiệp làm gì, cho ai, ở đâu.');
         }
         $length = mb_strlen($description);
+        [$min, $max] = config('seocheck.thresholds.meta_description');
 
-        return $length < 50 || $length > 200
-            ? Check::make('meta_description', Check::WARN, 'Mô tả '.($length < 50 ? 'quá ngắn' : 'quá dài'), "\"{$description}\" ({$length} ký tự).", 'Nên dài khoảng 120–160 ký tự.')
+        return $length < $min || $length > $max
+            ? Check::make('meta_description', Check::WARN, 'Mô tả '.($length < $min ? 'quá ngắn' : 'quá dài'), "\"{$description}\" ({$length} ký tự).", 'Google không giới hạn độ dài mô tả, nhưng phần quá dài bị cắt khi hiển thị. Khoảng 120–160 ký tự thường hiện trọn.')
             : Check::make('meta_description', Check::PASS, 'Có mô tả phù hợp', "\"{$description}\" ({$length} ký tự).");
     }
 
@@ -252,7 +256,7 @@ JSON;
 
         return match (count($missing)) {
             0 => Check::make('trust_pages', Check::PASS, 'Có đủ trang Giới thiệu, Liên hệ, Chính sách', 'Đều có link từ trang chủ.', items: $items),
-            3 => Check::make('trust_pages', Check::FAIL, 'Không thấy trang Giới thiệu, Liên hệ, Chính sách', 'Trang chủ không có link tới các trang này.', $fix, items: $items),
+            3 => Check::make('trust_pages', Check::WARN, 'Không thấy trang Giới thiệu, Liên hệ, Chính sách', 'Trang chủ không có link tới các trang này.', $fix, items: $items),
             default => Check::make('trust_pages', Check::WARN, 'Thiếu trang '.implode(', ', $missing), 'Không thấy link tới trang '.implode(', ', $missing).' từ trang chủ.', $fix, items: $items),
         };
     }
@@ -265,9 +269,12 @@ JSON;
         $checks = [];
         $content = '';
 
-        if ($res->status >= 500 || $res->status === 0) {
-            $checks[] = Check::make('robots_file', Check::FAIL, 'robots.txt bị lỗi', $res->status ? "robots.txt trả về lỗi máy chủ {$res->status}." : (string) $res->error,
-                'Khi robots.txt lỗi máy chủ (5xx), Google và nhiều bot coi như bị chặn toàn bộ website. Kiểm tra cấu hình máy chủ để file trả về mã 200 hoặc 404.');
+        if ($res->status >= 500 || $res->status === 429 || $res->status === 0) {
+            $checks[] = Check::make('robots_file', Check::FAIL, 'robots.txt bị lỗi', match (true) {
+                $res->status === 429 => 'robots.txt trả về mã 429 (quá nhiều yêu cầu), thường do tường lửa hoặc giới hạn tần suất.',
+                $res->status > 0 => "robots.txt trả về lỗi máy chủ {$res->status}.",
+                default => (string) $res->error,
+            }, 'Theo tài liệu của Google, khi robots.txt trả lỗi máy chủ (5xx) hoặc 429, Google tạm dừng thu thập cả website (khoảng 12 giờ mỗi lần) cho tới khi đọc được file. Kiểm tra máy chủ và tường lửa để robots.txt luôn trả về mã 200 (hoặc 404 nếu không dùng).');
         } elseif ($res->status === 404 || $res->status === 410 || ! $res->ok() || ! self::looksLikeRobots($res)) {
             $checks[] = Check::make('robots_file', Check::WARN, 'Chưa có robots.txt', 'Không có file robots.txt: mọi bot được phép vào, nhưng bạn chưa khai báo sitemap cho bot.',
                 'Tạo file robots.txt ở thư mục gốc website, cho phép bot tìm kiếm và khai báo sitemap.', "User-agent: *\nAllow: /\n\nSitemap: {$origin}sitemap.xml");
@@ -353,7 +360,8 @@ JSON;
         $fixMissing = 'Tạo sitemap.xml (WordPress có sẵn ở /wp-sitemap.xml, hoặc dùng Rank Math/Yoast) và khai báo trong robots.txt bằng dòng "Sitemap: …". Sitemap giúp Google, Bing và bot AI tìm bài mới nhanh hơn.';
         $checks = [];
         if ($found === null) {
-            $checks[] = Check::make('sitemap', Check::FAIL, 'Không tìm thấy sitemap', $declared === [] ? 'Không có sitemap khai báo trong robots.txt, và không có ở các địa chỉ thường gặp.' : 'Sitemap khai báo trong robots.txt không đọc được.', $fixMissing);
+            // Google: website nhỏ, liên kết tốt có thể không cần sitemap, nên chỉ là "nên sửa"
+            $checks[] = Check::make('sitemap', Check::WARN, 'Không tìm thấy sitemap', $declared === [] ? 'Không có sitemap khai báo trong robots.txt, và không có ở các địa chỉ thường gặp.' : 'Sitemap khai báo trong robots.txt không đọc được.', $fixMissing);
             $checks[] = $this->indexNowInfo();
 
             return ['checks' => $checks, 'meta' => []];
@@ -377,8 +385,8 @@ JSON;
         }
         if ($lastmod === null) {
             $problems[] = 'không có ngày cập nhật (lastmod)';
-        } elseif ($lastmod->lt(now()->subMonths(6))) {
-            $problems[] = 'đã hơn 6 tháng không cập nhật';
+        } elseif ($lastmod->lt(now()->subMonths($months = config('seocheck.thresholds.sitemap_max_age_months')))) {
+            $problems[] = "đã hơn {$months} tháng không cập nhật";
         }
 
         $checks[] = $problems === []

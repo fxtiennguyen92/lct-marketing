@@ -51,7 +51,7 @@ class ArticleAudit
         $checks[] = $this->schema($doc);
 
         if ($doc->wordCount() < 150 && $doc->looksLikeJsShell()) {
-            $checks[] = Check::make('raw_html', Check::FAIL, 'Nội dung chỉ hiện khi chạy JavaScript', 'HTML gốc gần như không có chữ. Nhiều bot AI không chạy JavaScript nên sẽ thấy trang trắng.', 'Dùng render phía máy chủ (SSR) hoặc trang tĩnh để nội dung có sẵn trong HTML.');
+            $checks[] = Check::make('raw_html', Check::WARN, 'Nội dung chỉ hiện khi chạy JavaScript', 'HTML gốc gần như không có chữ. Nhiều bot AI không chạy JavaScript nên sẽ thấy trang trắng.', 'Dùng render phía máy chủ (SSR) hoặc trang tĩnh để nội dung có sẵn trong HTML.');
         }
 
         return ['url' => $res->url, 'title' => $doc->title(), 'checks' => $checks];
@@ -78,9 +78,10 @@ class ArticleAudit
             return Check::make('title', Check::FAIL, 'Thiếu thẻ tiêu đề (title)', 'Trang không có thẻ <title>.', 'Đặt tiêu đề nói rõ bài trả lời câu hỏi gì, khoảng 30–65 ký tự.');
         }
         $length = mb_strlen($title);
+        [$min, $max] = config('seocheck.thresholds.article_title');
 
-        return $length < 25 || $length > 70
-            ? Check::make('title', Check::WARN, 'Tiêu đề '.($length < 25 ? 'quá ngắn' : 'quá dài'), "\"{$title}\" ({$length} ký tự).", 'Nên dài khoảng 30–65 ký tự, chứa đúng điều người đọc đang tìm (ví dụ: "Máy lọc nước RO hay Nano: chọn loại nào cho nước máy Hà Nội?").')
+        return $length < $min || $length > $max
+            ? Check::make('title', Check::WARN, 'Tiêu đề '.($length < $min ? 'quá ngắn' : 'quá dài'), "\"{$title}\" ({$length} ký tự).", 'Google không giới hạn độ dài title, nhưng title quá dài bị cắt khi hiển thị. Nên chứa đúng điều người đọc đang tìm (ví dụ: "Máy lọc nước RO hay Nano: chọn loại nào cho nước máy Hà Nội?").')
             : Check::make('title', Check::PASS, 'Tiêu đề phù hợp', "\"{$title}\" ({$length} ký tự).");
     }
 
@@ -91,9 +92,10 @@ class ArticleAudit
             return Check::make('meta_description', Check::WARN, 'Thiếu mô tả (meta description)', 'Google và AI sẽ tự trích một đoạn bất kỳ.', 'Viết 1–2 câu tóm tắt câu trả lời chính của bài (khoảng 120–160 ký tự).');
         }
         $length = mb_strlen($description);
+        [$min, $max] = config('seocheck.thresholds.meta_description');
 
-        return $length < 50 || $length > 200
-            ? Check::make('meta_description', Check::WARN, 'Mô tả '.($length < 50 ? 'quá ngắn' : 'quá dài'), "\"{$description}\" ({$length} ký tự).", 'Nên dài khoảng 120–160 ký tự.')
+        return $length < $min || $length > $max
+            ? Check::make('meta_description', Check::WARN, 'Mô tả '.($length < $min ? 'quá ngắn' : 'quá dài'), "\"{$description}\" ({$length} ký tự).", 'Google không giới hạn độ dài mô tả, nhưng phần quá dài bị cắt khi hiển thị. Khoảng 120–160 ký tự thường hiện trọn.')
             : Check::make('meta_description', Check::PASS, 'Có mô tả phù hợp', "\"{$description}\" ({$length} ký tự).");
     }
 
@@ -108,16 +110,16 @@ class ArticleAudit
         };
     }
 
+    /** Độ dài bài chỉ để thông tin: Google nhiều lần nói số chữ không phải yếu tố xếp hạng. */
     private function wordCount(HtmlDoc $doc): array
     {
         $words = $doc->wordCount();
-        $detail = 'Nội dung chính khoảng '.number_format($words, 0, ',', '.').' chữ.';
+        $short = config('seocheck.thresholds.short_article_words');
+        $detail = 'Nội dung chính khoảng '.number_format($words, 0, ',', '.').' chữ. Google không dùng số chữ để xếp hạng; viết dài hay ngắn tuỳ người đọc cần.';
 
-        return match (true) {
-            $words >= 600 => Check::make('word_count', Check::PASS, 'Bài đủ dài', $detail),
-            $words >= 300 => Check::make('word_count', Check::WARN, 'Bài hơi ngắn', $detail.' Bài ngắn thường thiếu chi tiết để AI chọn làm nguồn trả lời.', 'Bổ sung chi tiết cụ thể: số liệu, ví dụ thực tế, bảng so sánh, câu hỏi khách hay hỏi. Đừng thêm chữ chỉ để đủ độ dài.'),
-            default => Check::make('word_count', Check::FAIL, 'Bài quá ngắn', $detail, 'Một bài dưới 300 chữ hiếm khi trả lời trọn một câu hỏi. Mở rộng bằng thông tin thật hoặc gộp vào một bài lớn hơn cùng chủ đề.'),
-        };
+        return $words < $short
+            ? Check::make('word_count', Check::INFO, 'Bài khá ngắn', $detail, 'Kiểm tra xem bài đã trả lời trọn câu hỏi chưa: có đủ chi tiết, ví dụ, số liệu cần thiết không. Đừng thêm chữ chỉ để đủ độ dài.')
+            : Check::make('word_count', Check::INFO, 'Độ dài bài', $detail);
     }
 
     public static function isQuestion(string $heading): bool
@@ -189,8 +191,8 @@ class ArticleAudit
             return Check::make('freshness', Check::WARN, 'Không thấy ngày đăng hoặc ngày cập nhật', 'Người đọc và AI không biết thông tin còn mới không.', 'Hiện ngày đăng và ngày cập nhật trên bài, và khai báo datePublished, dateModified trong schema Article.');
         }
         $detail = ($published ? 'Đăng ngày '.$published->format('d/m/Y').'. ' : '').($modified ? 'Cập nhật ngày '.$modified->format('d/m/Y').'.' : '');
-        if ($latest->lt(now()->subMonths(12))) {
-            return Check::make('freshness', Check::WARN, 'Bài hơn 12 tháng chưa cập nhật', trim($detail), 'Rà lại số liệu, giá, quy định trong bài và cập nhật. Ghi rõ ngày cập nhật mới.');
+        if ($latest->lt(now()->subMonths($months = config('seocheck.thresholds.freshness_months')))) {
+            return Check::make('freshness', Check::WARN, "Bài hơn {$months} tháng chưa cập nhật", trim($detail), 'Rà lại số liệu, giá, quy định trong bài và cập nhật. Ghi rõ ngày cập nhật mới.');
         }
 
         return Check::make('freshness', Check::PASS, 'Bài còn mới', trim($detail));
@@ -212,7 +214,7 @@ class ArticleAudit
     {
         $links = $doc->mainLinks();
 
-        return $links['internal'] < 2
+        return $links['internal'] < config('seocheck.thresholds.internal_links_min')
             ? Check::make('internal_links', Check::WARN, 'Ít link nội bộ', "Nội dung chính có {$links['internal']} link tới trang khác của website.", 'Dẫn sang 2–5 bài liên quan và trang sản phẩm/dịch vụ phù hợp. Link nội bộ giúp Google hiểu chủ đề và giúp bài mới được tìm thấy nhanh hơn.')
             : Check::make('internal_links', Check::PASS, 'Có link nội bộ', "{$links['internal']} link tới trang khác của website.");
     }

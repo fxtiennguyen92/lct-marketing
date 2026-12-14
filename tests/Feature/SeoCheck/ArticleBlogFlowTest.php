@@ -118,7 +118,7 @@ HTML;
 
         $check = $this->runAll($check);
 
-        foreach (['noindex', 'canonical', 'title', 'meta_description', 'h1', 'word_count', 'headings', 'structure', 'author', 'freshness', 'images_alt', 'internal_links', 'article_schema', 'robots_search_bots'] as $id) {
+        foreach (['noindex', 'canonical', 'title', 'meta_description', 'h1', 'headings', 'structure', 'author', 'freshness', 'images_alt', 'internal_links', 'article_schema', 'robots_search_bots'] as $id) {
             $this->assertSame('pass', $this->find($check, $id)['status'], $id);
         }
         $this->assertSame('Máy lọc nước RO hay Nano: chọn loại nào cho nước máy Hà Nội?', $check->meta()['title']);
@@ -148,14 +148,16 @@ HTML;
         $check = $this->runAll($check);
 
         $this->assertSame(['https://shopabc.vn/blog/ro-hay-nano', 'https://shopabc.vn/blog/thay-loi-ro', 'https://shopabc.vn/blog/nuoc-gieng'], $check->meta()['posts']);
-        $words = $this->find($check, 'word_count');
-        $this->assertSame('fail', $words['status']);
-        $this->assertStringContainsString('1/3 bài đạt', $words['title']);
-        $this->assertCount(3, $words['items']);
+        $headings = $this->find($check, 'headings');
+        $this->assertSame('warn', $headings['status']);
+        $this->assertStringContainsString('1/3 bài đạt', $headings['title']);
+        $this->assertCount(3, $headings['items']);
+        // Độ dài bài chỉ để thông tin (Google: số chữ không phải yếu tố xếp hạng)
+        $this->assertSame('info', $this->find($check, 'word_count')['status']);
         $this->assertSame('warn', $this->find($check, 'images_alt')['status']);
         $this->assertCount(3, $check->meta()['pages']);
 
-        $this->get(self::PUBLIC.'/r/'.$check->uuid)->assertOk()->assertSee('Trang blog (nhiều bài)')->assertSee('Bài quá ngắn');
+        $this->get(self::PUBLIC.'/r/'.$check->uuid)->assertOk()->assertSee('Trang blog (nhiều bài)')->assertSee('Bài không có tiêu đề phụ');
     }
 
     public function test_result_page_offers_rerun_in_other_modes(): void

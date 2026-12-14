@@ -89,26 +89,51 @@ return [
         'questions' => 5,
     ],
 
-    // Trọng số khi tính điểm (tiêu chí không có trong danh sách: trọng số 1; status "info" không tính điểm)
+    /*
+     * Ngưỡng của các tiêu chí: code kiểm tra (SiteAudit, ArticleAudit) và trang Tiêu chí (Support/Criteria) cùng đọc từ đây.
+     * Phần lớn ngưỡng là quy ước của ngành SEO, không phải con số Google công bố (xem nguồn từng tiêu chí ở Criteria).
+     */
+    'thresholds' => [
+        'raw_html_pass_chars' => 600,      // chữ trong HTML gốc: từ mức này là đạt
+        'raw_html_warn_chars' => 150,      // dưới mức này (hoặc khung rỗng JavaScript): nên sửa mức nặng
+        'site_title' => [15, 70],          // độ dài title trang chủ (ký tự)
+        'article_title' => [25, 70],       // độ dài title bài viết (ký tự)
+        'meta_description' => [50, 200],  // độ dài meta description (ký tự)
+        'sitemap_max_age_months' => 6,     // sitemap không cập nhật lâu hơn: nên sửa
+        'freshness_months' => 12,          // bài không cập nhật lâu hơn: nên sửa
+        'internal_links_min' => 2,         // link nội bộ tối thiểu trong nội dung bài
+        'short_article_words' => 300,      // chỉ để ghi chú, độ dài bài không tính điểm
+    ],
+
+    /*
+     * Trọng số khi tính điểm (tiêu chí không có trong danh sách: 1; status "info" không tính điểm).
+     * Nguyên tắc: chỉ tiêu chí dựa trên tài liệu chính thức mới có trọng số cao và mới có thể bị đánh "lỗi";
+     * tiêu chí theo quy ước của ngành hoặc nghiên cứu AI search có trọng số 1 và nặng nhất là "nên sửa".
+     */
     'weights' => [
-        'robots_search_bots' => 5,
-        'bot_access' => 5,
-        'noindex' => 5,
-        'https' => 3,
-        'raw_html' => 4,
-        'sitemap' => 3,
-        'robots_file' => 1,
-        'organization_schema' => 2,
-        'trust_pages' => 2,
-        'title' => 2,
-        'meta_description' => 1,
-        'h1' => 2,
+        // Theo tài liệu chính thức (Google, RFC 9309, tài liệu bot của OpenAI/Anthropic/Perplexity)
         'page_status' => 5,
+        'home_status' => 5,
+        'noindex' => 5,
+        'robots_search_bots' => 5,
+        'robots_file' => 3,
+        'bot_access' => 4,
+        'https' => 3,
+        'sitemap' => 2,
         'canonical' => 2,
-        'word_count' => 3,
-        'headings' => 2,
-        'author' => 2,
-        'freshness' => 2,
+        // Quy ước của ngành / nghiên cứu AI search: nhẹ (riêng raw_html 3 vì ảnh hưởng mọi bot AI không chạy JavaScript)
+        'raw_html' => 3,
+        'title' => 1,
+        'meta_description' => 1,
+        'h1' => 1,
+        'organization_schema' => 1,
+        'trust_pages' => 1,
+        'author' => 1,
+        'freshness' => 1,
+        'images_alt' => 1,
+        'internal_links' => 1,
+        'article_schema' => 1,
+        'headings' => 1,
     ],
 
 ];

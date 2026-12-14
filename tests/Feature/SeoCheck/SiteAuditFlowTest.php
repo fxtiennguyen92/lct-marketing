@@ -131,12 +131,30 @@ HTML;
         $check = $this->runAll(SeoCheck::firstOrFail());
 
         $this->assertSame('fail', $this->find($check, 'noindex')['status']);
-        $this->assertSame('fail', $this->find($check, 'raw_html')['status']);
+        $this->assertSame('warn', $this->find($check, 'raw_html')['status']); // theo nghiên cứu, không phải tài liệu chính thức
         $this->assertSame('warn', $this->find($check, 'https')['status']);
         $this->assertSame('warn', $this->find($check, 'robots_file')['status']);
         $this->assertSame('pass', $this->find($check, 'robots_search_bots')['status']);
-        $this->assertSame('fail', $this->find($check, 'sitemap')['status']);
-        $this->assertSame('fail', $this->find($check, 'trust_pages')['status']);
+        $this->assertSame('warn', $this->find($check, 'sitemap')['status']);
+        $this->assertSame('warn', $this->find($check, 'trust_pages')['status']);
+    }
+
+    public function test_robots_429_is_a_failure_like_server_errors(): void
+    {
+        Http::fake(function (Request $request) {
+            if ($request->url() === 'https://shopabc.vn/robots.txt') {
+                return Http::response('Too many requests', 429);
+            }
+
+            return Http::response($this->goodHome(), 200, ['Content-Type' => 'text/html']);
+        });
+
+        $this->post(self::PUBLIC.'/checks', ['url' => 'shopabc.vn', 'mode' => 'site']);
+        $check = $this->runAll(SeoCheck::firstOrFail());
+
+        $robots = $this->find($check, 'robots_file');
+        $this->assertSame('fail', $robots['status']);
+        $this->assertStringContainsString('429', $robots['detail']);
     }
 
     public function test_unreachable_site_still_finishes(): void
