@@ -826,6 +826,8 @@
      * (mở rộng 200 = 168 + 32, thu gọn 72 = 40 + 32). Mục đang xem: pill nổi trong hốc lõm (side-nav.js vẽ hốc).
      */
     .side-link {
+        position: relative;
+        isolation: isolate;
         display: inline-flex;
         align-items: center;
         gap: 10px;
@@ -843,10 +845,36 @@
         width: 20px;
         font-size: 20px;
         text-align: center;
+        transition: transform 0.25s var(--ease-out), color 0.15s;
+    }
+    /* Hover: nền "quét" từ đầu icon sang phải (bản thu gọn: nở từ tâm), icon nhích nhẹ */
+    .side-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--surface-3);
+        opacity: 0;
+        clip-path: inset(0 100% 0 0 round 20px);
+        transition: clip-path 0.3s var(--ease-out), opacity 0.2s var(--ease-out);
     }
     .side-link:hover {
         color: var(--text);
-        background: var(--surface-3);
+    }
+    .side-link:not([aria-current='page']):hover::before {
+        opacity: 1;
+        clip-path: inset(0 0 0 0 round 20px);
+    }
+    .side-link:not([aria-current='page']):hover .ti {
+        transform: translateX(2px);
+    }
+    /* Viền focus vẽ vào trong pill để không đè lên thành hốc của mục bên cạnh */
+    .side-link:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .side-link[aria-current='page']:focus-visible {
+        box-shadow: var(--nav-pill-shadow), inset 0 0 0 2px var(--accent);
     }
     .side-link[aria-current='page'] {
         color: var(--text);
@@ -904,9 +932,11 @@
             border: 1px solid var(--border);
             border-radius: 16px;
         }
+        /* Lề phải lùi ra 16px ngoài khối menu để pill đang xem chạm mép phải mà bóng của nó không bị cắt */
         .side-nav-scroll {
             position: relative;
-            padding: 12px 16px 16px;
+            margin-right: -16px;
+            padding: 12px 32px 16px 16px;
             max-height: calc(100vh - 6rem);
             overflow-y: auto;
             /* Thanh cuộn sẽ nằm đè lên hốc ở mép phải: ẩn đi, vẫn cuộn được bằng chuột/bàn di */
@@ -918,6 +948,15 @@
         .side-nav .side-link {
             width: 100%;
         }
+        /* Mục đang xem: cách hai mục kề thêm 8px để thành hốc và chỗ bo ở mép phải không chạm nền hover
+           hay viền focus của chúng; khi có chữ, pill kéo dài tới đúng mép phải của menu */
+        .side-nav .side-link[aria-current='page'] {
+            margin-block: 8px;
+        }
+        .side-nav:not(.is-collapsed) .side-link[aria-current='page'] {
+            width: calc(100% + 16px);
+            margin-right: -16px;
+        }
         .side-nav.is-collapsed .side-nav-list {
             align-items: center;
         }
@@ -928,6 +967,15 @@
         }
         .side-nav.is-collapsed .side-link-sub {
             width: 36px;
+        }
+        .side-nav.is-collapsed .side-link::before {
+            clip-path: circle(0 at 50% 50%);
+        }
+        .side-nav.is-collapsed .side-link:not([aria-current='page']):hover::before {
+            clip-path: circle(50% at 50% 50%);
+        }
+        .side-nav.is-collapsed .side-link:not([aria-current='page']):hover .ti {
+            transform: none;
         }
         /* Menu con khi mở rộng: thụt vào, đường dẫn hướng thẳng hàng với tâm icon của mục cha */
         .nav-sub:not(.is-collapsed) {
