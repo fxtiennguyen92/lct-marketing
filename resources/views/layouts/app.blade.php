@@ -46,6 +46,9 @@
                 </div>
                 <a href="{{ route('admin.companies.index') }}" class="nav-link" @if(request()->routeIs('admin.companies.*')) aria-current="page" @endif><i class="ti ti-building"></i>Công ty</a>
                 <a href="{{ route('admin.users.index') }}" class="nav-link" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif><i class="ti ti-users"></i>Người dùng</a>
+                @if (\Illuminate\Support\Facades\Route::has('seocheck.staff.index'))
+                    <a href="{{ route('seocheck.staff.index') }}" class="nav-link" @if(request()->routeIs('seocheck.staff.*', 'seocheck.admin.*')) aria-current="page" @endif><i class="ti ti-radar-2"></i>Check SEO</a>
+                @endif
                 {{-- Cài đặt: kết nối chung (quản trị), hướng dẫn thiết lập, khu vực vận hành Radar (quản trị) --}}
                 @php($radarOps = \App\Modules\Radar\Support\RadarAccess::canOperate($user))
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
@@ -97,6 +100,9 @@
             @endif
             <a href="{{ route('admin.companies.index') }}" class="nav-link"><i class="ti ti-building"></i>Công ty</a>
             <a href="{{ route('admin.users.index') }}" class="nav-link"><i class="ti ti-users"></i>Người dùng</a>
+            @if (\Illuminate\Support\Facades\Route::has('seocheck.staff.index'))
+                <a href="{{ route('seocheck.staff.index') }}" class="nav-link"><i class="ti ti-radar-2"></i>Check SEO</a>
+            @endif
             <p class="px-2 pt-2 text-[11px] text-ink-3">Cài đặt</p>
             @if ($user->isAdmin())
                 <a href="{{ route('admin.settings') }}" class="nav-link"><i class="ti ti-key"></i>Kết nối GSA, Meta</a>

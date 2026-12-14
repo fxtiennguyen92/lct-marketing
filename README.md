@@ -56,7 +56,8 @@ Nằm trong `app/Modules/SeoCheck`. Công cụ công khai kiểm tra website có
 | | |
 |---|---|
 | Tên miền | `SEOCHECK_PUBLIC_DOMAIN` (mặc định `check-seo.licortech.com`). Trên tên miền này **chỉ** các trang check-seo chạy được (middleware `IsolateCheckSeoHost`); login, dashboard, admin, radar-api, cron… trả 404. `/check-seo` trên tên miền marketing chuyển 301 về đây |
-| Đã có | Chế độ Website: robots.txt với từng bot AI, thử truy cập bằng User-Agent của bot (phát hiện tường lửa), sitemap, HTTPS, noindex, nội dung trong HTML thô, title/description/H1, schema Organization, trang Giới thiệu/Liên hệ/Chính sách |
+| Chế độ | Tự nhận diện từ link: **Website** (robots.txt với từng bot AI, thử truy cập bằng User-Agent của bot để phát hiện tường lửa, sitemap, HTTPS, noindex, nội dung trong HTML thô, title/description/H1, schema Organization, trang Giới thiệu/Liên hệ/Chính sách) · **Bài viết** (canonical, độ dài, H2 dạng câu hỏi, bảng/danh sách, tác giả, ngày cập nhật, alt ảnh, link nội bộ, schema) · **Blog** (5 bài mới nhất, gộp theo tiêu chí) |
+| Phần AI | Trang `/seo-check` trên tên miền marketing, chỉ Quản trị và Quản lý. Gemini chấm nội dung trang chủ hoặc từng bài, chỉ ra đoạn yếu kèm bản viết lại, câu hỏi còn thiếu, gợi ý title/description; và hỏi Gemini có tìm kiếm Google các câu khách hay hỏi để xem website có được trích dẫn không. API key và trần chi phí ngày: **Quản trị → Check SEO → Cấu hình AI** (`/admin/seo-check`), kèm nhật ký từng lần gọi và chi phí |
 | Chạy từng bước | Trình duyệt gọi lần lượt `POST /checks/{uuid}/steps/{step}`, mỗi bước một request để không vượt giới hạn thời gian PHP |
 | An toàn | `SafeFetcher` chỉ tải http/https cổng 80/443, chặn IP nội bộ (kể cả sau chuyển hướng), ghim IP đã kiểm tra, giới hạn 10 giây và 3 MB |
 | Giới hạn | `SEOCHECK_PER_HOUR` / `SEOCHECK_PER_DAY` lượt mỗi IP; cùng tên miền trong 24 giờ thì dùng lại kết quả cũ |

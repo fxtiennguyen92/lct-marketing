@@ -34,10 +34,17 @@ export function seoCheckRun({ steps, url }) {
                     await new Promise((r) => setTimeout(r, 2000));
                     return this.run(step, attempt + 1);
                 }
-                if (!res.ok) throw new Error(res.status === 429 ? 'Quá nhiều yêu cầu, vui lòng thử lại sau ít phút.' : `Lỗi máy chủ (${res.status}).`);
+                if (!res.ok) {
+                    let message = '';
+                    try {
+                        message = (await res.json()).message || '';
+                    } catch (e) {}
+                    throw new Error(message || (res.status === 429 ? 'Quá nhiều yêu cầu, vui lòng thử lại sau ít phút.' : `Lỗi máy chủ (${res.status}).`));
+                }
                 return true;
             } catch (e) {
-                this.error = `Không chạy được bước "${step.label}": ${e.message} Tải lại trang để thử tiếp.`;
+                this.error = `Không chạy được "${step.label}": ${e.message}`;
+                this.current = null;
                 return false;
             }
         },

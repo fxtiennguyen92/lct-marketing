@@ -62,6 +62,33 @@ return [
         'Google-Extended' => ['vendor' => 'Google Gemini (huấn luyện)', 'group' => 'training', 'probe' => false, 'ua' => null],
     ],
 
+    /*
+     * Gemini cho phần AI (chỉ Quản trị và Quản lý dùng, trên tên miền marketing).
+     * API key nhập ở Quản trị → Check SEO (lưu mã hoá); GEMINI_API_KEY trong .env là dự phòng.
+     * Giá USD / 1 triệu token (kiểm tra 14/12/2026 ở ai.google.dev/gemini-api/docs/pricing): xem lại khi đổi model.
+     * Token "suy nghĩ" (thoughts) của Gemini tính giá như token đầu ra.
+     * Grounding with Google Search: chỉ có ở gói trả phí; 5.000 prompt/tháng miễn phí (dùng chung các model Gemini 3),
+     * sau đó 14 USD / 1.000 truy vấn. Chi phí ghi trong log tính theo giá sau miễn phí (ước tính trần).
+     */
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com'),
+        'models' => [
+            'grade' => env('SEOCHECK_GEMINI_MODEL', 'gemini-3.5-flash'),
+            'lite' => env('SEOCHECK_GEMINI_LITE_MODEL', 'gemini-3.1-flash-lite'),
+        ],
+        'prices' => [
+            'gemini-3.5-flash' => ['input' => 1.50, 'output' => 9.00],
+            'gemini-3.1-flash-lite' => ['input' => 0.25, 'output' => 1.50],
+        ],
+        'search_price_per_1000' => 14.0,
+        'timeout' => 90,
+        // Trần chi phí mỗi ngày (USD); có thể đổi ở trang cấu hình
+        'daily_budget_usd' => (float) env('SEOCHECK_DAILY_BUDGET_USD', 2),
+        // Số câu hỏi kiểm tra độ hiện diện
+        'questions' => 5,
+    ],
+
     // Trọng số khi tính điểm (tiêu chí không có trong danh sách: trọng số 1; status "info" không tính điểm)
     'weights' => [
         'robots_search_bots' => 5,
@@ -76,6 +103,12 @@ return [
         'title' => 2,
         'meta_description' => 1,
         'h1' => 2,
+        'page_status' => 5,
+        'canonical' => 2,
+        'word_count' => 3,
+        'headings' => 2,
+        'author' => 2,
+        'freshness' => 2,
     ],
 
 ];

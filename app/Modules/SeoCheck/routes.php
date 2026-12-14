@@ -1,8 +1,10 @@
 <?php
 
+use App\Modules\SeoCheck\Http\Controllers\AiConfigController;
 use App\Modules\SeoCheck\Http\Controllers\LegacyRedirectController;
 use App\Modules\SeoCheck\Http\Controllers\PublicCheckController;
 use App\Modules\SeoCheck\Http\Controllers\RobotsController;
+use App\Modules\SeoCheck\Http\Controllers\StaffCheckController;
 use Illuminate\Support\Facades\Route;
 
 // robots.txt theo từng tên miền (thay cho file tĩnh public/robots.txt). Luôn bật, kể cả khi tắt module.
@@ -24,4 +26,21 @@ Route::middleware('web')->group(function () {
 
     // Đường dẫn cũ trên tên miền marketing → 301 về tên miền công khai
     Route::get(config('seocheck.legacy_path').'/{path?}', LegacyRedirectController::class)->where('path', '.*')->name('seocheck.legacy');
+
+    // Tên miền marketing, chỉ Quản trị và Quản lý: kết quả kỹ thuật + phần AI (Gemini)
+    Route::middleware(['auth', 'staff'])->prefix('seo-check')->name('seocheck.staff.')->controller(StaffCheckController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::get('{check}', 'show')->name('show');
+        Route::post('{check}/steps/{step}', 'step')->name('step');
+        Route::post('{check}/ai/content/{index}', 'content')->whereNumber('index')->middleware('throttle:30,1')->name('content');
+        Route::post('{check}/ai/questions', 'questions')->middleware('throttle:30,1')->name('questions');
+        Route::post('{check}/ai/visibility/{index}', 'visibility')->whereNumber('index')->middleware('throttle:60,1')->name('visibility');
+    });
+
+    // Cấu hình AI: chỉ quản trị viên
+    Route::middleware(['auth', 'staff:admin'])->prefix('admin/seo-check')->name('seocheck.admin.')->controller(AiConfigController::class)->group(function () {
+        Route::get('/', 'edit')->name('config');
+        Route::post('/', 'update')->name('config.update');
+    });
 });
