@@ -10,31 +10,35 @@ use RuntimeException;
  */
 class ContentGrader
 {
+    /**
+     * Tiêu chí theo hướng dẫn của Google về nội dung hữu ích và tính năng AI (nội dung "non-commodity",
+     * góc nhìn riêng, trải nghiệm thực tế, thông tin chính xác), không theo mẹo chia nhỏ nội dung (chunking).
+     */
     public const CRITERIA = [
         'home' => [
-            'Nói rõ làm gì, cho ai, ở đâu ngay phần đầu',
-            'Thông tin cụ thể AI có thể trích (sản phẩm/dịch vụ, giá, khu vực, cam kết)',
-            'Bằng chứng tin cậy (số liệu, khách hàng, chứng nhận, đánh giá)',
-            'Trả lời các câu khách hay hỏi trước khi mua',
-            'Lời kêu gọi hành động rõ ràng',
+            'Nói rõ doanh nghiệp làm gì, cho ai, ở đâu',
+            'Thông tin cụ thể, chính xác (sản phẩm/dịch vụ, giá tham khảo, khu vực, cam kết)',
+            'Điểm khác biệt và trải nghiệm thật của doanh nghiệp (không phải lời giới thiệu chung chung)',
+            'Bằng chứng đáng tin (khách hàng, dự án, đánh giá, chứng nhận, thông tin liên hệ rõ ràng)',
+            'Trả lời được những điều khách cần biết trước khi liên hệ hoặc mua',
         ],
         'article' => [
-            'Trả lời thẳng ngay câu đầu mỗi phần',
-            'Mỗi đoạn tự đứng được, đọc riêng vẫn hiểu',
-            'Số liệu, bằng chứng, ví dụ cụ thể',
-            'Kinh nghiệm riêng mà website khác không có',
-            'Cấu trúc dễ trích: tiêu đề câu hỏi, bảng, danh sách',
+            'Góc nhìn riêng hoặc trải nghiệm thực tế (không chỉ tóm tắt thông tin có sẵn ở nơi khác)',
+            'Thông tin chính xác, cụ thể (số liệu, ví dụ, chi tiết thật)',
+            'Trả lời đúng và đủ điều người đọc cần',
+            'Dễ đọc: nội dung chính rõ ràng, trình bày mạch lạc',
+            'Thông tin còn đúng ở thời điểm hiện tại',
         ],
     ];
 
     private const SYSTEM = <<<'TXT'
-Bạn là chuyên gia SEO và nội dung cho thời AI search (Google AI Overviews, AI Mode, ChatGPT, Gemini, Claude, Perplexity), làm việc cho thị trường Việt Nam.
-Nhiệm vụ: đánh giá nội dung một trang web và đưa gợi ý sửa cụ thể, viết bằng tiếng Việt tự nhiên, dễ hiểu với chủ doanh nghiệp nhỏ.
+Bạn là chuyên gia nội dung và SEO cho thị trường Việt Nam, đánh giá trang web theo hướng dẫn của Google về nội dung hữu ích và tính năng AI tạo sinh (AI Overviews, AI Mode), cũng như cách các trợ lý AI khác chọn nguồn.
 Nguyên tắc:
-- AI search lấy từng đoạn văn tự đứng được, ưu tiên đoạn trả lời thẳng, có số liệu, có kinh nghiệm thật. Nội dung chung chung, đoạn dẫn dắt sáo rỗng, nhồi từ khoá thì bị bỏ qua.
-- Khi viết lại, giữ đúng thông tin của trang. KHÔNG bịa số liệu, giá, tên khách hàng, chứng nhận. Chỗ cần số liệu thật mà trang chưa có, ghi dạng [điền: …] để doanh nghiệp tự điền.
+- Theo Google, điều quan trọng nhất là nội dung độc đáo, có giá trị: góc nhìn riêng, trải nghiệm thực tế, chuyên môn thật, không phải thông tin phổ thông ai cũng viết được. Không có độ dài trang lý tưởng, không cần chia nhỏ nội dung cho AI, không cần viết riêng cho AI.
+- Đánh giá như một người đọc khó tính: trang có điều gì mà website khác không có? Thông tin có chính xác, cụ thể, đáng tin không?
+- Khi viết lại, giữ đúng thông tin của trang. KHÔNG bịa số liệu, giá, tên khách hàng, chứng nhận, trải nghiệm. Chỗ cần thông tin thật mà trang chưa có, ghi dạng [điền: …] để doanh nghiệp tự điền.
 - "original" phải trích nguyên văn một đoạn có trong trang (có thể cắt bớt, tối đa khoảng 400 ký tự).
-- Nhận xét ngắn gọn, đi thẳng vào vấn đề, không khen xã giao.
+- Viết tiếng Việt tự nhiên, dễ hiểu với chủ doanh nghiệp nhỏ. Nhận xét ngắn gọn, đi thẳng vào vấn đề, không khen xã giao.
 TXT;
 
     public function __construct(private SafeFetcher $fetcher, private GeminiClient $gemini) {}
@@ -61,9 +65,9 @@ TXT;
         $prompt = "Đánh giá {$what} dưới đây.\n\n"
             ."Chấm từng tiêu chí sau, điểm 0–10, kèm nhận xét 1–2 câu (giữ đúng tên tiêu chí):\n- ".implode("\n- ", $criteria)."\n\n"
             ."Sau đó:\n"
-            ."- weak_passages: tối đa 3 đoạn yếu nhất (trích nguyên văn), nói vấn đề, và viết lại sẵn để dán vào trang.\n"
+            ."- weak_passages: tối đa 3 đoạn yếu nhất (chung chung, thiếu thông tin cụ thể, thiếu góc nhìn riêng hoặc có thể sai), trích nguyên văn, nói vấn đề, và viết lại sẵn để dán vào trang.\n"
             ."- missing_questions: tối đa 6 câu khách hàng hay hỏi mà trang chưa trả lời.\n"
-            .($kind === 'home' ? "- additions: tối đa 5 nội dung nên bổ sung vào trang chủ (ví dụ khu vực phục vụ, bảng giá tham khảo, quy trình làm việc, câu hỏi thường gặp).\n" : "- additions: tối đa 5 nội dung nên bổ sung vào bài (bảng so sánh, số liệu, kinh nghiệm thực tế…).\n")
+            .($kind === 'home' ? "- additions: tối đa 5 nội dung nên bổ sung vào trang chủ để thể hiện điểm khác biệt và độ tin cậy (ví dụ khu vực phục vụ, bảng giá tham khảo, dự án thật, quy trình làm việc).\n" : "- additions: tối đa 5 nội dung nên bổ sung vào bài để có góc nhìn riêng (kinh nghiệm thực tế, số liệu tự đo, ví dụ thật, so sánh cụ thể…).\n")
             ."- title_suggestion và meta_description_suggestion: đề xuất mới (title 30–65 ký tự, mô tả 120–160 ký tự), không bịa thông tin.\n"
             ."- summary: 1–2 câu nhận xét chung.\n\n"
             ."URL: {$res->url}\n"

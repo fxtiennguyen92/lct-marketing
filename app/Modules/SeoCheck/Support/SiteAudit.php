@@ -22,7 +22,7 @@ class SiteAudit
     /** Dấu hiệu trang thử thách/captcha của tường lửa (Cloudflare, Sucuri, Imperva…) */
     private const CHALLENGE_MARKERS = ['cf-chl', 'challenge-platform', '<title>just a moment', '<title>attention required', '<title>access denied', 'sucuri website firewall', 'incapsula incident', 'ddos-guard'];
 
-    public function __construct(private SafeFetcher $fetcher) {}
+    public function __construct(private SafeFetcher $fetcher, private PageChecks $page) {}
 
     /**
      * @param  array<string, mixed>  $meta  dữ liệu phụ do các bước trước để lại
@@ -72,22 +72,30 @@ class SiteAudit
             return ['checks' => $checks, 'meta' => $meta];
         }
 
-        $checks[] = $this->https($res);
-
         $doc = new HtmlDoc($res->body, $res->url);
+        if ($soft = PageChecks::softNotFound($doc, 'home_status')) {
+            return ['checks' => [$soft], 'meta' => $meta];
+        }
+
+        $checks[] = $this->https($res);
+        $checks[] = PageChecks::redirects($res, $origin);
         $meta['pages'] = [['url' => $res->url, 'title' => $doc->title()]];
         $meta['title'] = $doc->title();
-        $robots = trim(($doc->metaRobots() ?? '').', '.($res->header('x-robots-tag') ?? ''), ', ');
+        $robots = PageChecks::robotsDirectives($doc, $res);
         $checks[] = str_contains($robots, 'noindex')
             ? Check::make('noindex', Check::FAIL, 'Trang chủ đang chặn lập chỉ mục (noindex)', "Thẻ robots: \"{$robots}\". Google, Bing và các AI search sẽ không đưa trang này vào kết quả.", 'Gỡ "noindex" khỏi thẻ <meta name="robots"> hoặc header X-Robots-Tag. Với WordPress: Cài đặt → Đọc → bỏ chọn "Ngăn chặn các công cụ tìm kiếm…".')
             : Check::make('noindex', Check::PASS, 'Trang chủ cho phép lập chỉ mục', 'Không có thẻ noindex.');
 
+        $checks[] = PageChecks::snippet($doc, $res);
+        $checks[] = $this->page->canonical($doc, $res->url, home: true);
+        $checks[] = PageChecks::viewport($doc);
         $checks[] = $this->rawHtml($doc);
         $checks[] = $this->title($doc);
         $checks[] = $this->metaDescription($doc);
         $checks[] = $this->h1($doc);
         $checks[] = $this->organizationSchema($doc);
         $checks[] = $this->trustPages($doc, $finalOrigin);
+        $checks[] = $this->webmasterTools($doc);
 
         if (in_array('FAQPage', $doc->schemaTypes(), true)) {
             $checks[] = Check::make('faq_schema', Check::INFO, 'Có FAQ schema',
@@ -121,11 +129,28 @@ class SiteAudit
         return Check::make('https', Check::WARN, 'Bản http:// chưa chuyển sang https://', 'Truy cập http://'.$host.'/ không được chuyển hướng sang https://, nên có thể bị trùng nội dung giữa hai phiên bản.', 'Thêm chuyển hướng 301 từ http:// sang https:// (trong .htaccess, cấu hình hosting hoặc Cloudflare).');
     }
 
+    /** Nhắc xác minh Bing Webmaster Tools và bật tính năng AI trong Search Console (không tính điểm). */
+    private function webmasterTools(HtmlDoc $doc): array
+    {
+        $bing = $doc->hasVerification('msvalidate.01');
+        $google = $doc->hasVerification('google-site-verification');
+        $items = [
+            ['label' => 'Bing Webmaster Tools', 'status' => $bing ? Check::PASS : Check::INFO, 'note' => $bing ? 'Có thẻ xác minh msvalidate.01' : 'Không thấy thẻ xác minh (có thể đã xác minh bằng cách khác)'],
+            ['label' => 'Google Search Console', 'status' => $google ? Check::PASS : Check::INFO, 'note' => $google ? 'Có thẻ google-site-verification' : 'Không thấy thẻ xác minh (có thể đã xác minh bằng DNS)'],
+        ];
+
+        return Check::make('webmaster_tools', Check::INFO, 'Bing Webmaster Tools và Google Search Console',
+            'Công cụ không đăng nhập được vào tài khoản của bạn nên chỉ nhắc việc cần tự kiểm tra. ChatGPT search và Copilot dựa nhiều vào dữ liệu của Bing; Google yêu cầu website được bật cho các tính năng AI tạo sinh trong Search Console.',
+            'Xác minh website trên Bing Webmaster Tools (bing.com/webmasters, có thể nhập từ Google Search Console) và xem báo cáo AI Performance. Trong Google Search Console: kiểm tra website không tắt mục hiển thị trong tính năng AI tạo sinh, và xem báo cáo hiệu suất Generative AI.',
+            items: $items);
+    }
+
     private function rawHtml(HtmlDoc $doc): array
     {
         $t = config('seocheck.thresholds');
-        $length = mb_strlen($doc->visibleText());
-        $detail = 'HTML gốc (chưa chạy JavaScript) có khoảng '.number_format($length, 0, ',', '.').' ký tự chữ.';
+        // Chỉ đếm nội dung chính: menu, header, footer, cột bên dài cũng không làm trang "đạt"
+        $length = mb_strlen($doc->mainText());
+        $detail = 'Nội dung chính trong HTML gốc (chưa chạy JavaScript, không tính menu và chân trang) có khoảng '.number_format($length, 0, ',', '.').' ký tự chữ.';
         $fix = 'Nhiều bot AI (ChatGPT, Claude, Perplexity) không chạy JavaScript. Hãy để nội dung chính có sẵn trong HTML: dùng render phía máy chủ (SSR) hoặc tạo trang tĩnh (Next.js, Nuxt đều hỗ trợ), hoặc dùng dịch vụ prerender. Googlebot thì có chạy JavaScript.';
 
         if ($length >= $t['raw_html_pass_chars']) {
@@ -276,7 +301,8 @@ JSON;
                 default => (string) $res->error,
             }, 'Theo tài liệu của Google, khi robots.txt trả lỗi máy chủ (5xx) hoặc 429, Google tạm dừng thu thập cả website (khoảng 12 giờ mỗi lần) cho tới khi đọc được file. Kiểm tra máy chủ và tường lửa để robots.txt luôn trả về mã 200 (hoặc 404 nếu không dùng).');
         } elseif ($res->status === 404 || $res->status === 410 || ! $res->ok() || ! self::looksLikeRobots($res)) {
-            $checks[] = Check::make('robots_file', Check::WARN, 'Chưa có robots.txt', 'Không có file robots.txt: mọi bot được phép vào, nhưng bạn chưa khai báo sitemap cho bot.',
+            // Theo Google, thiếu robots.txt (4xx trừ 429) nghĩa là không giới hạn gì: không phải lỗi
+            $checks[] = Check::make('robots_file', Check::INFO, 'Chưa có robots.txt', 'Không có file robots.txt: theo Google, mọi bot được phép vào. Không phải lỗi, nhưng nên có để khai báo sitemap.',
                 'Tạo file robots.txt ở thư mục gốc website, cho phép bot tìm kiếm và khai báo sitemap.', "User-agent: *\nAllow: /\n\nSitemap: {$origin}sitemap.xml");
         } else {
             $content = $res->body;
@@ -304,7 +330,7 @@ JSON;
             }
         }
 
-        $code = "User-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: Bingbot\nUser-agent: Googlebot\nAllow: /";
+        $code = "User-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: Applebot\nUser-agent: DuckAssistBot\nUser-agent: Bingbot\nUser-agent: Googlebot\nAllow: /";
         $fix = 'Bot tìm kiếm và bot đọc trang của AI cần được phép vào thì website mới được trích dẫn. Thêm nhóm cho phép dưới đây vào robots.txt (đặt trước các luật chặn), hoặc gỡ luật đang chặn các bot này.';
 
         if ($blockedSearch !== []) {
@@ -367,31 +393,22 @@ JSON;
             return ['checks' => $checks, 'meta' => []];
         }
 
-        [$urlCount, $lastmod, $childCount] = $this->sitemapStats($xml);
-        $parts = [];
-        $parts[] = $childCount !== null ? "Sitemap tổng ({$childCount} sitemap con)" : 'Sitemap';
-        $parts[] = 'tại '.$found;
-        $detail = implode(' ', $parts).'.';
+        [$urlCount, $lastmod, $childCount, $sameLastmod] = $this->sitemapStats($xml);
+        $detail = ($childCount !== null ? "Sitemap tổng ({$childCount} sitemap con)" : 'Sitemap').' tại '.$found.'.';
         if ($urlCount !== null) {
             $detail .= ' '.($childCount !== null ? 'Sitemap con mới nhất có ' : 'Có ').number_format($urlCount, 0, ',', '.').' link.';
         }
         if ($lastmod) {
-            $detail .= ' Cập nhật gần nhất: '.$lastmod->format('d/m/Y').'.';
+            $detail .= ' Ngày cập nhật (lastmod) gần nhất: '.$lastmod->format('d/m/Y').'.';
         }
-
-        $problems = [];
         if ($declared === []) {
-            $problems[] = 'chưa khai báo trong robots.txt';
-        }
-        if ($lastmod === null) {
-            $problems[] = 'không có ngày cập nhật (lastmod)';
-        } elseif ($lastmod->lt(now()->subMonths($months = config('seocheck.thresholds.sitemap_max_age_months')))) {
-            $problems[] = "đã hơn {$months} tháng không cập nhật";
+            $detail .= ' Chưa khai báo trong robots.txt (không bắt buộc nếu đã gửi sitemap trong Search Console và Bing Webmaster Tools).';
         }
 
-        $checks[] = $problems === []
-            ? Check::make('sitemap', Check::PASS, 'Có sitemap', $detail)
-            : Check::make('sitemap', Check::WARN, 'Sitemap '.implode(', ', $problems), $detail, 'Khai báo sitemap trong robots.txt và để hệ thống tự cập nhật "lastmod" mỗi khi đăng hoặc sửa bài. Ngày cập nhật đúng giúp bot biết trang nào cần đọc lại.', $declared === [] ? 'Sitemap: '.$found : null);
+        // Google chỉ dùng lastmod khi nó chính xác; mọi link cùng một lastmod thường là sitemap tự đóng dấu giờ tạo file
+        $checks[] = $sameLastmod
+            ? Check::make('sitemap', Check::WARN, 'lastmod trong sitemap không đáng tin', $detail.' Mọi link có cùng một ngày giờ cập nhật, nên Google sẽ bỏ qua thông tin này.', 'Để lastmod là ngày nội dung trang thật sự thay đổi (plugin SEO như Rank Math, Yoast làm đúng việc này), không phải ngày tạo file sitemap.', $declared === [] ? 'Sitemap: '.$found : null)
+            : Check::make('sitemap', Check::PASS, 'Có sitemap', $detail, $declared === [] ? 'Có thể thêm dòng dưới đây vào robots.txt để mọi công cụ tìm kiếm đều thấy sitemap.' : null, $declared === [] ? 'Sitemap: '.$found : null);
         $checks[] = $this->indexNowInfo();
 
         return ['checks' => $checks, 'meta' => ['sitemap_url' => $found]];
@@ -409,12 +426,13 @@ JSON;
             usort($children, fn ($a, $b) => ($b['lastmod']?->timestamp ?? 0) <=> ($a['lastmod']?->timestamp ?? 0));
             $latest = $children[0]['lastmod'] ?? null;
             $count = null;
+            $same = false;
             if (! empty($children[0]['loc'])) {
                 try {
                     $res = $this->fetcher->fetch($children[0]['loc'], ['accept' => 'application/xml,text/xml;q=0.9,*/*;q=0.5', 'max_bytes' => 5 * 1024 * 1024]);
                     $child = $res->ok() ? self::parseXml($res->body) : null;
                     if ($child !== null && $child->getName() === 'urlset') {
-                        [$count, $childLatest] = $this->sitemapStats($child);
+                        [$count, $childLatest, , $same] = $this->sitemapStats($child);
                         $latest = $childLatest && (! $latest || $childLatest->gt($latest)) ? $childLatest : $latest;
                     }
                 } catch (UnsafeUrlException) {
@@ -422,20 +440,26 @@ JSON;
                 }
             }
 
-            return [$count, $latest, count($children)];
+            return [$count, $latest, count($children), $same];
         }
 
         $count = 0;
         $latest = null;
+        $raw = [];
         foreach ($xml->url as $node) {
             $count++;
+            $raw[] = trim((string) $node->lastmod);
             $date = self::date((string) $node->lastmod);
             if ($date && (! $latest || $date->gt($latest))) {
                 $latest = $date;
             }
         }
 
-        return [$count, $latest, null];
+        $withDate = array_filter($raw, fn ($v) => $v !== '');
+        $same = $count >= config('seocheck.thresholds.lastmod_same_min_urls')
+            && count($withDate) === $count && count(array_unique($withDate)) === 1;
+
+        return [$count, $latest, null, $same];
     }
 
     private function indexNowInfo(): array

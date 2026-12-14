@@ -155,6 +155,10 @@ class HtmlDoc
         foreach (iterator_to_array($xp->query('//script|//style|//noscript|//template|//svg|//iframe')) as $node) {
             $node->parentNode?->removeChild($node);
         }
+        // Thêm khoảng trắng sau mỗi khối để chữ của các khối liền nhau không dính vào nhau khi lấy textContent
+        foreach (iterator_to_array($xp->query('//p|//div|//li|//h1|//h2|//h3|//h4|//h5|//h6|//br|//td|//th|//tr|//section|//article|//header|//footer|//blockquote')) as $node) {
+            $node->appendChild($dom->createTextNode(' '));
+        }
 
         return $this->strippedXpath = $xp;
     }
@@ -371,6 +375,107 @@ class HtmlDoc
         }
 
         return array_keys($out);
+    }
+
+    /** Tỷ lệ chữ của nội dung chính nằm trong phần tử có data-nosnippet (0..1). */
+    public function dataNosnippetShare(): float
+    {
+        $main = $this->mainText();
+        if ($main === '') {
+            return 0.0;
+        }
+        $node = $this->mainNode();
+        $hidden = 0;
+        foreach ($this->stripped()->query('.//*[@data-nosnippet]', $node) as $el) {
+            // Bỏ phần tử nằm trong một phần tử data-nosnippet khác để không đếm hai lần
+            if ($el->parentNode instanceof DOMElement && $this->stripped()->query('ancestor::*[@data-nosnippet]', $el)->length > 0) {
+                continue;
+            }
+            $hidden += mb_strlen(trim((string) preg_replace('/\s+/u', ' ', $el->textContent)));
+        }
+
+        return min(1.0, $hidden / max(1, mb_strlen($main)));
+    }
+
+    /** Nội dung thẻ meta viewport (null nếu không có). */
+    public function viewport(): ?string
+    {
+        $node = $this->xpath->query('//meta[translate(@name,"VIEWPORT","viewport")="viewport"]')->item(0);
+
+        return $node instanceof DOMElement ? strtolower($node->getAttribute('content')) : null;
+    }
+
+    /** Có thẻ xác minh Bing Webmaster Tools / Google Search Console trên trang không. */
+    public function hasVerification(string $name): bool
+    {
+        return $this->xpath->query('//meta[translate(@name,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="'.strtolower($name).'"]')->length > 0;
+    }
+
+    /** Tiêu đề bài trong schema (headline hoặc name của Article/BlogPosting…). */
+    public function schemaHeadline(): ?string
+    {
+        foreach ($this->jsonLd() as $item) {
+            $types = array_filter((array) $item['@type'], 'is_string');
+            if (array_intersect($types, ['Article', 'BlogPosting', 'NewsArticle', 'TechArticle']) !== []) {
+                $h = $item['headline'] ?? $item['name'] ?? null;
+                if (is_string($h) && trim($h) !== '') {
+                    return self::clean($h);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Tác giả có trang riêng hoặc Person schema có url/sameAs không.
+     *
+     * @return array{name: ?string, linked: bool}
+     */
+    public function authorDetails(): array
+    {
+        $name = $this->author();
+        $linked = false;
+        foreach ($this->jsonLd() as $item) {
+            $author = $item['author'] ?? null;
+            $author = is_array($author) && array_is_list($author) ? ($author[0] ?? null) : $author;
+            if (is_array($author) && (! empty($author['url']) || ! empty($author['sameAs']))) {
+                $linked = true;
+            }
+        }
+        if (! $linked && $this->xpath->query('//a[@rel="author"] | //a[contains(@href,"/author/") or contains(@href,"/tac-gia/") or contains(@href,"/authors/")]')->length > 0) {
+            $linked = true;
+        }
+
+        return ['name' => $name, 'linked' => $linked];
+    }
+
+    /**
+     * Ngày hiển thị cho người đọc: thẻ <time> hoặc ngày dạng dd/mm/yyyy ở đầu nội dung chính.
+     */
+    public function visibleDate(): ?string
+    {
+        foreach ($this->xpath->query('//time') as $time) {
+            $value = $time->getAttribute('datetime') ?: trim($time->textContent);
+            if ($value !== '') {
+                return $value;
+            }
+        }
+        if (preg_match('~(?<!\d)(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})(?!\d)~', mb_substr($this->mainText(), 0, 1500), $m)) {
+            return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+        }
+
+        return null;
+    }
+
+    /** Trang có dấu hiệu là trang "không tìm thấy" (dù trả mã 200): soft 404. */
+    public function looksLikeNotFound(): bool
+    {
+        $marks = '~(\b404\b|không tìm thấy|khong tim thay|không tồn tại|page not found|not found|trang bạn tìm|nothing found)~iu';
+        $title = (string) $this->title();
+        $h1 = implode(' ', $this->headings('h1'));
+
+        return (preg_match($marks, $title) || preg_match($marks, $h1)) && mb_strlen($this->mainText()) < 1500;
     }
 
     /** Có dấu hiệu là trang dựng bằng JavaScript (khung rỗng của React/Vue/Next/Nuxt…). */

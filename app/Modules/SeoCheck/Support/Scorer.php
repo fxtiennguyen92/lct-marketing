@@ -3,12 +3,24 @@
 namespace App\Modules\SeoCheck\Support;
 
 /**
- * Điểm 0–100: trung bình có trọng số (đạt = 1, nên sửa = 0,5, lỗi = 0). Tiêu chí "info" không tính.
+ * Điểm sẵn sàng kỹ thuật 0–100: trung bình có trọng số (đạt = 1, nên sửa = 0,5, lỗi = 0).
+ * Chỉ tiêu chí có trọng số trong config('seocheck.weights') mới tính điểm; "info" không tính.
+ * Website bị loại khỏi Google hoặc Bing (noindex, nosnippet, robots.txt chặn hoặc lỗi, không tải được trang)
+ * bị giới hạn tối đa config('seocheck.thresholds.knockout_cap') điểm.
  */
 class Scorer
 {
     /** @param  list<array<string, mixed>>  $checks */
     public static function score(array $checks): ?int
+    {
+        return self::result($checks)['score'];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $checks
+     * @return array{score: ?int, raw: ?int, capped: bool}
+     */
+    public static function result(array $checks): array
     {
         $weights = config('seocheck.weights', []);
         $total = 0.0;
@@ -21,14 +33,18 @@ class Scorer
                 Check::FAIL => 0.0,
                 default => null,
             };
-            if ($value === null) {
+            $weight = (float) ($weights[$check['id']] ?? 0);
+            if ($value === null || $weight <= 0) {
                 continue;
             }
-            $weight = (float) ($weights[$check['id']] ?? 1);
             $total += $weight;
             $earned += $weight * $value;
         }
 
-        return $total > 0 ? (int) round($earned / $total * 100) : null;
+        $raw = $total > 0 ? (int) round($earned / $total * 100) : null;
+        $capped = $raw !== null && EngineVerdict::shouldCap(EngineVerdict::evaluate($checks));
+        $cap = (int) config('seocheck.thresholds.knockout_cap');
+
+        return ['score' => $capped ? min($raw, $cap) : $raw, 'raw' => $raw, 'capped' => $capped && $raw > $cap];
     }
 }

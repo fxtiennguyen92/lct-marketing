@@ -121,7 +121,12 @@ class CheckRunner
             $check->results = $results;
             if ($check->pendingSteps() === []) {
                 $check->status = SeoCheck::DONE;
-                $check->score = Scorer::score($check->checks());
+                $score = Scorer::result($check->checks());
+                $check->score = $score['score'];
+                $results = $check->results;
+                $results['meta']['score_raw'] = $score['raw'];
+                $results['meta']['score_capped'] = $score['capped'];
+                $check->results = $results;
                 $check->finished_at = now();
             }
             $check->save();

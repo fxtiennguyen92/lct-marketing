@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Modules\SeoCheck\Models\SeoCheck;
 use App\Modules\SeoCheck\Models\SeoCheckAiCall;
+use App\Modules\SeoCheck\Support\AiVisibility;
 use App\Modules\SeoCheck\Support\GeminiClient;
 use App\Modules\SeoCheck\Support\HostResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -160,21 +161,29 @@ class StaffAiTest extends TestCase
         $this->assertSame('Shop ABC', $vis['brand']);
         $this->assertCount(2, $vis['questions']);
 
-        $this->postJson("/seo-check/{$check->uuid}/ai/visibility/0")->assertOk();
-        $answer = $check->fresh()->results['ai']['visibility']['answers'][0];
+        $this->postJson("/seo-check/{$check->uuid}/ai/visibility/0-0")->assertOk();
+        $this->postJson("/seo-check/{$check->uuid}/ai/visibility/0-1")->assertOk();
+        $this->postJson("/seo-check/{$check->uuid}/ai/visibility/0-3")->assertNotFound(); // mặc định hỏi 3 lần: 0, 1, 2
+        $stored = $check->fresh()->results['ai']['visibility']['answers'][0];
+        $this->assertCount(2, $stored['runs']);
+        $summary = AiVisibility::summarize($stored);
+        $this->assertSame(2, $summary['runs']);
+        $this->assertSame(2, $summary['cited']);
+        $this->assertSame(['shopabc.vn' => 2, 'doithu.vn' => 2], $summary['sources']);
+        $answer = $stored['runs'][0];
         $this->assertTrue($answer['cited']);
         $this->assertTrue($answer['mentioned']);
         $this->assertSame(['shopabc.vn', 'doithu.vn'], $answer['sources']);
-        $this->assertSame(1, SeoCheckAiCall::where('purpose', 'visibility:ask')->value('search_queries'));
+        $this->assertSame(2, (int) SeoCheckAiCall::where('purpose', 'visibility:ask')->sum('search_queries'));
 
         // Sửa câu hỏi: lưu bộ mới, xoá câu trả lời cũ
         $this->post("/seo-check/{$check->uuid}/ai/questions", ['questions' => "Câu một?\n\nCâu hai?\nCâu ba?"])->assertRedirect();
         $vis = $check->fresh()->results['ai']['visibility'];
         $this->assertSame(['Câu một?', 'Câu hai?', 'Câu ba?'], $vis['questions']);
         $this->assertSame([], $vis['answers']);
-        $this->postJson("/seo-check/{$check->uuid}/ai/visibility/9")->assertNotFound();
+        $this->postJson("/seo-check/{$check->uuid}/ai/visibility/9-0")->assertNotFound();
 
-        $this->get("/seo-check/{$check->uuid}")->assertOk()->assertSee('Câu hai?');
+        $this->get("/seo-check/{$check->uuid}")->assertOk()->assertSee('Câu hai?')->assertSee('Hỏi Gemini (9 lượt)');
     }
 
     public function test_mention_without_citation(): void
@@ -184,8 +193,8 @@ class StaffAiTest extends TestCase
         $check = $this->doneCheck();
         $check->update(['results' => $check->results + ['ai' => ['visibility' => ['brand' => 'Shop ABC', 'aliases' => ['ShopABC'], 'questions' => ['Mua ở đâu?'], 'answers' => []]]]]);
 
-        $this->actingAs($this->staff())->postJson("/seo-check/{$check->uuid}/ai/visibility/0")->assertOk();
-        $answer = $check->fresh()->results['ai']['visibility']['answers'][0];
+        $this->actingAs($this->staff())->postJson("/seo-check/{$check->uuid}/ai/visibility/0-0")->assertOk();
+        $answer = $check->fresh()->results['ai']['visibility']['answers'][0]['runs'][0];
         $this->assertFalse($answer['cited']);
         $this->assertTrue($answer['mentioned']);
     }

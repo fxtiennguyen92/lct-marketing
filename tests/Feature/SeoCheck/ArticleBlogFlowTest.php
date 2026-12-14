@@ -34,12 +34,13 @@ class ArticleBlogFlowTest extends TestCase
 
         return <<<HTML
 <!doctype html><html><head><title>{$title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="So sánh máy lọc nước RO và Nano cho nước máy Hà Nội: khả năng lọc, chi phí lõi, nước thải và nên chọn loại nào theo chỉ số TDS.">
 <meta property="og:type" content="article">
 <link rel="canonical" href="https://shopabc.vn/blog/ro-hay-nano">
-<script type="application/ld+json">{"@type":"BlogPosting","headline":"x","author":{"@type":"Person","name":"Nguyễn Văn A"},"datePublished":"{$date}"}</script>
+<script type="application/ld+json">{"@type":"BlogPosting","headline":"{$title}","author":{"@type":"Person","name":"Nguyễn Văn A","url":"https://shopabc.vn/tac-gia/nguyen-van-a"},"datePublished":"{$date}"}</script>
 </head><body><header><nav><a href="/">Trang chủ</a></nav></header>
-<article><h1>{$title}</h1>
+<article><h1>{$title}</h1><p class="byline">Tác giả <a href="/tac-gia/nguyen-van-a">Nguyễn Văn A</a></p>
 <h2>Máy RO là gì?</h2><p>{$para}</p>
 <h2>Nên chọn RO hay Nano cho nước máy?</h2><p>{$para}</p>
 <ul><li>RO: lọc sạch nhất</li><li>Nano: giữ khoáng</li></ul>
@@ -118,7 +119,7 @@ HTML;
 
         $check = $this->runAll($check);
 
-        foreach (['noindex', 'canonical', 'title', 'meta_description', 'h1', 'headings', 'structure', 'author', 'freshness', 'images_alt', 'internal_links', 'article_schema', 'robots_search_bots'] as $id) {
+        foreach (['noindex', 'snippet', 'redirects', 'canonical', 'viewport', 'title', 'meta_description', 'h1', 'structure', 'author', 'freshness', 'images_alt', 'internal_links', 'article_schema', 'schema_consistency', 'robots_search_bots'] as $id) {
             $this->assertSame('pass', $this->find($check, $id)['status'], $id);
         }
         $this->assertSame('Máy lọc nước RO hay Nano: chọn loại nào cho nước máy Hà Nội?', $check->meta()['title']);
@@ -148,16 +149,17 @@ HTML;
         $check = $this->runAll($check);
 
         $this->assertSame(['https://shopabc.vn/blog/ro-hay-nano', 'https://shopabc.vn/blog/thay-loi-ro', 'https://shopabc.vn/blog/nuoc-gieng'], $check->meta()['posts']);
-        $headings = $this->find($check, 'headings');
-        $this->assertSame('warn', $headings['status']);
-        $this->assertStringContainsString('1/3 bài đạt', $headings['title']);
-        $this->assertCount(3, $headings['items']);
+        $author = $this->find($check, 'author');
+        $this->assertSame('warn', $author['status']);
+        $this->assertStringContainsString('1/3 bài đạt', $author['title']);
+        $this->assertCount(3, $author['items']);
+        $this->assertSame('info', $this->find($check, 'headings')['status']); // Google: không cần chia nhỏ nội dung
         // Độ dài bài chỉ để thông tin (Google: số chữ không phải yếu tố xếp hạng)
         $this->assertSame('info', $this->find($check, 'word_count')['status']);
         $this->assertSame('warn', $this->find($check, 'images_alt')['status']);
         $this->assertCount(3, $check->meta()['pages']);
 
-        $this->get(self::PUBLIC.'/r/'.$check->uuid)->assertOk()->assertSee('Trang blog (nhiều bài)')->assertSee('Bài không có tiêu đề phụ');
+        $this->get(self::PUBLIC.'/r/'.$check->uuid)->assertOk()->assertSee('Trang blog (nhiều bài)')->assertSee('Không thấy tên tác giả');
     }
 
     public function test_result_page_offers_rerun_in_other_modes(): void
