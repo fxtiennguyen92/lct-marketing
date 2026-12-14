@@ -20,7 +20,8 @@ class GeminiClient
 
     public static function apiKey(): ?string
     {
-        return Setting::get(self::KEY_SETTING) ?: config('seocheck.gemini.api_key');
+        // GEMINI_API_KEY= (để trống trong .env) trả về chuỗi rỗng: coi như chưa có key
+        return Setting::get(self::KEY_SETTING) ?: (config('seocheck.gemini.api_key') ?: null);
     }
 
     public static function configured(): bool
