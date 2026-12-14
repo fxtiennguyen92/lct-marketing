@@ -118,20 +118,25 @@ class StaffCheckController extends Controller
         return back()->with('status', 'Gemini đã đặt '.count($data['questions']).' câu hỏi. Bạn có thể sửa trước khi chạy.');
     }
 
-    public function visibility(Request $request, SeoCheck $check, int $index, AiVisibility $visibility): JsonResponse
+    /** Hỏi câu thứ $index lần thứ $run ($step = "index-run"). Mỗi câu được hỏi nhiều lần để báo theo tỷ lệ. */
+    public function visibility(Request $request, SeoCheck $check, string $step, AiVisibility $visibility): JsonResponse
     {
+        [$index, $run] = array_map('intval', explode('-', $step));
         $v = $check->results['ai']['visibility'] ?? null;
         $question = $v['questions'][$index] ?? null;
-        abort_unless(is_string($question), 404);
+        abort_unless(is_string($question) && $run < (int) config('seocheck.gemini.runs'), 404);
 
-        return $this->ai(function () use ($check, $index, $question, $v, $visibility, $request) {
+        return $this->ai(function () use ($check, $index, $run, $question, $v, $visibility, $request) {
             @set_time_limit(150);
             $names = array_merge([$v['brand'] ?? ''], $v['aliases'] ?? []);
             $answer = $visibility->ask($check, $question, $names, $request->user()->id);
-            $this->saveAi($check, function (array $ai) use ($index, $answer, $question) {
+            $this->saveAi($check, function (array $ai) use ($index, $run, $answer, $question) {
                 // Bỏ qua nếu bộ câu hỏi đã đổi trong lúc chờ Gemini
                 if (($ai['visibility']['questions'][$index] ?? null) === $question) {
-                    $ai['visibility']['answers'][$index] = $answer;
+                    $current = AiVisibility::normalize($ai['visibility']['answers'][$index] ?? null);
+                    $current['runs'][$run] = $answer;
+                    ksort($current['runs']);
+                    $ai['visibility']['answers'][$index] = $current;
                 }
 
                 return $ai;

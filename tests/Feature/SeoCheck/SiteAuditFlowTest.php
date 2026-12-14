@@ -3,6 +3,7 @@
 namespace Tests\Feature\SeoCheck;
 
 use App\Modules\SeoCheck\Models\SeoCheck;
+use App\Modules\SeoCheck\Support\EngineVerdict;
 use App\Modules\SeoCheck\Support\HostResolver;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,6 +31,8 @@ class SiteAuditFlowTest extends TestCase
 
         return <<<HTML
 <!doctype html><html lang="vi"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://shopabc.vn/">
 <title>Shop ABC – Máy lọc nước chính hãng tại Hà Nội</title>
 <meta name="description" content="Shop ABC bán và lắp đặt máy lọc nước RO, Nano chính hãng cho gia đình và văn phòng tại Hà Nội, bảo hành 3 năm.">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Shop ABC","sameAs":["https://facebook.com/shopabc"]},{"@type":"FAQPage"}]}</script>
@@ -83,7 +86,7 @@ HTML;
 
         $this->assertTrue($check->isDone());
         $this->assertSame(100, $check->score);
-        foreach (['https', 'noindex', 'raw_html', 'title', 'meta_description', 'h1', 'organization_schema', 'trust_pages', 'robots_file', 'robots_search_bots', 'sitemap', 'bot_access'] as $id) {
+        foreach (['https', 'noindex', 'snippet', 'redirects', 'canonical', 'viewport', 'raw_html', 'title', 'meta_description', 'h1', 'organization_schema', 'trust_pages', 'robots_file', 'robots_search_bots', 'sitemap', 'bot_access'] as $id) {
             $this->assertSame('pass', $this->find($check, $id)['status'], $id);
         }
         $this->assertSame('info', $this->find($check, 'faq_schema')['status']);
@@ -112,7 +115,15 @@ HTML;
         $this->assertSame('fail', $access['status']);
         $this->assertStringContainsString('PerplexityBot', $access['detail']);
 
-        $this->assertSame('warn', $this->find($check, 'sitemap')['status']); // chưa khai báo trong robots.txt
+        $this->assertSame('pass', $this->find($check, 'sitemap')['status']); // chưa khai báo trong robots.txt: chỉ ghi chú
+        $this->assertStringContainsString('Chưa khai báo trong robots.txt', $this->find($check, 'sitemap')['detail']);
+
+        // Chặn riêng ChatGPT: ChatGPT bị loại nhưng Google vẫn đủ điều kiện, điểm không bị giới hạn
+        $verdicts = EngineVerdict::evaluate($check->checks());
+        $this->assertSame('blocked', $verdicts['chatgpt']['status']);
+        $this->assertSame('ok', $verdicts['google']['status']);
+        $this->assertSame('risk', $verdicts['perplexity']['status']); // tường lửa
+        $this->assertFalse($check->meta()['score_capped']);
         $this->assertLessThan(80, $check->score);
     }
 
@@ -133,10 +144,19 @@ HTML;
         $this->assertSame('fail', $this->find($check, 'noindex')['status']);
         $this->assertSame('warn', $this->find($check, 'raw_html')['status']); // theo nghiên cứu, không phải tài liệu chính thức
         $this->assertSame('warn', $this->find($check, 'https')['status']);
-        $this->assertSame('warn', $this->find($check, 'robots_file')['status']);
+        $this->assertSame('info', $this->find($check, 'robots_file')['status']); // Google: thiếu robots.txt không phải lỗi
         $this->assertSame('pass', $this->find($check, 'robots_search_bots')['status']);
         $this->assertSame('warn', $this->find($check, 'sitemap')['status']);
         $this->assertSame('warn', $this->find($check, 'trust_pages')['status']);
+        $this->assertSame('warn', $this->find($check, 'viewport')['status']);
+
+        // noindex: bị loại khỏi Google và Bing → điểm bị giới hạn
+        $verdicts = EngineVerdict::evaluate($check->checks());
+        $this->assertSame('blocked', $verdicts['google']['status']);
+        $this->assertSame('blocked', $verdicts['bing']['status']);
+        $this->assertLessThanOrEqual(30, $check->score);
+        $this->assertTrue($check->meta()['score_capped']);
+        $this->get(self::PUBLIC.'/r/'.$check->uuid)->assertSee('Điểm bị giới hạn tối đa 30')->assertSee('Bị loại');
     }
 
     public function test_robots_429_is_a_failure_like_server_errors(): void

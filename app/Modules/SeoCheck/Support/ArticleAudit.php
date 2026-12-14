@@ -2,9 +2,6 @@
 
 namespace App\Modules\SeoCheck\Support;
 
-use Illuminate\Support\Carbon;
-use Throwable;
-
 /**
  * Kiểm tra một bài viết hoặc một trang nội dung (không dùng AI): những gì Google và AI dựa vào để hiểu, tin và trích dẫn bài.
  */
@@ -15,7 +12,7 @@ class ArticleAudit
 
     private const QUESTION_PARTS = ['?', ' là gì', ' như thế nào', ' thế nào', ' bao nhiêu', ' bao lâu', ' có tốt không', ' có nên', ' khác nhau', ' so với', ' ra sao'];
 
-    public function __construct(private SafeFetcher $fetcher) {}
+    public function __construct(private SafeFetcher $fetcher, private PageChecks $page) {}
 
     /**
      * @return array{checks: list<array<string, mixed>>, title: ?string, url: string}
@@ -30,14 +27,20 @@ class ArticleAudit
         }
 
         $doc = new HtmlDoc($res->body, $res->url);
+        if ($soft = PageChecks::softNotFound($doc, 'page_status')) {
+            return ['url' => $res->url, 'title' => $doc->title(), 'checks' => [$soft]];
+        }
         $checks = [];
 
-        $robots = trim(($doc->metaRobots() ?? '').', '.($res->header('x-robots-tag') ?? ''), ', ');
+        $robots = PageChecks::robotsDirectives($doc, $res);
         $checks[] = str_contains($robots, 'noindex')
             ? Check::make('noindex', Check::FAIL, 'Trang đang chặn lập chỉ mục (noindex)', "Thẻ robots: \"{$robots}\". Google và AI search sẽ không đưa trang này vào kết quả.", 'Gỡ "noindex" nếu bạn muốn bài này lên Google. Với Rank Math/Yoast: mở bài → tab SEO nâng cao → chọn "Index".')
             : Check::make('noindex', Check::PASS, 'Trang cho phép lập chỉ mục', 'Không có thẻ noindex.');
 
-        $checks[] = $this->canonical($doc, $res->url);
+        $checks[] = PageChecks::snippet($doc, $res);
+        $checks[] = PageChecks::redirects($res, $url);
+        $checks[] = $this->page->canonical($doc, $res->url);
+        $checks[] = PageChecks::viewport($doc);
         $checks[] = $this->title($doc);
         $checks[] = $this->metaDescription($doc);
         $checks[] = $this->h1($doc);
@@ -49,26 +52,15 @@ class ArticleAudit
         $checks[] = $this->images($doc);
         $checks[] = $this->internalLinks($doc);
         $checks[] = $this->schema($doc);
+        if ($consistency = PageChecks::schemaConsistency($doc)) {
+            $checks[] = $consistency;
+        }
 
         if ($doc->wordCount() < 150 && $doc->looksLikeJsShell()) {
             $checks[] = Check::make('raw_html', Check::WARN, 'Nội dung chỉ hiện khi chạy JavaScript', 'HTML gốc gần như không có chữ. Nhiều bot AI không chạy JavaScript nên sẽ thấy trang trắng.', 'Dùng render phía máy chủ (SSR) hoặc trang tĩnh để nội dung có sẵn trong HTML.');
         }
 
         return ['url' => $res->url, 'title' => $doc->title(), 'checks' => $checks];
-    }
-
-    private function canonical(HtmlDoc $doc, string $url): array
-    {
-        $canonical = $doc->canonical();
-        if ($canonical === null) {
-            return Check::make('canonical', Check::WARN, 'Thiếu thẻ canonical', 'Không có <link rel="canonical">. Khi cùng nội dung có nhiều link (có tham số, có/không dấu /), Google phải tự đoán link chính.', 'Thêm thẻ canonical trỏ về chính link của bài. Rank Math/Yoast tự thêm thẻ này.');
-        }
-        $norm = fn (string $u) => rtrim(strtolower(preg_replace('~^https?://(www\.)?~i', '', strtok($u, '?#'))), '/');
-        if ($norm($canonical) !== $norm($url)) {
-            return Check::make('canonical', Check::WARN, 'Canonical trỏ sang trang khác', "Canonical là {$canonical}. Google sẽ ưu tiên link đó thay cho trang này.", 'Nếu đây là bài gốc, sửa canonical trỏ về chính link của bài.');
-        }
-
-        return Check::make('canonical', Check::PASS, 'Canonical đúng', 'Thẻ canonical trỏ về chính trang này.');
     }
 
     private function title(HtmlDoc $doc): array
@@ -139,19 +131,19 @@ class ArticleAudit
         return false;
     }
 
+    /**
+     * Tiêu đề phụ: chỉ để thông tin. Google nói không cần chia nhỏ nội dung cho AI và không có độ dài trang lý tưởng;
+     * tiêu đề rõ ràng chủ yếu giúp người đọc lướt bài.
+     */
     private function headings(HtmlDoc $doc): array
     {
         $subs = array_merge($doc->headings('h2'), $doc->headings('h3'));
         if ($subs === []) {
-            return Check::make('headings', Check::WARN, 'Bài không có tiêu đề phụ (H2/H3)', 'Bài là một khối chữ liền, khó đọc lướt và khó cho AI tách từng đoạn để trích.', 'Chia bài thành các phần bằng H2, mỗi H2 là một câu hỏi người đọc hay hỏi, và câu đầu tiên của phần đó trả lời thẳng câu hỏi.');
+            return Check::make('headings', Check::INFO, 'Bài không có tiêu đề phụ (H2/H3)', 'Bài là một khối chữ liền, người đọc khó lướt tìm phần mình cần.', 'Với bài dài, chia thành các phần có tiêu đề rõ ràng. Tiêu đề viết đúng câu người đọc hay hỏi thường dễ hiểu nhất.');
         }
         $questions = array_values(array_filter($subs, [self::class, 'isQuestion']));
-        $detail = count($subs).' tiêu đề phụ, '.count($questions).' tiêu đề dạng câu hỏi.';
-        if (count($questions) === 0) {
-            return Check::make('headings', Check::WARN, 'Tiêu đề phụ chưa có dạng câu hỏi', $detail.' Ví dụ hiện có: "'.implode('", "', array_slice($subs, 0, 3)).'".', 'AI search tách câu hỏi của người dùng thành nhiều câu nhỏ rồi tìm đoạn trả lời. Đặt một số H2 đúng như câu khách hỏi (ví dụ "Máy lọc RO bao lâu phải thay lõi?") và trả lời ngay câu đầu.');
-        }
 
-        return Check::make('headings', Check::PASS, 'Có tiêu đề phụ dạng câu hỏi', $detail.' Ví dụ: "'.$questions[0].'".');
+        return Check::make('headings', Check::INFO, 'Tiêu đề phụ', count($subs).' tiêu đề phụ, '.count($questions).' tiêu đề dạng câu hỏi.'.($questions ? ' Ví dụ: "'.$questions[0].'".' : ''));
     }
 
     private function structure(HtmlDoc $doc): array
@@ -166,36 +158,39 @@ class ArticleAudit
 
     private function author(HtmlDoc $doc): array
     {
-        $author = $doc->author();
+        ['name' => $author, 'linked' => $linked] = $doc->authorDetails();
 
-        return $author === null
-            ? Check::make('author', Check::WARN, 'Không thấy tên tác giả', 'Google đánh giá độ tin cậy (E-E-A-T) qua việc ai viết bài và người đó có chuyên môn không.', 'Hiện tên tác giả trên bài (kèm trang giới thiệu tác giả nếu có) và khai báo "author" trong schema Article.')
-            : Check::make('author', Check::PASS, 'Có tác giả', "Tác giả: {$author}.");
+        return match (true) {
+            $author === null => Check::make('author', Check::WARN, 'Không thấy tên tác giả', 'Hướng dẫn nội dung hữu ích của Google khuyên cho người đọc biết ai viết bài.', 'Hiện tên tác giả trên bài, kèm link tới trang giới thiệu tác giả (kinh nghiệm, chuyên môn), và khai báo "author" trong schema Article (có url hoặc sameAs).'),
+            ! $linked => Check::make('author', Check::WARN, 'Tác giả chỉ có tên', "Tác giả: {$author}. Không có link tới trang tác giả hoặc thông tin tác giả trong schema (url, sameAs).", 'Tạo trang giới thiệu tác giả (kinh nghiệm, chuyên môn liên quan tới chủ đề) và đặt link từ tên tác giả; trong schema Article, thêm "url" hoặc "sameAs" cho author.'),
+            default => Check::make('author', Check::PASS, 'Có tác giả kèm trang giới thiệu', "Tác giả: {$author}, có link tới trang tác giả hoặc thông tin trong schema."),
+        };
     }
 
+    /**
+     * Không phạt theo tuổi bài (bài evergreen vẫn tốt, và mốc tuổi dễ khiến người ta đổi ngày giả).
+     * Đạt khi có ngày rõ ràng; bài có giá, năm, quy định mà lâu chưa cập nhật thì chỉ nhắc rà lại.
+     */
     private function freshness(HtmlDoc $doc): array
     {
         $dates = $doc->dates();
-        $parse = function (?string $v): ?Carbon {
-            try {
-                return $v ? Carbon::parse($v) : null;
-            } catch (Throwable) {
-                return null;
-            }
-        };
-        $published = $parse($dates['published']);
-        $modified = $parse($dates['modified']);
-        $latest = $modified && (! $published || $modified->gt($published)) ? $modified : $published;
+        $published = PageChecks::parseDate($dates['published']);
+        $modified = PageChecks::parseDate($dates['modified']);
+        $visible = PageChecks::parseDate($doc->visibleDate());
+        $latest = collect([$published, $modified, $visible])->filter()->sortByDesc(fn ($d) => $d->timestamp)->first();
 
         if ($latest === null) {
-            return Check::make('freshness', Check::WARN, 'Không thấy ngày đăng hoặc ngày cập nhật', 'Người đọc và AI không biết thông tin còn mới không.', 'Hiện ngày đăng và ngày cập nhật trên bài, và khai báo datePublished, dateModified trong schema Article.');
+            return Check::make('freshness', Check::WARN, 'Không thấy ngày đăng hoặc ngày cập nhật', 'Người đọc không biết thông tin được viết hay cập nhật khi nào.', 'Hiện ngày đăng (và ngày cập nhật nếu có sửa) trên bài, và khai báo datePublished, dateModified trong schema Article khớp với ngày hiển thị.');
         }
-        $detail = ($published ? 'Đăng ngày '.$published->format('d/m/Y').'. ' : '').($modified ? 'Cập nhật ngày '.$modified->format('d/m/Y').'.' : '');
-        if ($latest->lt(now()->subMonths($months = config('seocheck.thresholds.freshness_months')))) {
-            return Check::make('freshness', Check::WARN, "Bài hơn {$months} tháng chưa cập nhật", trim($detail), 'Rà lại số liệu, giá, quy định trong bài và cập nhật. Ghi rõ ngày cập nhật mới.');
+        $detail = trim(($published ? 'Đăng ngày '.$published->format('d/m/Y').'. ' : '').($modified ? 'Cập nhật ngày '.$modified->format('d/m/Y').'.' : '').(! $published && ! $modified ? 'Ngày hiển thị: '.$latest->format('d/m/Y').'.' : ''));
+
+        $months = config('seocheck.thresholds.fast_topic_months');
+        $fastTopic = (bool) preg_match('~(bảng giá|giá bán|giá từ|\bgiá\b.{0,20}(đồng|vnđ|vnd|triệu|nghìn|k\b)|quy định|nghị định|thông tư|lãi suất|tỷ giá|\b20\d{2}\b)~iu', mb_substr($doc->mainText(), 0, 20000));
+        if ($fastTopic && $latest->lt(now()->subMonths($months))) {
+            return Check::make('freshness', Check::PASS, 'Có ngày rõ ràng', $detail.' Bài có nhắc giá, năm hoặc quy định và đã hơn '.$months.' tháng chưa cập nhật.', 'Nhắc nhở (không trừ điểm): rà lại giá, số liệu, quy định; nếu có thay đổi thì sửa và ghi ngày cập nhật. Không cần đổi ngày nếu nội dung không đổi.');
         }
 
-        return Check::make('freshness', Check::PASS, 'Bài còn mới', trim($detail));
+        return Check::make('freshness', Check::PASS, 'Có ngày rõ ràng', $detail);
     }
 
     private function images(HtmlDoc $doc): array

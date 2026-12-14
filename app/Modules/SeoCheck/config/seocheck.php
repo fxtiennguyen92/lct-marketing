@@ -57,9 +57,12 @@ return [
         'Perplexity-User' => ['vendor' => 'Perplexity', 'group' => 'user', 'probe' => false, 'ua' => 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)'],
         'Googlebot' => ['vendor' => 'Google (cả AI Overviews, AI Mode)', 'group' => 'search', 'probe' => true, 'ua' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'],
         'Bingbot' => ['vendor' => 'Bing, Copilot (và gián tiếp ChatGPT)', 'group' => 'search', 'probe' => true, 'ua' => 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'],
+        'Applebot' => ['vendor' => 'Apple (Siri, Spotlight, Apple Intelligence)', 'group' => 'search', 'probe' => false, 'ua' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)'],
+        'DuckAssistBot' => ['vendor' => 'DuckDuckGo (Duck.ai, DuckAssist)', 'group' => 'search', 'probe' => false, 'ua' => 'DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)'],
         'GPTBot' => ['vendor' => 'OpenAI', 'group' => 'training', 'probe' => false, 'ua' => 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.3; +https://openai.com/gptbot'],
         'ClaudeBot' => ['vendor' => 'Anthropic', 'group' => 'training', 'probe' => false, 'ua' => 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)'],
         'Google-Extended' => ['vendor' => 'Google Gemini (huấn luyện)', 'group' => 'training', 'probe' => false, 'ua' => null],
+        'Applebot-Extended' => ['vendor' => 'Apple (huấn luyện)', 'group' => 'training', 'probe' => false, 'ua' => null],
     ],
 
     /*
@@ -85,8 +88,9 @@ return [
         'timeout' => 90,
         // Trần chi phí mỗi ngày (USD); có thể đổi ở trang cấu hình
         'daily_budget_usd' => (float) env('SEOCHECK_DAILY_BUDGET_USD', 2),
-        // Số câu hỏi kiểm tra độ hiện diện
+        // Số câu hỏi kiểm tra độ hiện diện, và số lần hỏi lại mỗi câu (câu trả lời của AI thay đổi giữa các lần hỏi)
         'questions' => 5,
+        'runs' => (int) env('SEOCHECK_VISIBILITY_RUNS', 3),
     ],
 
     /*
@@ -94,46 +98,55 @@ return [
      * Phần lớn ngưỡng là quy ước của ngành SEO, không phải con số Google công bố (xem nguồn từng tiêu chí ở Criteria).
      */
     'thresholds' => [
-        'raw_html_pass_chars' => 600,      // chữ trong HTML gốc: từ mức này là đạt
+        'raw_html_pass_chars' => 600,      // chữ trong NỘI DUNG CHÍNH của HTML gốc (không tính menu, footer): từ mức này là đạt
         'raw_html_warn_chars' => 150,      // dưới mức này (hoặc khung rỗng JavaScript): nên sửa mức nặng
         'site_title' => [15, 70],          // độ dài title trang chủ (ký tự)
         'article_title' => [25, 70],       // độ dài title bài viết (ký tự)
         'meta_description' => [50, 200],  // độ dài meta description (ký tự)
-        'sitemap_max_age_months' => 6,     // sitemap không cập nhật lâu hơn: nên sửa
-        'freshness_months' => 12,          // bài không cập nhật lâu hơn: nên sửa
+        'max_snippet_min' => 50,           // max-snippet nhỏ hơn (và khác -1): nên sửa
+        'data_nosnippet_share' => 0.5,     // data-nosnippet che quá tỷ lệ này của nội dung chính: nên sửa
+        'redirect_chain_max' => 1,         // nhiều lần chuyển hướng hơn: nên sửa
+        'lastmod_same_min_urls' => 5,      // sitemap có từ chừng này link mà mọi lastmod giống hệt: lastmod không đáng tin
+        'fast_topic_months' => 12,         // bài có giá/năm/quy định mà lâu hơn chừng này chưa cập nhật: chỉ nhắc (không trừ điểm)
         'internal_links_min' => 2,         // link nội bộ tối thiểu trong nội dung bài
         'short_article_words' => 300,      // chỉ để ghi chú, độ dài bài không tính điểm
+        'knockout_cap' => 30,              // điểm tối đa khi website bị loại khỏi Google hoặc Bing
     ],
 
     /*
-     * Trọng số khi tính điểm (tiêu chí không có trong danh sách: 1; status "info" không tính điểm).
+     * Trọng số khi tính điểm (tiêu chí không có ở đây: không tính điểm, chỉ để thông tin).
      * Nguyên tắc: chỉ tiêu chí dựa trên tài liệu chính thức mới có trọng số cao và mới có thể bị đánh "lỗi";
-     * tiêu chí theo quy ước của ngành hoặc nghiên cứu AI search có trọng số 1 và nặng nhất là "nên sửa".
+     * tiêu chí theo quy ước của ngành hoặc nghiên cứu AI search có trọng số thấp và nặng nhất là "nên sửa".
+     * Trang Tiêu chí (check-seo/tieu-chi) hiện đúng các con số này.
      */
     'weights' => [
-        // Theo tài liệu chính thức (Google, RFC 9309, tài liệu bot của OpenAI/Anthropic/Perplexity)
+        // Theo tài liệu chính thức (Google, RFC 9309, tài liệu bot của OpenAI/Anthropic/Perplexity/Apple)
         'page_status' => 5,
         'home_status' => 5,
         'noindex' => 5,
+        'snippet' => 5,
         'robots_search_bots' => 5,
         'robots_file' => 3,
         'bot_access' => 4,
         'https' => 3,
-        'sitemap' => 2,
         'canonical' => 2,
-        // Quy ước của ngành / nghiên cứu AI search: nhẹ (riêng raw_html 3 vì ảnh hưởng mọi bot AI không chạy JavaScript)
+        'viewport' => 2,
+        'redirects' => 1,
+        'sitemap' => 1,
+        'organization_schema' => 1,
+        'article_schema' => 1,
+        'schema_consistency' => 1,
+        'images_alt' => 1,
+        // Nghiên cứu AI search: nội dung phải có trong HTML cho bot không chạy JavaScript
         'raw_html' => 3,
+        // Quy ước của ngành: nhẹ
         'title' => 1,
         'meta_description' => 1,
         'h1' => 1,
-        'organization_schema' => 1,
         'trust_pages' => 1,
         'author' => 1,
         'freshness' => 1,
-        'images_alt' => 1,
         'internal_links' => 1,
-        'article_schema' => 1,
-        'headings' => 1,
     ],
 
 ];

@@ -36,7 +36,8 @@ Route::middleware('web')->group(function () {
         Route::post('{check}/steps/{step}', 'step')->name('step');
         Route::post('{check}/ai/content/{index}', 'content')->whereNumber('index')->middleware('throttle:30,1')->name('content');
         Route::post('{check}/ai/questions', 'questions')->middleware('throttle:30,1')->name('questions');
-        Route::post('{check}/ai/visibility/{index}', 'visibility')->whereNumber('index')->middleware('throttle:60,1')->name('visibility');
+        // {step} = "<số thứ tự câu hỏi>-<lần hỏi>", ví dụ 0-2
+        Route::post('{check}/ai/visibility/{step}', 'visibility')->where('step', '\d+-\d+')->middleware('throttle:90,1')->name('visibility');
     });
 
     // Cấu hình AI: chỉ quản trị viên

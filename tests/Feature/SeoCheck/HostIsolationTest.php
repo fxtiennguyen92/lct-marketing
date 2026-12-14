@@ -35,8 +35,9 @@ class HostIsolationTest extends TestCase
         $res->assertSee('Theo tài liệu chính thức')->assertSee('Quy ước của ngành')->assertSee('https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt', false);
 
         // Ngưỡng hiển thị đọc từ cùng file cấu hình với code kiểm tra
-        config(['seocheck.thresholds.freshness_months' => 18]);
-        $this->get(self::PUBLIC.'/tieu-chi')->assertSee('cập nhật gần nhất trong 18 tháng');
+        $res->assertSee('Rất quan trọng · trọng số 5')->assertSee('Điểm sẵn sàng kỹ thuật');
+        config(['seocheck.thresholds.max_snippet_min' => 77]);
+        $this->get(self::PUBLIC.'/tieu-chi')->assertSee('max-snippet dưới 77 ký tự');
         $this->get(self::PUBLIC.'/sitemap.xml')->assertSee('https://check-seo.licortech.com/tieu-chi');
         $this->get('http://localhost/tieu-chi')->assertNotFound();
     }

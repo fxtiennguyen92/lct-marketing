@@ -105,6 +105,46 @@ class AiVisibility
         ];
     }
 
+    /**
+     * Đưa câu trả lời đã lưu về dạng ['runs' => [lần => kết quả]] (bản cũ lưu một lần duy nhất).
+     *
+     * @return array{runs: array<int, array<string, mixed>>}
+     */
+    public static function normalize(?array $answer): array
+    {
+        if ($answer === null) {
+            return ['runs' => []];
+        }
+
+        return isset($answer['runs']) ? $answer : ['runs' => [0 => $answer]];
+    }
+
+    /**
+     * Tổng hợp các lần hỏi của một câu.
+     *
+     * @return array{runs: int, cited: int, mentioned: int, sources: array<string, int>, answer: ?string}
+     */
+    public static function summarize(?array $answer): array
+    {
+        $runs = self::normalize($answer)['runs'];
+        $sources = [];
+        foreach ($runs as $r) {
+            foreach ($r['sources'] ?? [] as $domain) {
+                $sources[$domain] = ($sources[$domain] ?? 0) + 1;
+            }
+        }
+        arsort($sources);
+        $last = $runs === [] ? null : end($runs);
+
+        return [
+            'runs' => count($runs),
+            'cited' => count(array_filter($runs, fn ($r) => ! empty($r['cited']))),
+            'mentioned' => count(array_filter($runs, fn ($r) => ! empty($r['cited']) || ! empty($r['mentioned']))),
+            'sources' => $sources,
+            'answer' => $last['answer'] ?? null,
+        ];
+    }
+
     private static function bareHost(string $host): string
     {
         return preg_replace('~^www\.~', '', strtolower(trim($host)));

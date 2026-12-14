@@ -8,7 +8,7 @@
         <h3 class="font-semibold">
             @if ($many)<a class="hover:underline" href="{{ $result['url'] }}" target="_blank" rel="noopener">{{ $result['title'] ?: $result['url'] }}</a>@else Nhận xét nội dung @endif
         </h3>
-        @if ($avg !== null)<span class="text-[13px] text-ink-2">Điểm trung bình <span class="font-semibold text-ink">{{ str_replace('.', ',', $avg) }}/10</span></span>@endif
+        @if ($avg !== null)<span class="text-[13px] text-ink-2">Điểm nội dung (AI) <span class="font-semibold text-ink">{{ str_replace('.', ',', $avg) }}/10</span></span>@endif
     </div>
     @if ($result['summary'])<p class="mt-2 text-ink-2">{{ $result['summary'] }}</p>@endif
 

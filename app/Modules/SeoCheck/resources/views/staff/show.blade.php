@@ -34,7 +34,7 @@
                     <span class="flex size-9 items-center justify-center rounded-md bg-accent-soft"><i class="ti ti-sparkles text-lg text-accent"></i></span>
                     <div class="min-w-0">
                         <h2 class="font-semibold">Gợi ý sửa nội dung bằng AI</h2>
-                        <p class="text-xs text-ink-2">Gemini đọc {{ $check->mode === 'site' ? 'trang chủ' : (count($pages) > 1 ? 'từng bài' : 'bài viết') }}, chấm theo tiêu chí AI search, chỉ ra đoạn yếu và viết lại sẵn.</p>
+                        <p class="text-xs text-ink-2">Gemini đọc {{ $check->mode === 'site' ? 'trang chủ' : (count($pages) > 1 ? 'từng bài' : 'bài viết') }}, chấm theo hướng dẫn nội dung hữu ích của Google (góc nhìn riêng, thông tin chính xác), chỉ ra đoạn yếu và viết lại sẵn. Điểm này tách riêng, không cộng vào điểm kỹ thuật.</p>
                     </div>
                     <span class="ml-auto text-xs text-ink-3">Chi phí AI hôm nay: {{ number_format($spentToday, 2) }}/{{ number_format($budget, 2) }} USD</span>
                 </header>
@@ -44,7 +44,7 @@
                     @elseif ($pages === [])
                         <p class="text-[13px] text-ink-2">Không có trang nào đọc được để chấm (trang lỗi hoặc không tìm thấy bài viết).</p>
                     @else
-                        @php($pending = collect($pages)->keys()->reject(fn ($i) => isset($content[$i]))->values())
+                        @php $pending = collect($pages)->keys()->reject(fn ($i) => isset($content[$i]))->values(); @endphp
                         <div x-data="seoCheckRun(@js([
                             'steps' => collect($pages)->map(fn ($p, $i) => ['key' => (string) $i, 'label' => 'Chấm: '.($p['title'] ?: $p['url']), 'done' => false])->values(),
                             'url' => route('seocheck.staff.content', [$check, '__STEP__']),
@@ -116,20 +116,30 @@
                             <button type="button" class="btn btn-sm" x-show="!editing" @click="editing = true"><i class="ti ti-pencil"></i>Sửa câu hỏi</button>
                         </form>
 
-                        @php($unanswered = collect($vis['questions'])->keys()->reject(fn ($i) => isset($answers[$i]))->values())
+                        @php
+                            $runs = (int) config('seocheck.gemini.runs');
+                            $visSteps = [];
+                            foreach ($vis['questions'] as $qi => $q) {
+                                $have = \App\Modules\SeoCheck\Support\AiVisibility::normalize($answers[$qi] ?? null)['runs'];
+                                for ($r = 0; $r < $runs; $r++) {
+                                    $visSteps[] = ['key' => "{$qi}-{$r}", 'label' => 'Câu '.($qi + 1).', lần '.($r + 1).': '.$q, 'done' => false, 'have' => isset($have[$r])];
+                                }
+                            }
+                            $missing = collect($visSteps)->where('have', false)->pluck('key')->values();
+                        @endphp
                         <div x-data="seoCheckRun(@js([
-                            'steps' => collect($vis['questions'])->map(fn ($q, $i) => ['key' => (string) $i, 'label' => $q, 'done' => false])->values(),
+                            'steps' => collect($visSteps)->map(fn ($st) => \Illuminate\Support\Arr::except($st, 'have'))->values(),
                             'url' => route('seocheck.staff.visibility', [$check, '__STEP__']),
                         ]))">
                             <div class="flex flex-wrap items-center gap-2">
-                                @if ($unanswered->isNotEmpty())
-                                    <button type="button" class="btn btn-primary" @click="steps.forEach(s => s.done = @js($unanswered->map(fn ($i) => (string) $i)).indexOf(s.key) === -1); start()" :disabled="current !== null">
-                                        <i class="ti ti-player-play"></i>Hỏi Gemini {{ $unanswered->count() }} câu
+                                @if ($missing->isNotEmpty())
+                                    <button type="button" class="btn btn-primary" @click="steps.forEach(s => s.done = @js($missing).indexOf(s.key) === -1); start()" :disabled="current !== null">
+                                        <i class="ti ti-player-play"></i>Hỏi Gemini ({{ $missing->count() }} lượt)
                                     </button>
                                 @else
-                                    <button type="button" class="btn" @click="steps.forEach(s => s.done = false); start()" :disabled="current !== null"><i class="ti ti-refresh"></i>Hỏi lại</button>
+                                    <button type="button" class="btn" @click="steps.forEach(s => s.done = false); start()" :disabled="current !== null"><i class="ti ti-refresh"></i>Hỏi lại tất cả</button>
                                 @endif
-                                <span class="text-xs text-ink-3">Mỗi câu một lần tìm kiếm Google (có phí sau 5.000 lượt miễn phí/tháng). Kết quả mỗi lần hỏi có thể khác nhau.</span>
+                                <span class="text-xs text-ink-3">Mỗi câu hỏi {{ $runs }} lần rồi báo theo tỷ lệ, vì câu trả lời của AI thay đổi giữa các lần hỏi. Mỗi lượt là một lần tìm kiếm Google (có phí sau 5.000 lượt miễn phí/tháng).</span>
                             </div>
                             <ol class="mt-3 space-y-1.5 text-[13px]" x-show="current !== null" x-cloak>
                                 <template x-for="step in steps" :key="step.key">

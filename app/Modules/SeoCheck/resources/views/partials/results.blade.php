@@ -32,18 +32,47 @@
         <noscript><p class="mt-4 text-sm text-danger">Cần bật JavaScript để chạy kiểm tra.</p></noscript>
     </div>
 @else
-    <div class="card mt-6 p-5 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <div>
-            <p class="text-xs text-ink-3">Điểm sẵn sàng cho AI search</p>
-            <p class="mt-1 text-[40px] leading-none font-semibold tracking-tight {{ $check->score === null ? 'text-ink-3' : ($check->score >= 80 ? 'text-success' : ($check->score >= 50 ? 'text-warning' : 'text-danger')) }}">
-                {{ $check->score ?? '–' }}<span class="text-base font-medium text-ink-3">/100</span>
-            </p>
+    @php
+        $verdicts = \App\Modules\SeoCheck\Support\EngineVerdict::evaluate($check->checks());
+        $verdictStyle = [
+            'ok' => ['ti-circle-check', 'text-success', 'Đủ điều kiện'],
+            'risk' => ['ti-alert-triangle', 'text-warning', 'Có nguy cơ'],
+            'blocked' => ['ti-circle-x', 'text-danger', 'Bị loại'],
+        ];
+    @endphp
+    <div class="card mt-6">
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
+            <div>
+                <p class="text-xs text-ink-3">Điểm sẵn sàng kỹ thuật</p>
+                <p class="mt-1 text-[40px] leading-none font-semibold tracking-tight {{ $check->score === null ? 'text-ink-3' : ($check->score >= 80 ? 'text-success' : ($check->score >= 50 ? 'text-warning' : 'text-danger')) }}">
+                    {{ $check->score ?? '–' }}<span class="text-base font-medium text-ink-3">/100</span>
+                </p>
+            </div>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                @foreach (['fail', 'warn', 'pass'] as $status)
+                    <li class="flex items-center gap-1.5"><i class="ti {{ $groups[$status][1] }} {{ $groups[$status][2] }} text-[18px]"></i>{{ $groups[$status][0] }}: <span class="font-semibold">{{ $counts[$status] ?? 0 }}</span></li>
+                @endforeach
+            </ul>
         </div>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            @foreach (['fail', 'warn', 'pass'] as $status)
-                <li class="flex items-center gap-1.5"><i class="ti {{ $groups[$status][1] }} {{ $groups[$status][2] }} text-[18px]"></i>{{ $groups[$status][0] }}: <span class="font-semibold">{{ $counts[$status] ?? 0 }}</span></li>
-            @endforeach
-        </ul>
+        @if (! empty($check->meta()['score_capped']))
+            <p class="border-t border-line px-5 py-3 text-[13px] text-danger">
+                Điểm bị giới hạn tối đa {{ config('seocheck.thresholds.knockout_cap') }} vì website đang bị loại khỏi Google hoặc Bing (điểm theo từng tiêu chí là {{ $check->meta()['score_raw'] }}). Sửa các lỗi "Bị loại" bên dưới trước.
+            </p>
+        @endif
+        <div class="border-t border-line px-5 py-4">
+            <p class="text-xs text-ink-3">Có đủ điều kiện xuất hiện trong câu trả lời của từng công cụ không</p>
+            <ul class="mt-2 divide-y divide-line">
+                @foreach ($verdicts as $v)
+                    @php([$vIcon, $vColor, $vLabel] = $verdictStyle[$v['status']])
+                    <li class="grid gap-x-3 gap-y-0.5 py-2 text-sm sm:grid-cols-[250px_96px_minmax(0,1fr)] sm:items-start">
+                        <span class="flex items-center gap-2 font-medium"><i class="ti {{ $vIcon }} {{ $vColor }} text-[18px]"></i>{{ $v['label'] }}</span>
+                        <span class="{{ $vColor }} pl-[26px] font-medium sm:pl-0">{{ $vLabel }}</span>
+                        <span class="pl-[26px] text-[13px] text-ink-2 sm:pl-0">{{ implode('; ', array_unique($v['reasons'])) }}</span>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-2 text-xs text-ink-3">Đủ điều kiện kỹ thuật chưa có nghĩa là sẽ được trích dẫn: điều đó còn phụ thuộc nội dung và độ uy tín của thương hiệu.</p>
+        </div>
     </div>
 
     <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-2">
