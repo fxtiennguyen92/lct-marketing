@@ -14,7 +14,7 @@ class HostIsolationTest extends TestCase
 
     public function test_public_domain_serves_the_tool_home(): void
     {
-        $this->get(self::PUBLIC.'/')->assertOk()->assertSee('Website của bạn có được AI đọc và trích dẫn không?')
+        $this->get(self::PUBLIC.'/')->assertOk()->assertSee('ChatGPT có đọc được website của bạn không?')
             ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/">', false);
     }
 

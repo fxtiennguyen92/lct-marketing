@@ -1,55 +1,82 @@
 @extends('seocheck::layout')
 
 @section('content')
-    <section class="max-w-2xl">
-        <h1 class="text-[28px] leading-[36px] font-semibold tracking-tight">Website của bạn có được AI đọc và trích dẫn không?</h1>
-        <p class="mt-3 text-ink-2 text-[15px] leading-6">
-            Nhập địa chỉ website để kiểm tra những lỗi kỹ thuật khiến Google, ChatGPT, Claude và Perplexity
-            không đọc được hoặc bỏ qua website của bạn. Miễn phí, không cần đăng ký.
-        </p>
+    <style>
+        /* Một chuyển động duy nhất: các nhận xét bên cạnh robots.txt hiện lần lượt khi tải trang */
+        .verdict { animation: verdict-in .5s var(--ease-out) both; }
+        .verdict:nth-of-type(2) { animation-delay: .35s; }
+        .verdict:nth-of-type(3) { animation-delay: .7s; }
+        @keyframes verdict-in { from { opacity: 0; transform: translateX(-6px); } }
+        @media (prefers-reduced-motion: reduce) { .verdict { animation: none; } }
+    </style>
 
-        <form method="POST" action="{{ route('seocheck.public.store') }}" class="mt-6" x-data="busyForm" @submit="submit($event)">
-            @csrf
-            <label for="url" class="label">Địa chỉ website</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-                <input id="url" name="url" type="text" inputmode="url" autocomplete="url" required
-                       value="{{ old('url') }}" placeholder="tenmien.vn" class="input h-11 text-[15px]"
-                       aria-describedby="url-help @error('url') url-error @enderror">
-                <button type="submit" class="btn btn-primary h-11 px-5 justify-center">
-                    <i class="ti ti-search"></i> Kiểm tra
-                </button>
+    <section class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 lg:py-8">
+        <div>
+            <h1 class="text-[34px] leading-[40px] sm:text-[46px] sm:leading-[52px] font-semibold tracking-[-0.025em] text-balance">
+                ChatGPT có đọc được website của bạn không?
+            </h1>
+            <p class="mt-4 max-w-[46ch] text-[16px] leading-7 text-ink-2">
+                Kiểm tra trong một phút những lỗi khiến Google, ChatGPT, Claude và Perplexity bỏ qua website. Miễn phí, không cần đăng ký.
+            </p>
+
+            <form method="POST" action="{{ route('seocheck.public.store') }}" class="mt-7 max-w-[520px]" x-data="busyForm" @submit="submit($event)">
+                @csrf
+                <label for="url" class="sr-only">Địa chỉ website</label>
+                <div class="flex flex-col gap-2 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--lift-1)] sm:flex-row sm:items-center focus-within:border-accent focus-within:shadow-[var(--focus)]">
+                    <span class="hidden pl-2.5 text-ink-3 sm:block"><i class="ti ti-world text-[18px]"></i></span>
+                    <input id="url" name="url" type="text" inputmode="url" autocomplete="url" required autofocus
+                           value="{{ old('url') }}" placeholder="tenmien.vn"
+                           class="h-11 min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none shadow-none focus-visible:shadow-none placeholder:text-ink-3"
+                           aria-describedby="url-help @error('url') url-error @enderror">
+                    <button type="submit" class="btn btn-primary h-11 justify-center rounded-lg px-5 text-[14px]">
+                        Kiểm tra website
+                    </button>
+                </div>
+                @error('url')
+                    <p id="url-error" class="mt-2 text-sm text-danger">{{ $message }}</p>
+                @enderror
+                <p id="url-help" class="mt-2.5 text-[13px] text-ink-3">Nhập tên miền, ví dụ shopcuaban.vn. Kết quả có kèm cách sửa từng lỗi.</p>
+            </form>
+        </div>
+
+        {{-- Hình minh hoạ: một robots.txt thật, kèm nhận xét bot nào đọc được --}}
+        <figure aria-label="Ví dụ robots.txt đang chặn ChatGPT">
+            <div class="overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--lift-2)]">
+                <div class="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2.5 text-[13px] text-ink-2">
+                    <i class="ti ti-file-text text-[16px] text-ink-3"></i> shopcuaban.vn/robots.txt
+                </div>
+                <div class="space-y-4 p-4 sm:p-5">
+                    <div class="verdict grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center">
+                        <pre class="font-mono text-[13px] leading-6 text-ink"><span class="text-ink-3">User-agent:</span> Googlebot
+<span class="text-ink-3">Allow:</span> /</pre>
+                        <span class="badge badge-success justify-self-start h-auto py-1 text-[12px]"><i class="ti ti-circle-check"></i> Google đọc được</span>
+                    </div>
+                    <div class="verdict grid gap-2 rounded-lg bg-danger-soft p-3 -mx-1 sm:grid-cols-[1fr_auto] sm:items-center">
+                        <pre class="font-mono text-[13px] leading-6 text-ink"><span class="text-ink-3">User-agent:</span> OAI-SearchBot
+<span class="text-ink-3">Disallow:</span> /</pre>
+                        <span class="badge badge-danger justify-self-start h-auto py-1 text-[12px]"><i class="ti ti-circle-x"></i> ChatGPT bị chặn</span>
+                    </div>
+                    <div class="verdict grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center">
+                        <pre class="font-mono text-[13px] leading-6 text-ink"><span class="text-ink-3">User-agent:</span> GPTBot
+<span class="text-ink-3">Disallow:</span> /</pre>
+                        <span class="badge justify-self-start whitespace-normal h-auto py-1 text-[12px]"><i class="ti ti-info-circle"></i> Chỉ chặn huấn luyện AI</span>
+                    </div>
+                </div>
             </div>
-            @error('url')
-                <p id="url-error" class="mt-2 text-sm text-danger">{{ $message }}</p>
-            @enderror
-            <p id="url-help" class="help">Công cụ kiểm tra theo tên miền (trang chủ, robots.txt, sitemap). Mất khoảng 20–60 giây.</p>
-        </form>
+            <figcaption class="mt-3 text-[13px] leading-5 text-ink-3">
+                Hai dòng này đủ để ChatGPT không bao giờ trích dẫn website. Lỗi kiểu này rất khó tự phát hiện.
+            </figcaption>
+        </figure>
     </section>
 
-    <section class="mt-12 max-w-2xl">
-        <h2 class="text-base font-semibold">Công cụ kiểm tra những gì</h2>
-        <dl class="mt-4 divide-y divide-line border-y border-line">
-            <div class="py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-4">
-                <dt class="font-medium">robots.txt và bot AI</dt>
-                <dd class="text-ink-2">Website có đang vô tình chặn bot tìm kiếm của ChatGPT (OAI-SearchBot), Claude, Perplexity, Google, Bing không. Phân biệt với bot chỉ lấy dữ liệu huấn luyện.</dd>
-            </div>
-            <div class="py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-4">
-                <dt class="font-medium">Tường lửa</dt>
-                <dd class="text-ink-2">Thử truy cập bằng chính danh tính của các bot AI để phát hiện Cloudflare, plugin bảo mật đang chặn chúng.</dd>
-            </div>
-            <div class="py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-4">
-                <dt class="font-medium">Nội dung trong HTML</dt>
-                <dd class="text-ink-2">Nhiều bot AI không chạy JavaScript. Nếu nội dung chỉ hiện sau khi chạy JS, bot sẽ thấy một trang trắng.</dd>
-            </div>
-            <div class="py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-4">
-                <dt class="font-medium">Sitemap, HTTPS, noindex</dt>
-                <dd class="text-ink-2">Các điều kiện cơ bản để được lập chỉ mục, kèm hướng dẫn IndexNow cho Bing và ChatGPT.</dd>
-            </div>
-            <div class="py-3 sm:grid sm:grid-cols-[200px_1fr] sm:gap-4">
-                <dt class="font-medium">Nhận diện thương hiệu</dt>
-                <dd class="text-ink-2">Schema Organization/LocalBusiness, trang Giới thiệu, Liên hệ, Chính sách: những tín hiệu giúp Google và AI tin website.</dd>
-            </div>
-        </dl>
-        <p class="mt-4 text-xs text-ink-3">Mỗi lỗi đều kèm hướng dẫn sửa bằng tiếng Việt. Kết quả của cùng một website được giữ 24 giờ.</p>
+    <section class="mt-16 border-t border-line pt-8 sm:mt-20">
+        <h2 class="text-[15px] font-semibold">Những gì được kiểm tra</h2>
+        <ul class="mt-4 grid gap-x-8 gap-y-3 text-ink-2 sm:grid-cols-2 lg:grid-cols-3">
+            <li class="flex gap-2.5"><i class="ti ti-robot mt-0.5 text-[18px] text-accent"></i>Bot của Google, ChatGPT, Claude, Perplexity có bị chặn không</li>
+            <li class="flex gap-2.5"><i class="ti ti-shield mt-0.5 text-[18px] text-accent"></i>Tường lửa, Cloudflare có chặn nhầm bot AI không</li>
+            <li class="flex gap-2.5"><i class="ti ti-code mt-0.5 text-[18px] text-accent"></i>Nội dung có hiện khi không chạy JavaScript không</li>
+            <li class="flex gap-2.5"><i class="ti ti-sitemap mt-0.5 text-[18px] text-accent"></i>Sitemap, HTTPS và thẻ chặn lập chỉ mục</li>
+            <li class="flex gap-2.5"><i class="ti ti-building-store mt-0.5 text-[18px] text-accent"></i>Thông tin thương hiệu: schema, trang Giới thiệu, Liên hệ</li>
+        </ul>
     </section>
 @endsection

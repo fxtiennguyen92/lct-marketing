@@ -29,7 +29,7 @@
 </head>
 <body class="min-h-screen">
     <header class="border-b border-line bg-surface">
-        <div class="mx-auto max-w-4xl px-5 h-14 flex items-center justify-between">
+        <div class="mx-auto max-w-5xl px-5 h-14 flex items-center justify-between">
             <a href="{{ route('seocheck.public.home') }}" class="inline-flex items-center gap-2 font-semibold tracking-tight">
                 <span class="inline-grid place-items-center size-[22px] rounded-md bg-ink text-accent"><i class="ti ti-radar-2 text-[15px]"></i></span>
                 <span>Check SEO <span class="text-ink-2 font-medium">· Licor</span></span>
@@ -38,12 +38,12 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-4xl px-5 py-10">
+    <main class="mx-auto max-w-5xl px-5 py-10">
         @yield('content')
     </main>
 
-    <footer class="mx-auto max-w-4xl px-5 pb-10 text-xs text-ink-3">
-        © {{ date('Y') }} Licor Technology · Công cụ kiểm tra miễn phí, kết quả mang tính tham khảo.
+    <footer class="mx-auto max-w-5xl px-5 pb-10 text-xs text-ink-3">
+        © {{ date('Y') }} Licor Technology. Công cụ kiểm tra miễn phí, kết quả mang tính tham khảo.
     </footer>
 </body>
 </html>
