@@ -18,7 +18,7 @@ export function sideNav(key = 'nav') {
         desktop: mq.matches,
         get gridClass() {
             // Mở rộng: pill 168 + 2 × 16. Thu gọn: pill tròn 40 + 2 × 16.
-            return this.collapsed ? 'lg:grid-cols-[72px_minmax(0,1fr)]' : 'lg:grid-cols-[200px_minmax(0,1fr)]';
+            return (this.collapsed ? 'lg:grid-cols-[72px_minmax(0,1fr)]' : 'lg:grid-cols-[200px_minmax(0,1fr)]') + ' side-nav-grid';
         },
         init() {
             mq.addEventListener('change', (e) => (this.desktop = e.matches));
@@ -39,8 +39,8 @@ export function sideNav(key = 'nav') {
         toggle() {
             this.collapsed = !this.collapsed;
             this.save();
-            // Nội dung đổi bề rộng (lưới widget, biểu đồ) → báo để vẽ lại
-            this.$nextTick(() => window.dispatchEvent(new Event('resize')));
+            // Nội dung đổi bề rộng (lưới widget, biểu đồ) → báo để vẽ lại khi cột menu co giãn xong (0,32s)
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 340);
         },
         isOpen(group) {
             return !this.closed[group];

@@ -20,10 +20,11 @@
     <div class="side-nav-scroll">
         <nav {{ $attributes->merge(['aria-label' => 'Menu']) }}
              class="side-nav-list flex lg:flex-col gap-1 lg:gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 border-b border-line lg:border-0 -mx-1 px-1 lg:mx-0 lg:px-0">
-            <div class="hidden lg:flex items-center mb-1 w-full" :class="collapsed ? 'justify-center' : 'justify-end'">
-                <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="toggle()"
+            {{-- Nút thu gọn / mở rộng: vòng tròn viền (outlined) để khác các icon menu; mũi tên xoay theo trạng thái --}}
+            <div class="side-toggle-row hidden lg:flex w-full">
+                <button type="button" class="side-toggle" @click="toggle()"
                         :title="collapsed ? 'Mở rộng menu' : 'Thu gọn menu'" :aria-label="collapsed ? 'Mở rộng menu' : 'Thu gọn menu'" :aria-expanded="(!collapsed).toString()">
-                    <i class="ti" :class="collapsed ? 'ti-layout-sidebar-left-expand' : 'ti-layout-sidebar-left-collapse'"></i>
+                    <i class="ti ti-chevrons-left"></i>
                 </button>
             </div>
 
@@ -41,14 +42,14 @@
 
             @foreach ($groups as $g)
                 <span class="lg:hidden w-px bg-line mx-1 shrink-0"></span>
-                <button type="button" x-show="!collapsed" @click="toggleGroup('{{ $g['key'] }}')" :aria-expanded="isOpen('{{ $g['key'] }}').toString()"
-                        class="hidden lg:flex w-full items-center gap-1 mt-3 mb-1 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider text-ink-3 hover:text-ink-2 hover:bg-surface-3 transition-colors">
+                <button type="button" x-show="!collapsed" x-transition.opacity.duration.200ms @click="toggleGroup('{{ $g['key'] }}')" :aria-expanded="isOpen('{{ $g['key'] }}').toString()"
+                        class="side-group hidden lg:flex w-full items-center gap-1 mt-3 mb-1 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
                     @if (! empty($g['icon']))<i class="ti {{ $g['icon'] }} normal-case"></i>@endif
                     <span>{{ $g['label'] }}</span>
                     @if (! empty($g['badge']))<span class="badge text-[10px] px-1 py-0 normal-case tracking-normal font-medium">{{ $g['badge'] }}</span>@endif
                     <i class="ti ti-chevron-down ml-auto transition-transform duration-150" :class="isOpen('{{ $g['key'] }}') ? '' : '-rotate-90'"></i>
                 </button>
-                <span x-show="collapsed" x-cloak class="hidden lg:block h-px w-8 bg-line my-2 mx-auto"></span>
+                <span x-show="collapsed" x-cloak x-transition.opacity.duration.200ms class="side-sep hidden lg:block h-px w-8 my-2 mx-auto"></span>
                 @foreach ($g['items'] as $it)
                     @include('components.side-nav-item', ['it' => $it, 'group' => $g['key']])
                 @endforeach
