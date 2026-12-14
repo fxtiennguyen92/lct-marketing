@@ -22,14 +22,17 @@
             <form method="POST" action="{{ route('seocheck.public.store') }}" class="mt-7 max-w-[520px]" x-data="busyForm" @submit="submit($event)">
                 @csrf
                 <label for="url" class="sr-only">Địa chỉ website</label>
-                <div class="flex flex-col gap-2 rounded-xl border border-line-strong bg-surface p-1.5 shadow-[var(--lift-1)] sm:flex-row sm:items-center focus-within:border-accent focus-within:shadow-[var(--focus)]">
-                    <span class="hidden pl-2.5 text-ink-3 sm:block"><i class="ti ti-world text-[18px]"></i></span>
-                    <input id="url" name="url" type="text" inputmode="url" autocomplete="url" required autofocus
-                           value="{{ old('url') }}" placeholder="tenmien.vn"
-                           class="h-11 min-w-0 flex-1 bg-transparent px-2.5 text-[16px] outline-none shadow-none focus-visible:shadow-none placeholder:text-ink-3"
-                           aria-describedby="url-help @error('url') url-error @enderror">
-                    <button type="submit" class="btn btn-primary h-11 justify-center rounded-lg px-5 text-[14px]">
-                        Kiểm tra website
+                {{-- Điện thoại: ô nhập và nút tách thành hai khối cao 52px. Từ sm: gộp thành một thanh, nút nằm bên phải --}}
+                <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2 sm:rounded-xl sm:border sm:border-line-strong sm:bg-surface sm:p-1.5 sm:shadow-[var(--lift-1)] sm:focus-within:border-accent sm:focus-within:shadow-[var(--focus)]">
+                    <div class="flex h-[52px] items-center gap-2.5 rounded-xl border border-line-strong bg-surface px-3.5 shadow-[var(--lift-1)] focus-within:border-accent focus-within:shadow-[var(--focus)] sm:h-11 sm:flex-1 sm:border-0 sm:bg-transparent sm:px-1 sm:pl-2.5 sm:shadow-none sm:focus-within:shadow-none">
+                        <i class="ti ti-world shrink-0 text-[20px] text-ink-3 sm:text-[18px]" aria-hidden="true"></i>
+                        <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required
+                               value="{{ old('url') }}" placeholder="tenmien.vn"
+                               class="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none shadow-none focus-visible:shadow-none placeholder:text-ink-3"
+                               aria-describedby="url-help @error('url') url-error @enderror">
+                    </div>
+                    <button type="submit" class="btn btn-primary h-[52px] w-full justify-center rounded-xl px-5 text-[15px] sm:h-11 sm:w-auto sm:rounded-lg sm:text-[14px]">
+                        <i class="ti ti-search sm:hidden"></i>Kiểm tra website
                     </button>
                 </div>
                 @error('url')
