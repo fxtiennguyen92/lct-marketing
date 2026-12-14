@@ -5,6 +5,7 @@ namespace App\Modules\SeoCheck\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\SeoCheck\Models\SeoCheck;
 use App\Modules\SeoCheck\Support\CheckRunner;
+use App\Modules\SeoCheck\Support\Criteria;
 use App\Modules\SeoCheck\Support\UnsafeUrlException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -61,12 +62,19 @@ class PublicCheckController extends Controller
         ]);
     }
 
+    /** Trang giải thích tiêu chí, tiêu chuẩn và tác dụng */
+    public function criteria(): View
+    {
+        return view('seocheck::criteria', ['groups' => Criteria::groups()]);
+    }
+
     public function sitemap(): Response
     {
-        $home = 'https://'.config('seocheck.public_domain').'/';
+        $base = 'https://'.config('seocheck.public_domain');
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            .'<url><loc>'.e($home).'</loc></url>'
+            .'<url><loc>'.e($base.'/').'</loc></url>'
+            .'<url><loc>'.e($base.'/tieu-chi').'</loc></url>'
             .'</urlset>';
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);

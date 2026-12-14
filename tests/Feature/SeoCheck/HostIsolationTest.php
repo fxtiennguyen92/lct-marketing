@@ -3,6 +3,7 @@
 namespace Tests\Feature\SeoCheck;
 
 use App\Models\User;
+use App\Modules\SeoCheck\Support\Criteria;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,6 +17,18 @@ class HostIsolationTest extends TestCase
     {
         $this->get(self::PUBLIC.'/')->assertOk()->assertSee('ChatGPT có đọc được website của bạn không?')
             ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/">', false);
+    }
+
+    public function test_criteria_page_explains_every_scored_check(): void
+    {
+        $res = $this->get(self::PUBLIC.'/tieu-chi')->assertOk()
+            ->assertSee('Công cụ kiểm tra những gì, và vì sao')
+            ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/tieu-chi">', false);
+        foreach (array_keys(config('seocheck.weights')) as $id) {
+            $this->assertTrue(collect(Criteria::groups())->flatMap(fn ($g) => array_column($g['items'], 'id'))->contains($id) || $id === 'page_status', "Thiếu mô tả tiêu chí {$id}");
+        }
+        $this->get(self::PUBLIC.'/sitemap.xml')->assertSee('https://check-seo.licortech.com/tieu-chi');
+        $this->get('http://localhost/tieu-chi')->assertNotFound();
     }
 
     public function test_marketing_routes_are_404_on_public_domain(): void

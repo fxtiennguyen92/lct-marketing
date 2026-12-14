@@ -23,7 +23,7 @@ return [
     'legacy_path' => 'check-seo',
 
     // Các đường dẫn được phép trên tên miền công khai (so khớp kiểu Request::is)
-    'public_paths' => ['/', 'checks', 'checks/*', 'r/*', 'robots.txt', 'sitemap.xml', 'up'],
+    'public_paths' => ['/', 'tieu-chi', 'checks', 'checks/*', 'r/*', 'robots.txt', 'sitemap.xml', 'up'],
 
     // Tải trang của người dùng nhập (xem Support/SafeFetcher.php)
     'fetch' => [

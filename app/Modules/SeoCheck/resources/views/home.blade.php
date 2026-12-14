@@ -73,7 +73,10 @@
     </section>
 
     <section class="mt-16 border-t border-line pt-8 sm:mt-20">
-        <h2 class="text-[15px] font-semibold">Những gì được kiểm tra</h2>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-[15px] font-semibold">Những gì được kiểm tra</h2>
+            <a href="{{ route('seocheck.public.criteria') }}" class="text-[13px] font-medium text-accent hover:underline">Xem tiêu chuẩn và tác dụng từng tiêu chí</a>
+        </div>
         <ul class="mt-4 grid gap-x-8 gap-y-3 text-ink-2 sm:grid-cols-2 lg:grid-cols-3">
             <li class="flex gap-2.5"><i class="ti ti-robot mt-0.5 text-[18px] text-accent"></i>Bot của Google, ChatGPT, Claude, Perplexity có bị chặn không</li>
             <li class="flex gap-2.5"><i class="ti ti-shield mt-0.5 text-[18px] text-accent"></i>Tường lửa, Cloudflare có chặn nhầm bot AI không</li>

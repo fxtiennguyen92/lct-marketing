@@ -10,7 +10,7 @@
     @if ($noindex ?? false)
         <meta name="robots" content="noindex, nofollow">
     @else
-        <link rel="canonical" href="https://{{ config('seocheck.public_domain') }}/">
+        <link rel="canonical" href="{{ isset($canonical) ? preg_replace('~^https?://~', 'https://', $canonical) : 'https://'.config('seocheck.public_domain').'/' }}">
     @endif
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
@@ -34,7 +34,10 @@
                 <span class="inline-grid place-items-center size-[22px] rounded-md bg-ink text-accent"><i class="ti ti-radar-2 text-[15px]"></i></span>
                 <span>Check SEO <span class="text-ink-2 font-medium">· LiMar</span></span>
             </a>
-            <x-theme-toggle />
+            <div class="flex items-center gap-1">
+                <a href="{{ route('seocheck.public.criteria') }}" class="btn btn-ghost" @if (request()->routeIs('seocheck.public.criteria')) aria-current="page" @endif>Tiêu chí kiểm tra</a>
+                <x-theme-toggle />
+            </div>
         </div>
     </header>
 

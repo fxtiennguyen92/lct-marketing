@@ -21,6 +21,7 @@ Route::middleware('web')->group(function () {
         Route::post('checks', [PublicCheckController::class, 'store'])->middleware('throttle:seocheck')->name('store');
         Route::post('checks/{check}/steps/{step}', [PublicCheckController::class, 'step'])->middleware('throttle:120,1')->name('step');
         Route::get('r/{check}', [PublicCheckController::class, 'show'])->name('show');
+        Route::get('tieu-chi', [PublicCheckController::class, 'criteria'])->name('criteria');
         Route::get('sitemap.xml', [PublicCheckController::class, 'sitemap'])->name('sitemap');
     });
 
