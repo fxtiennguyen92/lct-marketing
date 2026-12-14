@@ -931,7 +931,7 @@
         }
         /* Menu con khi mở rộng: thụt vào, đường dẫn hướng thẳng hàng với tâm icon của mục cha */
         .nav-sub:not(.is-collapsed) {
-            margin: 0 0 2px 19px;
+            margin: 0 0 0 19px;
             padding-left: 8px;
             border-left: 1px solid var(--border);
         }

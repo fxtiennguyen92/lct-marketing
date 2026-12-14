@@ -19,7 +19,7 @@
     <svg class="side-nav-shape" aria-hidden="true" focusable="false"><path /></svg>
     <div class="side-nav-scroll">
         <nav {{ $attributes->merge(['aria-label' => 'Menu']) }}
-             class="side-nav-list flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 border-b border-line lg:border-0 -mx-1 px-1 lg:mx-0 lg:px-0">
+             class="side-nav-list flex lg:flex-col gap-1 lg:gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 border-b border-line lg:border-0 -mx-1 px-1 lg:mx-0 lg:px-0">
             <div class="hidden lg:flex items-center mb-1 w-full" :class="collapsed ? 'justify-center' : 'justify-end'">
                 <button type="button" class="btn btn-ghost btn-icon btn-sm" @click="toggle()"
                         :title="collapsed ? 'Mở rộng menu' : 'Thu gọn menu'" :aria-label="collapsed ? 'Mở rộng menu' : 'Thu gọn menu'" :aria-expanded="(!collapsed).toString()">
@@ -31,7 +31,7 @@
                 @include('components.side-nav-item', ['it' => $it, 'group' => null])
                 {{-- Menu con (vd. Dashboard theo kênh): thụt vào, có đường dẫn hướng bên trái --}}
                 @if (! empty($it['children']))
-                    <div class="nav-sub flex lg:flex-col gap-1 shrink-0" :class="collapsed && 'is-collapsed'">
+                    <div class="nav-sub flex lg:flex-col gap-1 lg:gap-2 shrink-0" :class="collapsed && 'is-collapsed'">
                         @foreach ($it['children'] as $child)
                             @include('components.side-nav-item', ['it' => $child, 'group' => null, 'sub' => true])
                         @endforeach
