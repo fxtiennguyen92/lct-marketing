@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light dark">
-    <title>{{ $title ?? 'Check SEO cho thời AI search' }} · Licor</title>
+    <title>{{ $title ?? 'Check SEO cho thời AI search' }} · LiMar</title>
     <meta name="description" content="{{ $description ?? 'Kiểm tra miễn phí website có sẵn sàng cho Google, ChatGPT, Claude, Perplexity chưa: robots.txt cho bot AI, tường lửa, sitemap, HTTPS, nội dung trong HTML, schema doanh nghiệp.' }}">
     @if ($noindex ?? false)
         <meta name="robots" content="noindex, nofollow">
@@ -32,7 +32,7 @@
         <div class="mx-auto max-w-5xl px-5 h-14 flex items-center justify-between">
             <a href="{{ route('seocheck.public.home') }}" class="inline-flex items-center gap-2 font-semibold tracking-tight">
                 <span class="inline-grid place-items-center size-[22px] rounded-md bg-ink text-accent"><i class="ti ti-radar-2 text-[15px]"></i></span>
-                <span>Check SEO <span class="text-ink-2 font-medium">· Licor</span></span>
+                <span>Check SEO <span class="text-ink-2 font-medium">· LiMar</span></span>
             </a>
             <x-theme-toggle />
         </div>
@@ -43,7 +43,7 @@
     </main>
 
     <footer class="mx-auto max-w-5xl px-5 pb-10 text-xs text-ink-3">
-        © {{ date('Y') }} Licor Technology. Công cụ kiểm tra miễn phí, kết quả mang tính tham khảo.
+        © {{ date('Y') }} Licortech. Công cụ kiểm tra miễn phí, kết quả mang tính tham khảo.
     </footer>
 </body>
 </html>
