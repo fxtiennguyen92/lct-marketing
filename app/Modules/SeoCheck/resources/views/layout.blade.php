@@ -5,17 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light dark">
-    <title>{{ $title ?? 'Check SEO cho thời AI search' }} · LiMar</title>
-    <meta name="description" content="{{ $description ?? 'Kiểm tra miễn phí website có sẵn sàng cho Google, ChatGPT, Claude, Perplexity chưa: robots.txt cho bot AI, tường lửa, sitemap, HTTPS, nội dung trong HTML, schema doanh nghiệp.' }}">
+    @php
+        $base = 'https://'.config('seocheck.public_domain');
+        $pageTitle = $title ?? 'Kiểm tra SEO cho Google và AI search';
+        $pageDescription = $description ?? 'Kiểm tra miễn phí website có được Google, ChatGPT, Gemini, Claude đọc và trích dẫn không: robots.txt cho bot AI, tường lửa, sitemap, nội dung, schema. Kèm cách sửa từng lỗi.';
+        $canonicalUrl = isset($canonical) ? preg_replace('~^https?://~', 'https://', $canonical) : $base.'/';
+        $shareUrl = ($noindex ?? false) ? preg_replace('~^https?://[^/]+~', $base, url()->current()) : $canonicalUrl;
+    @endphp
+    <title>{{ $pageTitle }} · LiMar</title>
+    <meta name="description" content="{{ $pageDescription }}">
     @if ($noindex ?? false)
         <meta name="robots" content="noindex, nofollow">
     @else
-        <link rel="canonical" href="{{ isset($canonical) ? preg_replace('~^https?://~', 'https://', $canonical) : 'https://'.config('seocheck.public_domain').'/' }}">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
     @endif
+    <meta name="theme-color" content="#f3f5f9">
+    {{-- Ảnh xem trước khi chia sẻ link (Facebook, Zalo, Messenger, LinkedIn, X). Ảnh sinh bằng tools/og-check-seo.mjs --}}
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Check SEO · LiMar">
     <meta property="og:locale" content="vi_VN">
-    <meta property="og:title" content="{{ $title ?? 'Check SEO cho thời AI search' }}">
-    <meta property="og:description" content="{{ $description ?? 'Website của bạn có được ChatGPT, Gemini, Claude đọc và trích dẫn không? Kiểm tra miễn phí trong một phút.' }}">
+    <meta property="og:url" content="{{ $shareUrl }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:image" content="{{ $base }}/og-check-seo.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Check SEO: kiểm tra SEO cho Google và AI search. Ví dụ robots.txt cho phép Googlebot nhưng chặn bot tìm kiếm của ChatGPT.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $base }}/og-check-seo.png">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <script>
         (function () {
