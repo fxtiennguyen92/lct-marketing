@@ -1,6 +1,6 @@
 @php($active = ! empty($it['active']))
 <a href="{{ $it['href'] }}" title="{{ $it['title'] ?? $it['text'] }}"
-   class="nav-link shrink-0 lg:w-full {{ ! empty($sub) ? 'nav-link-sub' : '' }}" :class="collapsed && 'lg:justify-center lg:px-0'"
+   class="side-link shrink-0 {{ ! empty($sub) ? 'side-link-sub' : '' }}"
    @if (! empty($it['keep_range'])) data-keep-range @endif
    @if ($group && ! $active) x-show="!desktop || collapsed || isOpen('{{ $group }}')" @endif
    @if ($active) aria-current="page" @endif>
