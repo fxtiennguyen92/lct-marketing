@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature\SeoCheck;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class HostIsolationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PUBLIC = 'http://check-seo.licortech.com';
+
+    public function test_public_domain_serves_the_tool_home(): void
+    {
+        $this->get(self::PUBLIC.'/')->assertOk()->assertSee('Website của bạn có được AI đọc và trích dẫn không?')
+            ->assertSee('<link rel="canonical" href="https://check-seo.licortech.com/">', false);
+    }
+
+    public function test_marketing_routes_are_404_on_public_domain(): void
+    {
+        foreach (['/login', '/forgot-password', '/guide', '/sources', '/companies/select', '/admin/companies', '/admin/settings', '/admin/radar', '/radar-api/config', '/cron/abc', '/progress', '/check-seo', '/profile'] as $path) {
+            $this->get(self::PUBLIC.$path)->assertNotFound();
+        }
+        $this->post(self::PUBLIC.'/login', ['email' => 'a@b.c', 'password' => 'x'])->assertNotFound();
+        $this->post(self::PUBLIC.'/radar-api/runs')->assertNotFound();
+    }
+
+    public function test_marketing_routes_are_404_on_public_domain_even_when_logged_in(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get(self::PUBLIC.'/admin/companies')->assertNotFound();
+        $this->get(self::PUBLIC.'/check-seo')->assertNotFound();
+    }
+
+    public function test_health_check_and_robots_work_on_public_domain(): void
+    {
+        $this->get(self::PUBLIC.'/up')->assertOk();
+        $this->get(self::PUBLIC.'/robots.txt')->assertOk()
+            ->assertSee('Disallow: /r/')
+            ->assertSee('Sitemap: https://check-seo.licortech.com/sitemap.xml');
+        $this->get(self::PUBLIC.'/sitemap.xml')->assertOk()->assertSee('<loc>https://check-seo.licortech.com/</loc>', false);
+    }
+
+    public function test_marketing_domain_keeps_its_own_routes_and_robots(): void
+    {
+        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/login')->assertOk();
+        $robots = $this->get('/robots.txt')->assertOk();
+        $this->assertSame("User-agent: *\nDisallow:\n", $robots->getContent());
+    }
+
+    public function test_tool_routes_do_not_exist_on_marketing_domain(): void
+    {
+        $this->get('/r/abc')->assertNotFound();
+        $this->get('/sitemap.xml')->assertNotFound();
+    }
+
+    public function test_legacy_path_redirects_permanently_to_public_domain(): void
+    {
+        $this->get('/check-seo')->assertStatus(301)->assertRedirect('https://check-seo.licortech.com/');
+        $this->get('/check-seo/r/abc?x=1')->assertStatus(301)->assertRedirect('https://check-seo.licortech.com/r/abc?x=1');
+    }
+}
