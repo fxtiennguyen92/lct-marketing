@@ -35,7 +35,7 @@
                 @error('url')
                     <p id="url-error" class="mt-2 text-sm text-danger">{{ $message }}</p>
                 @enderror
-                <p id="url-help" class="mt-2.5 text-[13px] text-ink-3">Nhập tên miền, ví dụ shopcuaban.vn. Kết quả có kèm cách sửa từng lỗi.</p>
+                <p id="url-help" class="mt-2.5 text-[13px] text-ink-3">Nhập tên miền để kiểm tra cả website, hoặc dán link một bài blog để kiểm tra riêng bài đó.</p>
             </form>
         </div>
 
@@ -77,6 +77,7 @@
             <li class="flex gap-2.5"><i class="ti ti-code mt-0.5 text-[18px] text-accent"></i>Nội dung có hiện khi không chạy JavaScript không</li>
             <li class="flex gap-2.5"><i class="ti ti-sitemap mt-0.5 text-[18px] text-accent"></i>Sitemap, HTTPS và thẻ chặn lập chỉ mục</li>
             <li class="flex gap-2.5"><i class="ti ti-building-store mt-0.5 text-[18px] text-accent"></i>Thông tin thương hiệu: schema, trang Giới thiệu, Liên hệ</li>
+            <li class="flex gap-2.5"><i class="ti ti-article mt-0.5 text-[18px] text-accent"></i>Bài blog: tiêu đề dạng câu hỏi, tác giả, ngày cập nhật, độ dài</li>
         </ul>
     </section>
 @endsection

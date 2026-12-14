@@ -17,6 +17,9 @@ class SeoCheck extends Model
 
     public const DONE = 'done';
 
+    /** Lượt này được dùng lại (kết quả cũ trong vòng cache_hours giờ), không phải vừa tạo */
+    public bool $wasReused = false;
+
     protected $fillable = ['uuid', 'url', 'url_hash', 'host', 'mode', 'status', 'steps', 'results', 'score', 'ip_hash', 'user_id', 'finished_at'];
 
     protected function casts(): array

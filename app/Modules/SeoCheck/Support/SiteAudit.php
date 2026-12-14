@@ -34,7 +34,7 @@ class SiteAudit
 
         return match ($step) {
             'home' => $this->home($check),
-            'robots' => $this->robots($meta['origin'] ?? self::origin($check->url)),
+            'robots' => $this->robots($meta['origin'] ?? self::origin($check->url), $meta['path'] ?? '/'),
             'sitemap' => $this->sitemap($meta['origin'] ?? self::origin($check->url), $meta['sitemaps'] ?? []),
             'bots' => $this->bots($check, $meta),
         };
@@ -75,6 +75,8 @@ class SiteAudit
         $checks[] = $this->https($res);
 
         $doc = new HtmlDoc($res->body, $res->url);
+        $meta['pages'] = [['url' => $res->url, 'title' => $doc->title()]];
+        $meta['title'] = $doc->title();
         $robots = trim(($doc->metaRobots() ?? '').', '.($res->header('x-robots-tag') ?? ''), ', ');
         $checks[] = str_contains($robots, 'noindex')
             ? Check::make('noindex', Check::FAIL, 'Trang chủ đang chặn lập chỉ mục (noindex)', "Thẻ robots: \"{$robots}\". Google, Bing và các AI search sẽ không đưa trang này vào kết quả.", 'Gỡ "noindex" khỏi thẻ <meta name="robots"> hoặc header X-Robots-Tag. Với WordPress: Cài đặt → Đọc → bỏ chọn "Ngăn chặn các công cụ tìm kiếm…".')
@@ -257,7 +259,7 @@ JSON;
 
     // ---------------------------------------------------------------- Bước 2: robots.txt
 
-    private function robots(string $origin): array
+    private function robots(string $origin, string $path = '/'): array
     {
         $res = $this->fetcher->fetch($origin.'robots.txt', ['accept' => 'text/plain,*/*;q=0.5', 'max_bytes' => 512 * 1024]);
         $checks = [];
@@ -282,7 +284,7 @@ JSON;
         $blockedUser = [];
         $trainingItems = [];
         foreach ($bots as $name => $bot) {
-            $allowed = $robots->isAllowed($name, '/');
+            $allowed = $robots->isAllowed($name, $path);
             $note = $bot['vendor'].($robots->hasGroupFor($name) ? ' · có khai báo riêng' : '');
             if ($bot['group'] === 'training') {
                 $trainingItems[] = ['label' => $name, 'status' => $allowed ? Check::PASS : Check::INFO, 'note' => $note.($allowed ? '' : ' · đang chặn')];
@@ -299,7 +301,7 @@ JSON;
         $fix = 'Bot tìm kiếm và bot đọc trang của AI cần được phép vào thì website mới được trích dẫn. Thêm nhóm cho phép dưới đây vào robots.txt (đặt trước các luật chặn), hoặc gỡ luật đang chặn các bot này.';
 
         if ($blockedSearch !== []) {
-            $checks[] = Check::make('robots_search_bots', Check::FAIL, 'robots.txt đang chặn bot tìm kiếm', 'Đang chặn: '.implode(', ', $blockedSearch).'. Các công cụ này sẽ không đọc và không trích dẫn được website.', $fix, $code, $searchItems);
+            $checks[] = Check::make('robots_search_bots', Check::FAIL, 'robots.txt đang chặn bot tìm kiếm', 'Đang chặn: '.implode(', ', $blockedSearch).($path !== '/' ? " (với đường dẫn {$path})" : '').'. Các công cụ này sẽ không đọc và không trích dẫn được '.($path !== '/' ? 'trang này' : 'website').'.', $fix, $code, $searchItems);
         } elseif ($blockedUser !== []) {
             $checks[] = Check::make('robots_search_bots', Check::WARN, 'robots.txt đang chặn bot đọc trang của AI', 'Đang chặn: '.implode(', ', $blockedUser).'. Khi người dùng gửi link hoặc hỏi về website, AI không mở được trang.', $fix, $code, $searchItems);
         } else {

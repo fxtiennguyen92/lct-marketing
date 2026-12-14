@@ -74,7 +74,7 @@ HTML;
     {
         $this->fakeSite("User-agent: *\nAllow: /\nSitemap: https://shopabc.vn/sitemap.xml\n");
 
-        $this->post(self::PUBLIC.'/checks', ['url' => 'ShopABC.vn/san-pham?x=1'])->assertRedirect();
+        $this->post(self::PUBLIC.'/checks', ['url' => 'ShopABC.vn/san-pham?x=1', 'mode' => 'site'])->assertRedirect();
         $check = SeoCheck::firstOrFail();
         $this->assertSame('https://shopabc.vn/', $check->url);
         $this->get(self::PUBLIC.'/r/'.$check->uuid)->assertOk()->assertSee('Đang kiểm tra')->assertSee('noindex, nofollow', false);
@@ -166,7 +166,7 @@ HTML;
         $this->post(self::PUBLIC.'/checks', ['url' => 'shopabc.vn']);
         $first = $this->runAll(SeoCheck::firstOrFail());
 
-        $this->post(self::PUBLIC.'/checks', ['url' => 'https://shopabc.vn/khac'])->assertRedirect(route('seocheck.public.show', $first));
+        $this->post(self::PUBLIC.'/checks', ['url' => 'https://shopabc.vn'])->assertRedirect(route('seocheck.public.show', $first));
         $this->assertSame(1, SeoCheck::count());
 
         $this->travel(25)->hours();
