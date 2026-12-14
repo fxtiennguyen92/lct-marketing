@@ -62,4 +62,12 @@ class HostIsolationTest extends TestCase
         $this->get('/check-seo')->assertStatus(301)->assertRedirect('https://check-seo.licortech.com/');
         $this->get('/check-seo/r/abc?x=1')->assertStatus(301)->assertRedirect('https://check-seo.licortech.com/r/abc?x=1');
     }
+
+    public function test_legacy_path_keeps_http_and_port_on_local_machine(): void
+    {
+        $this->app['env'] = 'local';
+        config(['seocheck.public_domain' => 'check-seo.localhost']);
+
+        $this->get('http://127.0.0.1:8000/check-seo')->assertStatus(302)->assertRedirect('http://check-seo.localhost:8000/');
+    }
 }
