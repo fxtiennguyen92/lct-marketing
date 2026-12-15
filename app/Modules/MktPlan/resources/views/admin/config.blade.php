@@ -9,7 +9,7 @@
     @include('partials.flash')
 
     {{-- AI --}}
-    <form method="POST" action="{{ route('mktplan.admin.ai.update') }}" class="card p-5 space-y-5 max-w-5xl" id="ai">
+    <form method="POST" action="{{ route('mktplan.admin.ai.update') }}" class="card p-5 space-y-5 max-w-5xl" id="ai" data-leave-guard>
         @csrf @method('PUT')
         <div>
             <h2 class="font-semibold text-[15px]">Model Gemini</h2>
@@ -38,14 +38,14 @@
     </form>
 
     {{-- Đơn giá sản xuất --}}
-    <form method="POST" action="{{ route('mktplan.admin.rates.update') }}" class="card mt-6 overflow-x-auto max-w-5xl" id="rates">
+    <form method="POST" action="{{ route('mktplan.admin.rates.update') }}" class="card mt-6" id="rates" data-leave-guard>
         @csrf @method('PUT')
         <div class="px-5 pt-4 pb-2">
             <h2 class="font-semibold text-[15px]">Đơn giá sản xuất nội dung (VND)</h2>
             <p class="text-[13px] text-ink-2">Dùng để tính chi phí sản xuất theo lịch đăng. Nhập một giá thì dùng cho cả thấp và cao. Để trống = chưa có giá, kế hoạch sẽ báo thiếu.</p>
         </div>
-        <table class="table">
-            <thead><tr><th>Hạng mục</th><th>Đơn vị</th><th class="w-40">Giá thấp</th><th class="w-40">Giá cao</th><th>Ghi chú</th></tr></thead>
+        <div class="overflow-x-auto"><table class="table w-full">
+            <thead><tr><th class="w-[280px]">Hạng mục</th><th class="w-[110px]">Đơn vị</th><th class="w-[170px]">Giá thấp</th><th class="w-[170px]">Giá cao</th><th>Ghi chú</th></tr></thead>
             <tbody>
                 @foreach ($rates as $r)
                     <tr>
@@ -57,23 +57,23 @@
                     </tr>
                 @endforeach
             </tbody>
-        </table>
+        </table></div>
         <div class="px-5 py-4"><button class="btn btn-primary">Lưu bảng đơn giá</button></div>
     </form>
 
     {{-- Benchmark quảng cáo --}}
-    <form method="POST" action="{{ route('mktplan.admin.benchmarks.update') }}" class="card mt-6 overflow-x-auto" id="benchmarks">
+    <form method="POST" action="{{ route('mktplan.admin.benchmarks.update') }}" class="card mt-6" id="benchmarks" data-leave-guard>
         @csrf @method('PUT')
         <div class="px-5 pt-4 pb-2">
             <h2 class="font-semibold text-[15px]">Benchmark quảng cáo (VND)</h2>
             <p class="text-[13px] text-ink-2">Mức chi phí tham khảo cho thị trường Việt Nam, áp dụng chung mọi ngành. Nên lấy từ số thực tế của các khách đang chạy, ghi rõ nguồn và ngày kiểm tra. Kế hoạch dùng mức trung bình, kèm khoảng thấp – cao.</p>
         </div>
-        <table class="table">
+        <div class="overflow-x-auto"><table class="table table-pinned">
             <thead>
                 <tr><th rowspan="2">Kênh · Mục tiêu</th>
                     @foreach ($B::METRICS as $label)<th colspan="3" class="text-center">{{ $label }}</th>@endforeach
                     <th rowspan="2">CTR %</th><th rowspan="2">Nguồn</th><th rowspan="2">Ngày kiểm tra</th></tr>
-                <tr>@foreach ($B::METRICS as $m)@foreach ($B::LEVELS as $l)<th class="text-xs font-normal text-ink-3">{{ $l }}</th>@endforeach @endforeach</tr>
+                <tr class="sub-head">@foreach ($B::METRICS as $m)@foreach ($B::LEVELS as $l)<th class="text-xs font-normal text-ink-3">{{ $l }}</th>@endforeach @endforeach</tr>
             </thead>
             <tbody>
                 @foreach ($benchmarks as $b)
@@ -90,7 +90,7 @@
                     </tr>
                 @endforeach
             </tbody>
-        </table>
+        </table></div>
         <div class="px-5 py-4"><button class="btn btn-primary">Lưu benchmark</button></div>
     </form>
 </div>

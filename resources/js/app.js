@@ -5,6 +5,7 @@ import { radarChart, radarLab, radarToggle } from './radar';
 import { sideNav } from './side-nav';
 import { progressMapping } from './progress';
 import { seoCheckRun } from './seocheck';
+import { mktBrief } from './mktplan';
 import { setTheme, toggleTheme, currentTheme } from './theme';
 import './drag-scroll';
 
@@ -18,6 +19,7 @@ Alpine.data('radarToggle', radarToggle);
 Alpine.data('sideNav', sideNav);
 Alpine.data('progressMapping', progressMapping);
 Alpine.data('seoCheckRun', seoCheckRun);
+Alpine.data('mktBrief', mktBrief);
 
 // Nút đổi theme dùng chung cho mọi trang
 /**

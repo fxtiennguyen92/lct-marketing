@@ -161,6 +161,47 @@ class MktPlanStageOneTest extends TestCase
         $this->get(route('mktplan.personas.create'))->assertStatus(422);
     }
 
+    public function test_persona_popup_keeps_brief_page_and_returns_json(): void
+    {
+        $this->enable();
+        $ajax = ['X-Requested-With' => 'XMLHttpRequest'];
+        $json = $ajax + ['Accept' => 'application/json'];
+
+        // Brief chưa lưu, đang chọn B2B trên form: popup hỏi câu B2B, không có layout trang
+        $this->actingAs($this->admin)->get(route('mktplan.personas.create', ['type' => 'b2b']), $ajax)->assertOk()
+            ->assertSee('Quy mô công ty (nhân sự)')->assertSee('savePersona', false)->assertDontSee('<html', false);
+
+        // Lỗi kiểm tra trả JSON 422, không chuyển trang
+        $this->post(route('mktplan.personas.store'), ['business_type' => 'b2b', 'name' => ''], $json)
+            ->assertStatus(422)->assertJsonValidationErrors('name');
+
+        $res = $this->post(route('mktplan.personas.store'), [
+            'business_type' => 'b2b', 'name' => 'Anh Minh', 'data' => ['job_titles' => 'COO'],
+        ], $json)->assertOk()->assertJson(['message' => 'Đã thêm persona "Anh Minh".']);
+        $this->assertStringContainsString('Anh Minh', $res->json('cards'));
+        $this->assertStringContainsString('Độ đầy đủ', $res->json('completeness'));
+
+        $brief = Brief::where('company_id', $this->company->id)->firstOrFail();
+        $this->assertSame('b2b', $brief->business_type, 'Persona đầu tiên lưu luôn loại hình đang chọn');
+
+        // Đã có persona: đổi loại hình trên form chưa lưu thì popup vẫn theo loại hình đã lưu và báo
+        $this->get(route('mktplan.personas.create', ['type' => 'b2c']), $ajax)->assertOk()
+            ->assertSee('Quy mô công ty (nhân sự)')->assertSee('Lưu brief trước');
+
+        $persona = Persona::firstOrFail();
+        $this->get(route('mktplan.personas.edit', $persona), $ajax)->assertOk()->assertSee('deletePersona', false);
+        $this->put(route('mktplan.personas.update', $persona), ['name' => 'Anh Minh COO'], $json)->assertOk()
+            ->assertJson(['message' => 'Đã lưu persona "Anh Minh COO".']);
+
+        $res = $this->delete(route('mktplan.personas.destroy', $persona), [], $json)->assertOk();
+        $this->assertStringContainsString('Chưa có persona', $res->json('cards'));
+        $this->assertSame(0, Persona::count());
+
+        // Trang Brief: nút mở popup, form có cảnh báo rời trang
+        $this->get(route('mktplan.brief.edit'))->assertOk()->assertSee('openPersona', false)->assertSee('data-leave-guard', false)
+            ->assertDontSee(route('mktplan.personas.create'), false);
+    }
+
     public function test_cannot_open_other_company_persona(): void
     {
         $this->enable();

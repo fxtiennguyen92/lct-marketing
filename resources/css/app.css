@@ -780,6 +780,31 @@
     [data-theme='dark'] .scrolled-x .table td:first-child {
         box-shadow: 8px 0 8px -8px rgb(0 0 0 / 0.7);
     }
+    /*
+     * .table-pinned: cột đầu luôn có viền và bóng mờ bên phải (không chỉ khi đã cuộn), để phân biệt khi cuộn ngang.
+     * Vẽ bằng ::after vì trình duyệt không vẽ box-shadow trên ô của bảng border-collapse.
+     * Dòng tiêu đề thứ hai (khi cột đầu dùng rowspan) thêm class .sub-head để ô đầu của nó không bị ghim.
+     */
+    .table-pinned thead tr:not(.sub-head) th:first-child::after,
+    .table-pinned tbody td:first-child::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: -1px;
+        right: -12px;
+        width: 12px;
+        pointer-events: none;
+        border-left: 1px solid var(--border);
+        background: linear-gradient(to right, rgb(0 0 0 / 0.1), transparent);
+    }
+    [data-theme='dark'] .table-pinned thead tr:not(.sub-head) th:first-child::after,
+    [data-theme='dark'] .table-pinned tbody td:first-child::after {
+        background: linear-gradient(to right, rgb(0 0 0 / 0.45), transparent);
+    }
+    .table-pinned tr.sub-head th:first-child {
+        position: static;
+        background: transparent;
+    }
 
     .skeleton {
         background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%);

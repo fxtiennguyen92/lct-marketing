@@ -3,8 +3,8 @@
 @php($O = \App\Modules\MktPlan\Support\BriefOptions::class)
 @include('mktplan::partials.header', ['heading' => 'Brief & persona', 'sub' => 'Phần lớn là chọn nhanh. Điền càng đủ, kế hoạch và bài nháp AI tạo ra càng sát với doanh nghiệp.'])
 
-<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
-<form method="POST" action="{{ route('mktplan.brief.update') }}" class="space-y-5 min-w-0" x-data="busyForm" @submit="submit">
+<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px] items-start" x-data="mktBrief">
+<form method="POST" action="{{ route('mktplan.brief.update') }}" class="space-y-5 min-w-0" x-data="busyForm" @submit="submit" data-leave-guard id="brief-form">
     @csrf @method('PUT')
 
     {{-- 1. Loại hình + kênh --}}
@@ -68,34 +68,9 @@
         </div>
     </section>
 
-    {{-- 3. Persona (lưu riêng) --}}
+    {{-- 3. Persona: thêm/sửa trong popup, không rời trang (phần brief đang nhập được giữ nguyên) --}}
     <section class="card p-5" id="personas">
-        <div class="flex items-center gap-3">
-            <div>
-                <h2 class="font-semibold text-[15px]">Persona khách hàng</h2>
-                <p class="text-[13px] text-ink-2">1–{{ $O::MAX_PERSONAS }} chân dung khách hàng ({{ $O::BUSINESS_TYPES[$brief->business_type]['label'] }}). Target quảng cáo được gợi ý tự động từ persona.</p>
-            </div>
-            @if ($brief->personas->count() < $O::MAX_PERSONAS)
-                <a href="{{ route('mktplan.personas.create') }}" class="btn btn-sm ml-auto"><i class="ti ti-plus"></i>Thêm persona</a>
-            @endif
-        </div>
-        @if ($brief->personas->isEmpty())
-            <p class="mt-4 rounded-md bg-surface-2 px-3 py-3 text-[13px] text-ink-2">Chưa có persona. Lưu phần loại hình B2B/B2C ở trên trước, rồi bấm "Thêm persona".</p>
-        @else
-            <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($brief->personas as $p)
-                    @php($core = \App\Modules\MktPlan\Support\PersonaFields::coreKeys($brief->business_type))
-                    @php($missing = count(array_diff($core, array_keys($p->data ?? []))))
-                    <a href="{{ route('mktplan.personas.edit', $p) }}" class="rounded-md border border-line p-3 hover:border-line-strong hover:bg-surface-2 block">
-                        <div class="flex items-center gap-2">
-                            <i class="ti ti-user-circle text-lg text-ink-3"></i><span class="font-medium truncate">{{ $p->name }}</span>
-                            @if ($p->is_primary)<span class="badge badge-accent ml-auto">Chính</span>@endif
-                        </div>
-                        <p class="mt-1 text-xs {{ $missing ? 'text-warning' : 'text-ink-3' }}">{{ $missing ? "Còn thiếu {$missing} ý chính" : 'Đủ các ý chính' }}</p>
-                    </a>
-                @endforeach
-            </div>
-        @endif
+        @include('mktplan::brief._persona_cards')
     </section>
 
     {{-- 4. Định hướng nội dung --}}
@@ -128,11 +103,11 @@
                     <div class="flex gap-2 items-start">
                         <input class="input sm:w-56 shrink-0" :name="`pillars[${i}][name]`" x-model="row.name" placeholder="Tên trụ cột" aria-label="Tên trụ cột">
                         <input class="input" :name="`pillars[${i}][description]`" x-model="row.description" placeholder="Mô tả ngắn: nói về gì, nhằm mục đích gì" aria-label="Mô tả trụ cột">
-                        <button type="button" class="btn btn-ghost btn-icon shrink-0" @click="rows.splice(i, 1)" aria-label="Xoá trụ cột"><i class="ti ti-x"></i></button>
+                        <button type="button" class="btn btn-ghost btn-icon shrink-0" @click="rows.splice(i, 1); $dispatch('input')" aria-label="Xoá trụ cột"><i class="ti ti-x"></i></button>
                     </div>
                 </template>
             </div>
-            <button type="button" class="btn btn-sm mt-2" x-show="rows.length < max" @click="rows.push({ name: '', description: '' })"><i class="ti ti-plus"></i>Thêm trụ cột</button>
+            <button type="button" class="btn btn-sm mt-2" x-show="rows.length < max" @click="rows.push({ name: '', description: '' }); $dispatch('input')"><i class="ti ti-plus"></i>Thêm trụ cột</button>
         </div>
 
         <div class="mt-5 grid gap-4 sm:grid-cols-2">
@@ -149,27 +124,16 @@
 </form>
 
 {{-- Cột phải: độ đầy đủ --}}
-@php($c = $completeness)
-<aside class="card p-4 xl:sticky xl:top-20">
-    <div class="flex items-baseline gap-2">
-        <h2 class="font-semibold text-[14px]">Độ đầy đủ</h2>
-        <span class="ml-auto text-lg font-semibold num {{ $c['ready'] ? 'text-success' : '' }}">{{ $c['percent'] }}%</span>
-    </div>
-    <div class="mt-2 h-1.5 rounded-full bg-surface-3 overflow-hidden"><div class="h-full rounded-full {{ $c['ready'] ? 'bg-success' : 'bg-accent' }}" style="width: {{ $c['percent'] }}%"></div></div>
-    <ul class="mt-4 space-y-3">
-        @foreach ($c['sections'] as $key => $s)
-            <li>
-                <a href="#{{ $key }}" class="flex items-center gap-2 text-[13px] font-medium hover:text-accent">
-                    <i class="ti {{ $s['missing'] ? 'ti-circle-dashed text-ink-3' : 'ti-circle-check text-success' }}"></i>{{ $s['label'] }}
-                    <span class="ml-auto text-xs text-ink-3 num">{{ $s['done'] }}/{{ $s['total'] }}</span>
-                </a>
-                @if ($s['missing'])
-                    <ul class="mt-1 ml-6 text-xs text-ink-2 space-y-0.5">@foreach ($s['missing'] as $m)<li>{{ $m }}</li>@endforeach</ul>
-                @endif
-            </li>
-        @endforeach
-    </ul>
-    <p class="mt-4 text-xs text-ink-3">Tính theo dữ liệu đã lưu. Bấm "Lưu brief" để cập nhật.</p>
+<aside class="card p-4 xl:sticky xl:top-20" id="brief-completeness">
+    @include('mktplan::brief._completeness')
 </aside>
+
+{{-- Popup persona: đưa ra <body> để luôn nằm trên menu và nút "Lưu brief" (không lồng trong form brief) --}}
+<template x-teleport="body">
+    <div x-show="personaOpen" x-cloak class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-6" @keydown.escape.window="personaOpen && closePersona()" role="dialog" aria-modal="true" aria-labelledby="persona-title">
+        <div class="absolute inset-0 bg-black/40" @click="closePersona()"></div>
+        <div id="persona-panel" class="relative card w-full sm:max-w-3xl max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden rounded-b-none sm:rounded-lg shadow-2xl" x-show="personaOpen" x-transition x-html="personaHtml"></div>
+    </div>
+</template>
 </div>
 @endsection
