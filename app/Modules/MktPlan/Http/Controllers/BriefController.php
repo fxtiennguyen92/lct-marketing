@@ -5,10 +5,14 @@ namespace App\Modules\MktPlan\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Modules\MktPlan\Models\Brief;
+use App\Modules\MktPlan\Models\BriefInvite;
+use App\Modules\MktPlan\Support\AiClient;
+use App\Modules\MktPlan\Support\BriefAssistant;
 use App\Modules\MktPlan\Support\BriefOptions;
 use App\Modules\MktPlan\Support\Completeness;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 
 /** Brief của công ty: kênh, doanh nghiệp, định hướng nội dung (persona sửa ở PersonaController). */
 class BriefController extends Controller
@@ -22,7 +26,33 @@ class BriefController extends Controller
             'company' => $company,
             'brief' => $brief,
             'completeness' => Completeness::of($brief),
+            'invites' => $brief->exists ? BriefInvite::where('brief_id', $brief->id)->latest()->limit(5)->get() : collect(),
+            'aiReady' => AiClient::configured(),
         ]);
+    }
+
+    /**
+     * AI điền sẵn: đọc website/blog, số liệu kênh, câu trả lời của khách → gợi ý (JSON). Không lưu gì;
+     * trang Brief chỉ điền vào ô còn trống, Quản lý xem lại rồi bấm Lưu.
+     */
+    public function suggest(Request $request, Company $company, BriefAssistant $assistant)
+    {
+        $form = $request->validate([
+            'business_type' => ['nullable', Rule::in(array_keys(BriefOptions::BUSINESS_TYPES))],
+            'website_url' => ['nullable', 'url:http,https', 'max:255'],
+            'blog_url' => ['nullable', 'url:http,https', 'max:255'],
+        ], [], ['website_url' => 'link website', 'blog_url' => 'link blog']);
+        @set_time_limit(150);
+
+        $brief = Brief::forCompany($company);
+        $brief->setRelation('company', $company);
+        $brief->setRelation('personas', $brief->exists ? $brief->personas()->get() : collect());
+
+        try {
+            return response()->json($assistant->suggest($brief, $form, $request->user()->id));
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
     }
 
     public function update(Request $request, Company $company)

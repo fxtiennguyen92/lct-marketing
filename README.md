@@ -51,13 +51,19 @@ Toàn bộ nằm trong `app/Modules/Radar` (provider, config, migration, model, 
 
 ## Module Plan Marketing (gói "Plan Marketing")
 
-Nằm trong `app/Modules/MktPlan`. Quản lý lập kế hoạch marketing 6 tháng cho khách (Facebook, LinkedIn trang công ty, Blog), khách duyệt và góp ý. Kế hoạch đầy đủ: Project "Mkt" → `claude/mkt-plan.md`.
+Nằm trong `app/Modules/MktPlan`. Quản lý lập kế hoạch marketing dài hạn (chọn 1–12 tháng, mặc định 6) cho khách: Facebook, LinkedIn trang công ty, Blog; khách duyệt và góp ý trên dashboard. Kế hoạch đầy đủ: Project "Mkt" → `claude/mkt-plan.md`.
 
 | | |
 |---|---|
 | Bật cho công ty | Công ty → sửa → Gói đang dùng → **Plan Marketing**. Chưa bật thì không có menu, các trang trả 403 (staff) / 404 (khách) |
-| Đã có (giai đoạn 1) | Menu trái nhóm *Plan Marketing*: **Tổng quan** (các bước Brief → Kế hoạch 6 tháng → Chiến dịch → Lịch nội dung → Khách duyệt, % brief đủ thông tin) và **Brief & persona** (B2B/B2C, kênh, doanh nghiệp, CTA, năng lực sản xuất, giọng thương hiệu, trụ cột nội dung; 1–3 persona, target quảng cáo Facebook/LinkedIn gợi ý từ persona). Hiện chỉ Quản trị/Quản lý dùng |
-| Cài đặt (Quản trị) | Cài đặt → Plan Marketing: model Gemini cho từng việc (viết bài / các bước có cấu trúc), trần chi phí ngày, bảng đơn giá sản xuất, benchmark quảng cáo. API key Gemini dùng chung với Check SEO |
+| Quy trình | Menu trái nhóm *Plan Marketing*, các bước: **Brief & persona → Kế hoạch → Chiến dịch → Lịch nội dung → Ngân sách → Duyệt & góp ý** |
+| Brief | B2B/B2C, kênh, doanh nghiệp, CTA, năng lực sản xuất, giọng thương hiệu, trụ cột; 1–3 persona (popup), target Facebook/LinkedIn gợi ý từ persona. **AI điền sẵn** từ website, blog, số liệu Facebook/Search Console và câu trả lời của khách (chỉ điền ô trống, chưa lưu). **Link brief** công khai `/brief/{token}` cho khách tự điền (14 ngày, một lần) |
+| Kế hoạch | Tạo: tên, tháng bắt đầu, độ dài 3/6/12 hoặc tuỳ chọn, mục tiêu *Định hướng* / *Có KPI*, ngân sách *Ước tính* / *Cố định*. AI chạy 3 bước (SOSTAC: tình hình + mục tiêu + KPI → chiến lược, chiến thuật, hành động, kiểm soát → chiến dịch Hero/Hub/Help). ≥ 6 tháng chia theo quý, ngắn hơn chia theo tháng. Mọi phần sửa được |
+| Lịch nội dung | Từng tháng: code rải bài theo nhịp đăng (Facebook bài/tuần, LinkedIn bài/tuần, Blog bài/tháng), giờ đăng theo số liệu Facebook, tỷ lệ 70/20/10 (Facebook) và 4-1-1 (LinkedIn), phễu, trụ cột, chiến dịch; AI đặt chủ đề rồi viết nháp theo lô (khung AIDA/PAS; blog kèm title, meta description). Mỗi bài: sửa tay, **viết lại bằng AI** có ghi chú hoặc theo góp ý của khách, phiên bản cũ khôi phục được. Cảnh báo lệch tỷ lệ, trùng chủ đề trong 2 tuần |
+| Ngân sách | Tính bằng code từ bảng đơn giá + benchmark (không do AI): sản xuất (tháng có lịch đếm bài thật, tháng chưa có thì ước theo nhịp) + quảng cáo (*Cố định*: ngân sách tháng − sản xuất, chia kênh × phễu, ước kết quả theo CPM/CPC/CPL; *Ước tính*: lead mục tiêu × CPL hoặc ngân sách nhập ở chiến dịch). Luôn là khoảng thấp – cao |
+| Duyệt | Quản lý *Gửi khách duyệt* → khách thấy menu, duyệt cả kế hoạch hoặc duyệt / yêu cầu sửa từng chiến dịch, từng bài, bình luận (khách không sửa trực tiếp). Quản lý đánh dấu đã xử lý, *Gửi lại* (tăng số bản). Kế hoạch đã duyệt bị khoá, *Mở lại để sửa* |
+| Xuất | PDF tài liệu (A4 dọc), PDF trình bày (A4 ngang): trang in, trình duyệt *In → Lưu thành PDF*. Lịch nội dung CSV (UTF-8, mở bằng Excel) |
+| Cài đặt (Quản trị) | Cài đặt → Plan Marketing: model Gemini cho từng việc (viết bài / các bước có cấu trúc), trần chi phí ngày riêng, bảng đơn giá sản xuất, benchmark quảng cáo. API key Gemini dùng chung với Check SEO. Mọi lần gọi AI ghi vào `mkt_ai_calls` |
 | `.env` (tuỳ chọn) | `MKTPLAN_GEMINI_WRITE_MODEL`, `MKTPLAN_GEMINI_MODEL`, `MKTPLAN_DAILY_BUDGET_USD` |
 
 ## Module Check SEO (check-seo.licortech.com)

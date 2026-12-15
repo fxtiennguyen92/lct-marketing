@@ -40,7 +40,7 @@ class Packages
             self::MKT_PLAN => [
                 'name' => 'Plan Marketing',
                 'icon' => 'ti-calendar-stats',
-                'description' => 'Lập kế hoạch marketing 6 tháng cho Facebook, LinkedIn, Blog: brief, persona, chiến dịch, lịch đăng; khách duyệt và góp ý.',
+                'description' => 'Lập kế hoạch marketing dài hạn (1–12 tháng) cho Facebook, LinkedIn, Blog: brief, persona, chiến dịch, lịch đăng; khách duyệt và góp ý.',
                 'mode' => 'toggle',
             ],
             self::RADAR => [

@@ -5,15 +5,21 @@
 | Module Plan Marketing (gói "Plan Marketing", bật theo công ty)
 |--------------------------------------------------------------------------
 |
-| Quản lý lập kế hoạch marketing 6 tháng cho khách (Facebook, LinkedIn trang công ty, Blog),
+| Quản lý lập kế hoạch marketing dài hạn cho khách (Facebook, LinkedIn trang công ty, Blog),
 | khách duyệt và bình luận trên dashboard. Kế hoạch đầy đủ: Project "Mkt" → claude/mkt-plan.md
 |
 */
 
 return [
 
-    // Độ dài kế hoạch dài hạn (tháng)
-    'plan_months' => 6,
+    // Độ dài kế hoạch: chọn khi tạo từng kế hoạch (chọn nhanh hoặc nhập 1–12 tháng), mặc định 6.
+    // Từ 6 tháng trở lên chia giai đoạn theo quý, ngắn hơn thì theo tháng.
+    'plan_months' => [
+        'default' => 6,
+        'presets' => [3, 6, 12],
+        'min' => 1,
+        'max' => 12,
+    ],
 
     /*
      * Gemini: dùng chung API key với Check SEO (Quản trị → Check SEO → Cấu hình AI), trần chi phí ngày riêng.
