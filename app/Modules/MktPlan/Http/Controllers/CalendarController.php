@@ -43,7 +43,7 @@ class CalendarController extends Controller
             'check' => CalendarBuilder::check($posts),
             'cadence' => CalendarBuilder::cadence($plan),
             'openComments' => $comments,
-            'monthsWithPosts' => $plan->posts()->selectRaw('month, count(*) as n')->groupBy('month')->pluck('n', 'month')
+            'monthsWithPosts' => $plan->posts()->reorder()->selectRaw('month, count(*) as n')->groupBy('month')->pluck('n', 'month')
                 ->mapWithKeys(fn ($n, $m) => [CarbonImmutable::parse($m)->format('Y-m') => $n]),
             'aiReady' => AiClient::configured(),
             'view' => $request->query('view') === 'list' ? 'list' : 'grid',

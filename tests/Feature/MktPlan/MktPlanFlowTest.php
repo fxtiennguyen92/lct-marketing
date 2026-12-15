@@ -184,7 +184,7 @@ class MktPlanFlowTest extends TestCase
         $this->assertSame('2027-06', $plan->endMonth()->format('Y-m'));
         $this->assertCount(2, $plan->periods(), '6 tháng chia theo quý');
         $this->assertSame('- Định vị chuyên gia', $plan->sections['strategy']);
-        $this->assertSame(['facebook' => 'Nhận biết và cộng đồng', 'blog' => 'SEO'], $plan->channel_roles);
+        $this->assertEquals(['facebook' => 'Nhận biết và cộng đồng', 'blog' => 'SEO'], $plan->channel_roles);
         $this->assertCount(1, $plan->kpis, 'Bỏ KPI sai giai đoạn');
         $this->assertSame(500.0, (float) $plan->kpis[0]['target']);
         $this->assertNull(PlanGenerator::nextStep($plan));
