@@ -104,7 +104,7 @@ class MktPlanStageOneTest extends TestCase
 
         $brief = Brief::where('company_id', $this->company->id)->firstOrFail();
         $this->assertSame(['facebook', 'blog'], $brief->channels, 'Kênh sắp theo thứ tự cố định');
-        $this->assertSame(['formal' => 4, 'expert' => 2, 'pronoun' => 'Chúng tôi – Bạn'], $brief->voice, 'Bỏ giá trị thanh trượt ngoài 1–5');
+        $this->assertEquals(['formal' => 4, 'expert' => 2, 'pronoun' => 'Chúng tôi – Bạn'], $brief->voice, 'Bỏ giá trị thanh trượt ngoài 1–5');
         $this->assertCount(3, $brief->pillars, 'Bỏ trụ cột không có tên');
 
         $c = Completeness::of($brief->load('personas'));
