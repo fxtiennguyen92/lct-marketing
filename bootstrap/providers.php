@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\MktPlan\MktPlanServiceProvider;
 use App\Modules\Progress\ProgressServiceProvider;
 use App\Modules\Radar\RadarServiceProvider;
 use App\Modules\SeoCheck\SeoCheckServiceProvider;
@@ -10,4 +11,5 @@ return [
     RadarServiceProvider::class,
     ProgressServiceProvider::class,
     SeoCheckServiceProvider::class,
+    MktPlanServiceProvider::class,
 ];

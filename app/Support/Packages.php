@@ -20,6 +20,8 @@ class Packages
 
     public const RADAR = 'radar';
 
+    public const MKT_PLAN = 'mkt_plan';
+
     public static function all(): array
     {
         return [
@@ -33,6 +35,12 @@ class Packages
                 'name' => 'Quản lý tiến độ',
                 'icon' => 'ti-list-check',
                 'description' => 'Đọc Google Sheet tiến độ (các sheet "Timeline "), báo cáo task đang làm, hoàn thành, trễ theo kênh.',
+                'mode' => 'toggle',
+            ],
+            self::MKT_PLAN => [
+                'name' => 'Plan Marketing',
+                'icon' => 'ti-calendar-stats',
+                'description' => 'Lập kế hoạch marketing 6 tháng cho Facebook, LinkedIn, Blog: brief, persona, chiến dịch, lịch đăng; khách duyệt và góp ý.',
                 'mode' => 'toggle',
             ],
             self::RADAR => [

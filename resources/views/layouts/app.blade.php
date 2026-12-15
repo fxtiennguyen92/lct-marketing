@@ -31,7 +31,7 @@
         @endisset
 
         <nav class="hidden lg:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
-            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'dashboard.channel', 'widgets.show', 'radar.company.*', 'progress.report', 'progress.tasks')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'dashboard.channel', 'widgets.show', 'radar.company.*', 'progress.report', 'progress.tasks', 'mktplan.overview', 'mktplan.brief.*', 'mktplan.personas.*')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
             @if ($user->isStaff())
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                     <button type="button" class="nav-link" @click="open = !open" :aria-expanded="open" aria-haspopup="true" @if(request()->routeIs('sources.*', 'progress.setup.*')) aria-current="page" @endif>
@@ -52,7 +52,7 @@
                 {{-- Cài đặt: kết nối chung (quản trị), hướng dẫn thiết lập, khu vực vận hành Radar (quản trị) --}}
                 @php($radarOps = \App\Modules\Radar\Support\RadarAccess::canOperate($user))
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
-                    <button type="button" class="nav-link" @click="open = !open" :aria-expanded="open" aria-haspopup="true" @if(request()->routeIs('admin.settings*', 'guide', 'radar.admin.*')) aria-current="page" @endif>
+                    <button type="button" class="nav-link" @click="open = !open" :aria-expanded="open" aria-haspopup="true" @if(request()->routeIs('admin.settings*', 'guide', 'radar.admin.*', 'mktplan.admin.*')) aria-current="page" @endif>
                         <i class="ti ti-settings"></i>Cài đặt<i class="ti ti-chevron-down text-ink-3 -mr-1"></i>
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="menu left-0 top-10 w-72">
@@ -60,6 +60,9 @@
                             <a href="{{ route('admin.settings') }}" class="menu-item" @if(request()->routeIs('admin.settings*')) aria-current="page" @endif><i class="ti ti-key"></i><span>Kết nối GSA, Meta<span class="block text-xs text-ink-3">Google Service Account, Meta System User</span></span></a>
                         @endif
                         <a href="{{ route('guide') }}" class="menu-item" @if(request()->routeIs('guide')) aria-current="page" @endif><i class="ti ti-book"></i><span>Hướng dẫn<span class="block text-xs text-ink-3">Thiết lập khách hàng mới</span></span></a>
+                        @if ($user->isAdmin())
+                            <a href="{{ route('mktplan.admin.config') }}" class="menu-item" @if(request()->routeIs('mktplan.admin.*')) aria-current="page" @endif><i class="ti ti-calendar-stats"></i><span>Plan Marketing<span class="block text-xs text-ink-3">Model AI, đơn giá sản xuất, benchmark quảng cáo</span></span></a>
+                        @endif
                         @if ($radarOps)
                             <a href="{{ route('radar.admin.overview') }}" class="menu-item" @if(request()->routeIs('radar.admin.*')) aria-current="page" @endif><i class="ti ti-radar"></i><span>Radar<span class="block text-xs text-ink-3">Vận hành: nguồn, trend, ngành, máy thu thập</span></span></a>
                         @endif
@@ -108,6 +111,9 @@
                 <a href="{{ route('admin.settings') }}" class="nav-link"><i class="ti ti-key"></i>Kết nối GSA, Meta</a>
             @endif
             <a href="{{ route('guide') }}" class="nav-link"><i class="ti ti-book"></i>Hướng dẫn</a>
+            @if ($user->isAdmin())
+                <a href="{{ route('mktplan.admin.config') }}" class="nav-link"><i class="ti ti-calendar-stats"></i>Plan Marketing</a>
+            @endif
             @if (\App\Modules\Radar\Support\RadarAccess::canOperate($user))
                 <a href="{{ route('radar.admin.overview') }}" class="nav-link"><i class="ti ti-radar"></i>Radar</a>
             @endif
