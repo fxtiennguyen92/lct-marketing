@@ -49,6 +49,17 @@ Toàn bộ nằm trong `app/Modules/Radar` (provider, config, migration, model, 
 | Ngành mẫu | `php artisan db:seed --class="App\\Modules\\Radar\\Database\\RadarSeeder"` |
 | Lệnh | `radar:prune` (xoá dữ liệu thô quá hạn, chạy hằng ngày), `radar:check-stale` (cảnh báo khi radar ngừng gửi, chạy mỗi giờ) |
 
+## Module Plan Marketing (gói "Plan Marketing")
+
+Nằm trong `app/Modules/MktPlan`. Quản lý lập kế hoạch marketing 6 tháng cho khách (Facebook, LinkedIn trang công ty, Blog), khách duyệt và góp ý. Kế hoạch đầy đủ: Project "Mkt" → `claude/mkt-plan.md`.
+
+| | |
+|---|---|
+| Bật cho công ty | Công ty → sửa → Gói đang dùng → **Plan Marketing**. Chưa bật thì không có menu, các trang trả 403 (staff) / 404 (khách) |
+| Đã có (giai đoạn 1) | Menu trái nhóm *Plan Marketing*: **Tổng quan** (các bước Brief → Kế hoạch 6 tháng → Chiến dịch → Lịch nội dung → Khách duyệt, % brief đủ thông tin) và **Brief & persona** (B2B/B2C, kênh, doanh nghiệp, CTA, năng lực sản xuất, giọng thương hiệu, trụ cột nội dung; 1–3 persona, target quảng cáo Facebook/LinkedIn gợi ý từ persona). Hiện chỉ Quản trị/Quản lý dùng |
+| Cài đặt (Quản trị) | Cài đặt → Plan Marketing: model Gemini cho từng việc (viết bài / các bước có cấu trúc), trần chi phí ngày, bảng đơn giá sản xuất, benchmark quảng cáo. API key Gemini dùng chung với Check SEO |
+| `.env` (tuỳ chọn) | `MKTPLAN_GEMINI_WRITE_MODEL`, `MKTPLAN_GEMINI_MODEL`, `MKTPLAN_DAILY_BUDGET_USD` |
+
 ## Module Check SEO (check-seo.licortech.com)
 
 Nằm trong `app/Modules/SeoCheck`. Công cụ công khai kiểm tra website có sẵn sàng cho Google và AI search (ChatGPT, Claude, Perplexity) không. Kế hoạch đầy đủ: Project "Mkt" → `claude/seo-check-plan.md`.
