@@ -31,7 +31,7 @@
         @endisset
 
         <nav class="hidden lg:flex items-center gap-1 ml-2" aria-label="Điều hướng chính">
-            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'dashboard.channel', 'widgets.show', 'radar.company.*', 'progress.report', 'progress.tasks', 'mktplan.overview', 'mktplan.brief.*', 'mktplan.personas.*')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard', 'dashboard.channel', 'widgets.show', 'radar.company.*', 'progress.report', 'progress.tasks', 'mktplan.overview', 'mktplan.brief.*', 'mktplan.personas.*', 'mktplan.plans.*', 'mktplan.posts.*')) aria-current="page" @endif><i class="ti ti-layout-dashboard"></i>Dashboard</a>
             @if ($user->isStaff())
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                     <button type="button" class="nav-link" @click="open = !open" :aria-expanded="open" aria-haspopup="true" @if(request()->routeIs('sources.*', 'progress.setup.*')) aria-current="page" @endif>

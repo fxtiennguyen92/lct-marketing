@@ -5,7 +5,7 @@ import { radarChart, radarLab, radarToggle } from './radar';
 import { sideNav } from './side-nav';
 import { progressMapping } from './progress';
 import { seoCheckRun } from './seocheck';
-import { mktBrief } from './mktplan';
+import { mktBrief, mktGenerate, mktCalendar } from './mktplan';
 import { setTheme, toggleTheme, currentTheme } from './theme';
 import './drag-scroll';
 
@@ -20,6 +20,8 @@ Alpine.data('sideNav', sideNav);
 Alpine.data('progressMapping', progressMapping);
 Alpine.data('seoCheckRun', seoCheckRun);
 Alpine.data('mktBrief', mktBrief);
+Alpine.data('mktGenerate', mktGenerate);
+Alpine.data('mktCalendar', mktCalendar);
 
 // Nút đổi theme dùng chung cho mọi trang
 /**

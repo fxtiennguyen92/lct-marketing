@@ -1,6 +1,6 @@
 @extends('layouts.company', ['title' => 'Plan Marketing'])
 @section('page')
-@include('mktplan::partials.header', ['heading' => 'Plan Marketing', 'sub' => 'Kế hoạch marketing dài hạn cho Facebook, LinkedIn và Blog. Quản lý lập, khách duyệt và góp ý.'])
+@include('mktplan::partials.header', ['heading' => 'Plan Marketing', 'sub' => 'Kế hoạch marketing dài hạn cho Facebook, LinkedIn và Blog. Quản lý lập, khách duyệt và góp ý.', 'plan' => null])
 
 @php($c = $completeness)
 <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
@@ -40,25 +40,42 @@
             </div>
         </section>
 
-        {{-- Các bước tiếp theo (giai đoạn sau) --}}
-        @php($next = [
-            ['icon' => 'ti-target-arrow', 'title' => 'Bước 2 · Kế hoạch dài hạn', 'text' => 'Chọn độ dài 3, 6, 12 tháng hoặc tuỳ ý, và tháng bắt đầu. Theo khung SOSTAC: tình hình, mục tiêu (định hướng hoặc có KPI), chiến lược, chiến thuật, hành động, kiểm soát; chia theo quý hoặc theo tháng.'],
-            ['icon' => 'ti-speakerphone', 'title' => 'Bước 3 · Chiến dịch', 'text' => 'Chiến dịch Hero (theo mùa), Hub (định kỳ), Help (giải đáp, blog). Mỗi chiến dịch gắn tầng phễu, persona, ngân sách.'],
-            ['icon' => 'ti-calendar-event', 'title' => 'Bước 4 · Lịch nội dung', 'text' => 'Lịch từng tháng, AI viết nháp từng bài (AIDA/PAS), nút viết lại; kiểm tra tỷ lệ 70/20/10 (Facebook) và 4-1-1 (LinkedIn).'],
-            ['icon' => 'ti-message-check', 'title' => 'Bước 5 · Khách duyệt', 'text' => 'Khách duyệt cả kế hoạch hoặc từng chiến dịch, từng bài và bình luận chỗ cần sửa. Xuất PDF.'],
-        ])
-        <div class="grid gap-3 sm:grid-cols-2">
-            @foreach ($next as $n)
-                <div class="card p-4 opacity-80">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-md flex items-center justify-center bg-surface-3 text-ink-3"><i class="ti {{ $n['icon'] }} text-lg"></i></span>
-                        <h3 class="font-medium text-[14px]">{{ $n['title'] }}</h3>
-                        <span class="badge ml-auto">Sắp có</span>
-                    </div>
-                    <p class="mt-2 text-[13px] text-ink-2">{{ $n['text'] }}</p>
+        {{-- Kế hoạch mới nhất --}}
+        <section class="card">
+            <header class="px-4 py-3 border-b border-line flex items-center gap-3">
+                <span class="w-8 h-8 rounded-md flex items-center justify-center bg-accent-soft text-accent"><i class="ti ti-target-arrow text-lg"></i></span>
+                <div class="min-w-0">
+                    <h2 class="font-semibold text-[14px]">Bước 2–6 · Kế hoạch, chiến dịch, lịch, ngân sách, duyệt</h2>
+                    <p class="text-xs text-ink-3">{{ $planCount ? $planCount.' kế hoạch' : 'Chưa có kế hoạch' }}. Độ dài 1–12 tháng, khung SOSTAC, chiến dịch Hero – Hub – Help, AI viết nháp từng bài.</p>
                 </div>
-            @endforeach
-        </div>
+                <a href="{{ route('mktplan.plans.create') }}" class="btn btn-sm {{ $c['ready'] && ! $plan ? 'btn-primary' : '' }} ml-auto"><i class="ti ti-plus"></i>Tạo kế hoạch</a>
+            </header>
+            @if ($plan)
+                @php($st = \App\Modules\MktPlan\Models\Plan::STATUSES[$plan->status])
+                <div class="p-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('mktplan.plans.show', $plan) }}" class="font-semibold hover:text-accent">{{ $plan->title }}</a>
+                        <span class="badge {{ $st['badge'] }}">{{ $st['label'] }}</span>
+                        <span class="text-xs text-ink-3">{{ $plan->periodLabel() }}</span>
+                    </div>
+                    <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        @foreach ([
+                            ['ti-speakerphone', 'Chiến dịch', $plan->campaigns_count, route('mktplan.plans.campaigns', $plan)],
+                            ['ti-calendar-event', 'Bài trong lịch', $plan->posts_count, route('mktplan.plans.calendar', $plan)],
+                            ['ti-currency-dong', 'Ngân sách', 'Xem', route('mktplan.plans.budget', $plan)],
+                            ['ti-message-check', 'Góp ý của khách chưa xử lý', $openComments, route('mktplan.plans.review', $plan)],
+                        ] as [$icon, $label, $value, $href])
+                            <a href="{{ $href }}" class="rounded-md bg-surface-2 p-3 hover:bg-surface-3 block">
+                                <span class="text-xs text-ink-3 flex items-center gap-1.5"><i class="ti {{ $icon }}"></i>{{ $label }}</span>
+                                <span class="block mt-1 text-lg font-semibold num {{ $label === 'Góp ý của khách chưa xử lý' && $value ? 'text-warning' : '' }}">{{ $value }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @else
+                <p class="p-4 text-[13px] text-ink-2">Khi brief đã đủ, bấm "Tạo kế hoạch": chọn độ dài, tháng bắt đầu, mục tiêu Định hướng hoặc Có KPI, ngân sách Cố định hoặc Ước tính. AI soạn kế hoạch và chiến dịch trong 1–2 phút.</p>
+            @endif
+        </section>
     </div>
 
     <aside class="space-y-3 xl:sticky xl:top-20">

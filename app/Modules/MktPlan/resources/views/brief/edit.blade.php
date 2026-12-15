@@ -3,7 +3,9 @@
 @php($O = \App\Modules\MktPlan\Support\BriefOptions::class)
 @include('mktplan::partials.header', ['heading' => 'Brief & persona', 'sub' => 'Phần lớn là chọn nhanh. Điền càng đủ, kế hoạch và bài nháp AI tạo ra càng sát với doanh nghiệp.'])
 
-<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px] items-start" x-data="mktBrief">
+<div x-data="mktBrief">
+@include('mktplan::brief._assist')
+<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
 <form method="POST" action="{{ route('mktplan.brief.update') }}" class="space-y-5 min-w-0" x-data="busyForm" @submit="submit" data-leave-guard id="brief-form">
     @csrf @method('PUT')
 
@@ -95,7 +97,8 @@
             <datalist id="pronouns">@foreach ($O::PRONOUNS as $p)<option value="{{ $p }}">@endforeach</datalist>
         </div>
 
-        <div class="mt-5" x-data="{ rows: @js(array_values($pillars) ?: [['name' => '', 'description' => '']]), max: {{ $O::MAX_PILLARS }} }">
+        <div class="mt-5" x-data="{ rows: @js(array_values($pillars) ?: [['name' => '', 'description' => '']]), max: {{ $O::MAX_PILLARS }} }"
+             @mkt-fill-pillars.window="if (!rows.some(r => r.name.trim())) { rows = $event.detail; $nextTick(() => $el.dispatchEvent(new Event('input', { bubbles: true }))) }">
             <span class="label">Trụ cột nội dung (3–{{ $O::MAX_PILLARS }})</span>
             <p class="help -mt-1 mb-2">Các chủ đề lớn mà mọi bài đăng đều thuộc về một trong số đó. VD: Kiến thức chăm sóc răng · Câu chuyện khách hàng · Hậu trường phòng khám.</p>
             <div class="space-y-2">
@@ -135,5 +138,6 @@
         <div id="persona-panel" class="relative card w-full sm:max-w-3xl max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden rounded-b-none sm:rounded-lg shadow-2xl" x-show="personaOpen" x-transition x-html="personaHtml"></div>
     </div>
 </template>
+</div>
 </div>
 @endsection
