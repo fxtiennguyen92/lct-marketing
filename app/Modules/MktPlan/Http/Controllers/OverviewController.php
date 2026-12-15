@@ -9,7 +9,7 @@ use App\Modules\MktPlan\Models\RateCard;
 use App\Modules\MktPlan\Support\Completeness;
 
 /**
- * Tổng quan Plan Marketing của công ty: các bước Brief → Kế hoạch 6 tháng → Chiến dịch → Lịch nội dung → Khách duyệt,
+ * Tổng quan Plan Marketing của công ty: các bước Brief → Kế hoạch dài hạn → Chiến dịch → Lịch nội dung → Khách duyệt,
  * bước nào đã xong, bước tiếp theo cần làm.
  */
 class OverviewController extends Controller

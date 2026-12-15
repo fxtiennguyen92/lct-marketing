@@ -9,7 +9,7 @@ use App\Support\Packages;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Module Plan Marketing: Quản lý lập kế hoạch marketing 6 tháng (Facebook, LinkedIn trang công ty, Blog)
+ * Module Plan Marketing: Quản lý lập kế hoạch marketing dài hạn, 1–12 tháng (Facebook, LinkedIn trang công ty, Blog)
  * cho khách, khách duyệt và góp ý. Chỉ dùng được khi công ty bật gói "Plan Marketing".
  * Kế hoạch: Project "Mkt" → claude/mkt-plan.md
  */

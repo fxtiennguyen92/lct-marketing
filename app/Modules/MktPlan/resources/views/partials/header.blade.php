@@ -1,11 +1,11 @@
 {{--
     Tiêu đề chung của các trang Plan Marketing + thanh các bước của quy trình
-    (Brief → Kế hoạch 6 tháng → Chiến dịch → Lịch nội dung → Khách duyệt).
+    (Brief → Kế hoạch dài hạn → Chiến dịch → Lịch nội dung → Khách duyệt).
     Tham số: $heading, $sub (tuỳ chọn), $actions (slot HTML, tuỳ chọn)
 --}}
 @php($steps = [
     ['key' => 'brief', 'icon' => 'ti-id-badge-2', 'label' => 'Brief & persona', 'route' => 'mktplan.brief.edit', 'active' => ['mktplan.brief.*', 'mktplan.personas.*']],
-    ['key' => 'plan', 'icon' => 'ti-target-arrow', 'label' => 'Kế hoạch 6 tháng', 'route' => null],
+    ['key' => 'plan', 'icon' => 'ti-target-arrow', 'label' => 'Kế hoạch dài hạn', 'route' => null],
     ['key' => 'campaigns', 'icon' => 'ti-speakerphone', 'label' => 'Chiến dịch', 'route' => null],
     ['key' => 'calendar', 'icon' => 'ti-calendar-event', 'label' => 'Lịch nội dung', 'route' => null],
     ['key' => 'review', 'icon' => 'ti-message-check', 'label' => 'Khách duyệt', 'route' => null],

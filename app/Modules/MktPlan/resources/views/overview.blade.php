@@ -1,6 +1,6 @@
 @extends('layouts.company', ['title' => 'Plan Marketing'])
 @section('page')
-@include('mktplan::partials.header', ['heading' => 'Plan Marketing', 'sub' => 'Kế hoạch '.config('mktplan.plan_months').' tháng cho Facebook, LinkedIn và Blog. Quản lý lập, khách duyệt và góp ý.'])
+@include('mktplan::partials.header', ['heading' => 'Plan Marketing', 'sub' => 'Kế hoạch marketing dài hạn cho Facebook, LinkedIn và Blog. Quản lý lập, khách duyệt và góp ý.'])
 
 @php($c = $completeness)
 <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
@@ -42,7 +42,7 @@
 
         {{-- Các bước tiếp theo (giai đoạn sau) --}}
         @php($next = [
-            ['icon' => 'ti-target-arrow', 'title' => 'Bước 2 · Kế hoạch 6 tháng', 'text' => 'Theo khung SOSTAC: tình hình, mục tiêu (định hướng hoặc có KPI), chiến lược, chiến thuật, hành động, kiểm soát. Chia 2 quý.'],
+            ['icon' => 'ti-target-arrow', 'title' => 'Bước 2 · Kế hoạch dài hạn', 'text' => 'Chọn độ dài 3, 6, 12 tháng hoặc tuỳ ý, và tháng bắt đầu. Theo khung SOSTAC: tình hình, mục tiêu (định hướng hoặc có KPI), chiến lược, chiến thuật, hành động, kiểm soát; chia theo quý hoặc theo tháng.'],
             ['icon' => 'ti-speakerphone', 'title' => 'Bước 3 · Chiến dịch', 'text' => 'Chiến dịch Hero (theo mùa), Hub (định kỳ), Help (giải đáp, blog). Mỗi chiến dịch gắn tầng phễu, persona, ngân sách.'],
             ['icon' => 'ti-calendar-event', 'title' => 'Bước 4 · Lịch nội dung', 'text' => 'Lịch từng tháng, AI viết nháp từng bài (AIDA/PAS), nút viết lại; kiểm tra tỷ lệ 70/20/10 (Facebook) và 4-1-1 (LinkedIn).'],
             ['icon' => 'ti-message-check', 'title' => 'Bước 5 · Khách duyệt', 'text' => 'Khách duyệt cả kế hoạch hoặc từng chiến dịch, từng bài và bình luận chỗ cần sửa. Xuất PDF.'],
