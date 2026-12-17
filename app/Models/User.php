@@ -44,7 +44,7 @@ class User extends Authenticatable
     }
 
     // Đã bỏ: 'a' (Graphite và Cobalt), 'b' (Ink và Vermilion). Tài khoản còn lưu hai giá trị này tự về mặc định.
-    public const PALETTES = ['c', 'd', 'e', 'f', 'g', 'h', 'i'];
+    public const PALETTES = ['c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 
     public const DEFAULT_PALETTE = 'h';
 
