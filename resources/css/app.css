@@ -475,6 +475,83 @@
     --focus: 0 0 0 3px rgb(167 139 250 / 0.3);
 }
 
+/* Bảng màu J — Blush: hồng pastel làm màu chính; nút và chữ nhấn dùng hồng đậm để đủ tương phản */
+[data-palette='j'] {
+    --bg: #fdf7f9;
+    --surface: #ffffff;
+    --surface-2: #fffafc;
+    --surface-3: #fbeef3;
+    --border: #f3e1e8;
+    --border-strong: #e6c7d3;
+    --text: #2b1620;
+    --text-2: #765766;
+    --text-3: #9a7f8c;
+    --accent: #bf4f7c;
+    --accent-strong: #9e3a63;
+    --accent-soft: rgb(191 79 124 / 0.1);
+    --on-accent: #ffffff;
+    --success: #15803d;
+    --success-soft: rgb(21 128 61 / 0.1);
+    --danger: #dc2626;
+    --danger-soft: rgb(220 38 38 / 0.1);
+    --warning: #b45309;
+    --warning-soft: rgb(217 119 6 / 0.12);
+    --compare: #ecd3dd;
+    --series-1: #e88fb1;
+    --series-2: #bf4f7c;
+    --series-3: #f2b38f;
+    --series-4: #7fbfac;
+    --series-5: #a9a3df;
+    --series-6: #e6c070;
+    --focus: 0 0 0 3px rgb(191 79 124 / 0.25);
+    /* Menu trái: nền hồng pastel, chữ mận đậm (thay cho nền màu nhấn đậm của các bảng màu khác) */
+    --nav-bg: #f7cfdc;
+    --nav-stroke: transparent;
+    --nav-ink: #7d3a57;
+    --nav-ink-strong: #4a1d31;
+    --nav-ink-muted: #a4637d;
+    --nav-line: rgb(125 58 87 / 0.18);
+    --nav-hover: rgb(255 255 255 / 0.5);
+    --nav-toggle-line: rgb(125 58 87 / 0.45);
+}
+[data-palette='j'][data-theme='dark'] {
+    --bg: #150e12;
+    --surface: #1e151a;
+    --surface-2: #241920;
+    --surface-3: #2d1f27;
+    --border: #33242c;
+    --border-strong: #4a3440;
+    --text: #f7e9ef;
+    --text-2: #c09aab;
+    --text-3: #8d6f7d;
+    --accent: #f29ab9;
+    --accent-strong: #f8bfd3;
+    --accent-soft: rgb(242 154 185 / 0.14);
+    --on-accent: #2a0f1b;
+    --success: #4ade80;
+    --success-soft: rgb(74 222 128 / 0.12);
+    --danger: #f87171;
+    --danger-soft: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-soft: rgb(251 191 36 / 0.12);
+    --compare: #452f3a;
+    --series-1: #f29ab9;
+    --series-2: #f8c9d9;
+    --series-3: #f5b79a;
+    --series-4: #93cdb9;
+    --series-5: #bdb1e6;
+    --series-6: #f0d08a;
+    --focus: 0 0 0 3px rgb(242 154 185 / 0.3);
+    --nav-bg: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    --nav-stroke: color-mix(in srgb, var(--accent) 22%, var(--border));
+    --nav-ink: var(--text-2);
+    --nav-ink-strong: var(--text);
+    --nav-ink-muted: var(--text-3);
+    --nav-line: color-mix(in srgb, var(--accent) 20%, var(--border));
+    --nav-hover: rgb(255 255 255 / 0.07);
+    --nav-toggle-line: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
 @theme inline {
     --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
     --color-bg: var(--bg);
